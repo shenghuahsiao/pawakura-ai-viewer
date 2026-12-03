@@ -149,6 +149,27 @@
   }
   @media (prefers-color-scheme: dark){pre.manifest{background:#0E1511}}
   .dl-row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+
+  /* passcode lock */
+  .lock{min-height:100svh;display:flex;align-items:center;justify-content:center;padding:20px}
+  .lock-card{
+    background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);
+    padding:28px 24px;max-width:360px;width:100%;text-align:center;
+  }
+  .lock-card .lock-mark{
+    width:52px;height:52px;border-radius:50%;background:var(--accent);color:var(--accent-ink);
+    display:flex;align-items:center;justify-content:center;margin:0 auto 14px;
+  }
+  .lock-card h1{font-size:19px;margin:0 0 6px}
+  .lock-card p{font-size:13.5px;color:var(--ink2);margin:0 0 18px}
+  .lock-card form{display:flex;flex-direction:column;gap:10px}
+  .lock-card input{
+    border:1px solid var(--line);background:var(--surface);color:var(--ink);
+    border-radius:8px;padding:10px 12px;text-align:center;font-size:17px;letter-spacing:.25em;width:100%;
+  }
+  .lock-card input:focus{outline:2px solid var(--accent);outline-offset:1px}
+  .lock-err{color:var(--down);font-size:13px;font-weight:700;margin:2px 0 0;display:none}
+  .lock-err.show{display:block}
   footer{margin-top:26px;font-size:12px;color:var(--ink2)}
   @media (max-width:560px){
     .bar-row{grid-template-columns:88px 1fr 54px}
@@ -161,7 +182,25 @@
 </style>
 </head>
 <body>
-<div class="wrap">
+
+  <!-- ============ パスコード入力（ロック画面） ============ -->
+  <div class="lock" id="lockScreen">
+    <div class="lock-card">
+      <div class="lock-mark" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      </div>
+      <h1>パスコードを入力してください</h1>
+      <p>このページは関係者専用です。<br>8桁のパスコードを入力すると表示されます。</p>
+      <form id="lockForm" autocomplete="off">
+        <input type="password" id="passInput" inputmode="numeric" pattern="[0-9]*" maxlength="16"
+               placeholder="パスコード" aria-label="パスコード" />
+        <p class="lock-err" id="lockErr" role="alert">パスコードが違います。もう一度入力してください。</p>
+        <button class="btn" type="submit">開く</button>
+      </form>
+    </div>
+  </div>
+
+<div class="wrap" id="app" style="display:none">
 
   <div class="status" role="status">
     <span class="dot" aria-hidden="true"></span>
@@ -315,6 +354,42 @@
   </footer>
 </div>
 
+<script>
+(function(){
+  "use strict";
+  /* ---------- passcode gate ---------- */
+  var PASSCODE = "20010709";
+  var KEY = "pawakura_unlocked";
+  var lock = document.getElementById("lockScreen");
+  var app = document.getElementById("app");
+  function unlock(){
+    lock.style.display = "none";
+    app.style.display = "";
+  }
+  var unlocked = false;
+  try { unlocked = sessionStorage.getItem(KEY) === "1"; } catch(e){ unlocked = false; }
+  if(unlocked){
+    unlock();
+  } else {
+    var form = document.getElementById("lockForm");
+    var input = document.getElementById("passInput");
+    var err = document.getElementById("lockErr");
+    form.addEventListener("submit", function(ev){
+      ev.preventDefault();
+      if(input.value === PASSCODE){
+        try { sessionStorage.setItem(KEY, "1"); } catch(e){}
+        err.classList.remove("show");
+        unlock();
+      } else {
+        err.classList.add("show");
+        input.value = "";
+        input.focus();
+      }
+    });
+    input.focus();
+  }
+})();
+</script>
 <script>
 (function(){
   "use strict";
