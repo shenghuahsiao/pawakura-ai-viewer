@@ -358,13 +358,33 @@
 (function(){
   "use strict";
   /* ---------- passcode gate ---------- */
-  var PASSCODE = "20010709";
+  /* フォールバック用：passcode.json が読み込めない場合のみ使う現在のパスコード */
+  var FALLBACK_PASSCODE = "20010709";
   var KEY = "pawakura_unlocked";
   var lock = document.getElementById("lockScreen");
   var app = document.getElementById("app");
   function unlock(){
     lock.style.display = "none";
     app.style.display = "";
+  }
+  function fetchCodeFrom(url){
+    return fetch(url, { cache: "no-store" }).then(function(res){
+      if(!res.ok) throw new Error("passcode fetch failed");
+      return res.json();
+    }).then(function(data){
+      if(data && typeof data.code === "string" && data.code){
+        return data.code;
+      }
+      throw new Error("passcode missing");
+    });
+  }
+  /* ページと同じ場所の passcode.json をキャッシュ回避付きで読み込む。
+     読み込めない場合は data:application/json;base64,eyJjb2RlIjoiMjAwMTA3MDkifQ== を試し、それも失敗したらフォールバックを使う。 */
+  function loadPasscode(){
+    var stamp = Date.now();
+    return fetchCodeFrom("passcode.json?t=" + stamp)
+      .catch(function(){ return fetchCodeFrom("data:application/json;base64,eyJjb2RlIjoiMjAwMTA3MDkifQ==" + stamp); })
+      .catch(function(){ return FALLBACK_PASSCODE; });
   }
   var unlocked = false;
   try { unlocked = sessionStorage.getItem(KEY) === "1"; } catch(e){ unlocked = false; }
@@ -374,17 +394,24 @@
     var form = document.getElementById("lockForm");
     var input = document.getElementById("passInput");
     var err = document.getElementById("lockErr");
+    var submitBtn = form.querySelector("button[type='submit']");
+    var passcodePromise = loadPasscode();
     form.addEventListener("submit", function(ev){
       ev.preventDefault();
-      if(input.value === PASSCODE){
-        try { sessionStorage.setItem(KEY, "1"); } catch(e){}
-        err.classList.remove("show");
-        unlock();
-      } else {
-        err.classList.add("show");
-        input.value = "";
-        input.focus();
-      }
+      var entered = input.value;
+      if(submitBtn) submitBtn.disabled = true;
+      passcodePromise.then(function(expected){
+        if(submitBtn) submitBtn.disabled = false;
+        if(entered === expected){
+          try { sessionStorage.setItem(KEY, "1"); } catch(e){}
+          err.classList.remove("show");
+          unlock();
+        } else {
+          err.classList.add("show");
+          input.value = "";
+          input.focus();
+        }
+      });
     });
     input.focus();
   }
