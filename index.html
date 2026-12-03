@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>パワクラAi 閲覧用</title>
+<style>
+  :root{
+    --bg:#FAF8F3; --surface:#FFFFFF; --surface2:#EBF0E6; --band:#C4D4C5;
+    --ink:#1E2B25; --ink2:#4A5A51; --line:#D8DED2;
+    --accent:#214A3C; --accent-ink:#FFFFFF; --gold:#B08D4F;
+    --up:#1F7A4D; --down:#B3402E; --chip:#EBF0E6;
+    --shadow:0 1px 3px rgba(33,74,60,.10);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#141A17; --surface:#1D2621; --surface2:#26322B; --band:#33473B;
+      --ink:#EDF2EC; --ink2:#A9B8AE; --line:#33413A;
+      --accent:#7FB89B; --accent-ink:#12211A; --gold:#D9B681;
+      --up:#5FC48C; --down:#E08A76; --chip:#26322B;
+      --shadow:0 1px 3px rgba(0,0,0,.4);
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans CJK JP","Yu Gothic UI",sans-serif;
+    font-size:15px; line-height:1.6;
+  }
+  button,select,input{font:inherit; min-height:2.25rem}
+  button{cursor:pointer}
+  .wrap{max-width:1080px;margin:0 auto;padding:14px 14px 40px}
+
+  /* status strip */
+  .status{
+    display:flex;flex-wrap:wrap;gap:8px;align-items:center;
+    background:var(--surface2);border:1px solid var(--line);border-radius:10px;
+    padding:10px 14px;margin-bottom:14px;font-size:13px;color:var(--ink2);
+  }
+  .status b{color:var(--ink)}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--gold);display:inline-block;flex:none}
+  .status .spacer{flex:1}
+
+  /* tabs */
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+  .tab{
+    border:1px solid var(--line);background:var(--surface);color:var(--ink);
+    border-radius:999px;padding:8px 18px;font-weight:600;box-shadow:var(--shadow);
+  }
+  .tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+  .view{display:none}
+  .view.on{display:block}
+
+  h2{font-size:19px;margin:22px 0 10px;line-height:1.4}
+  h2:first-child{margin-top:0}
+  .sub{color:var(--ink2);font-size:13px;margin:0 0 12px}
+
+  /* controls */
+  .controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+  .controls label{font-size:13px;color:var(--ink2);font-weight:600}
+  select{
+    border:1px solid var(--line);background:var(--surface);color:var(--ink);
+    border-radius:8px;padding:6px 10px;max-width:100%;
+  }
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .seg button{border:0;background:var(--surface);color:var(--ink);padding:6px 12px;font-size:13px;min-height:2.25rem}
+  .seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:700}
+  .btn{
+    border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);
+    border-radius:8px;padding:7px 16px;font-weight:700;
+  }
+  .btn.ghost{background:var(--surface);color:var(--ink);border-color:var(--line)}
+
+  /* KPI */
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:6px}
+  .kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:var(--shadow)}
+  .kpi .k{font-size:12px;color:var(--ink2);font-weight:600}
+  .kpi .v{font-size:24px;font-weight:800;line-height:1.25;margin:2px 0}
+  .kpi .d{font-size:12px}
+  .up{color:var(--up);font-weight:700}.down{color:var(--down);font-weight:700}
+
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:var(--shadow);margin-bottom:14px}
+  .panel h3{margin:0 0 10px;font-size:15px}
+
+  /* bars */
+  .bar-row{display:grid;grid-template-columns:110px 1fr 64px;gap:10px;align-items:center;padding:5px 0;font-size:13px}
+  .bar-track{background:var(--surface2);border-radius:6px;height:14px;overflow:hidden}
+  .bar-fill{background:var(--accent);height:100%;border-radius:6px}
+  .bar-row .num{text-align:right;font-variant-numeric:tabular-nums}
+
+  /* table */
+  .tbl-wrap{overflow-x:auto}
+  table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:560px}
+  th{background:var(--band);color:var(--ink);text-align:left;padding:8px 10px;font-size:12.5px;white-space:nowrap}
+  td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .rank{font-weight:800;width:2.2em}
+  .medal{font-size:16px}
+  .thumb{
+    width:44px;height:44px;border-radius:8px;flex:none;display:flex;align-items:center;justify-content:center;
+    font-size:11px;font-weight:700;color:#fff;text-align:center;line-height:1.2;
+  }
+  .prod{display:flex;gap:10px;align-items:center;min-width:200px}
+  .prod .name{font-weight:600}
+  .prod .code{color:var(--ink2);font-size:12px}
+  .stock-ok{color:var(--up);font-weight:700}.stock-low{color:var(--gold);font-weight:700}.stock-out{color:var(--down);font-weight:700}
+
+  /* cards grid */
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+  .pcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;box-shadow:var(--shadow)}
+  .pcard .thumb{width:100%;height:88px;border-radius:8px;font-size:13px;margin-bottom:8px}
+  .pcard .name{font-weight:700;font-size:14px}
+  .pcard .meta{color:var(--ink2);font-size:12px}
+  .pcard .fig{font-weight:800;font-size:16px;margin-top:4px}
+
+  .insight li{margin-bottom:6px}
+  .note{font-size:12.5px;color:var(--ink2)}
+  .warn{
+    background:var(--surface2);border-left:4px solid var(--gold);border-radius:6px;
+    padding:10px 14px;font-size:13px;margin-bottom:14px;
+  }
+
+  /* Teams mock */
+  .teams-frame{border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:var(--shadow);background:var(--surface)}
+  .teams-top{background:#4B53BC;color:#fff;padding:8px 14px;font-size:13px;font-weight:700;display:flex;gap:10px;align-items:center}
+  @media (prefers-color-scheme: dark){.teams-top{background:#3A3F8F}}
+  .teams-body{display:grid;grid-template-columns:52px 1fr;min-height:220px}
+  .teams-rail{background:var(--surface2);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:10px 0;gap:14px;font-size:16px}
+  .teams-rail .appicon{
+    width:34px;height:34px;border-radius:9px;background:var(--accent);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;
+    outline:2px solid var(--gold);outline-offset:2px;
+  }
+  .teams-main{padding:14px}
+  .teams-main .mini{font-size:12px;color:var(--ink2)}
+
+  /* steps */
+  .steps{counter-reset:st;display:grid;gap:10px}
+  .step{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow)}
+  .step h3{margin:0 0 6px;font-size:15px}
+  .step p{margin:0;font-size:13.5px;color:var(--ink2)}
+  .step code{background:var(--surface2);padding:1px 6px;border-radius:5px;font-size:12.5px}
+  pre.manifest{
+    background:#1E2B25;color:#D9E8DC;border-radius:10px;padding:14px;font-size:12px;
+    overflow-x:auto;line-height:1.55;margin:0;
+  }
+  @media (prefers-color-scheme: dark){pre.manifest{background:#0E1511}}
+  .dl-row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+  footer{margin-top:26px;font-size:12px;color:var(--ink2)}
+  @media (max-width:560px){
+    .bar-row{grid-template-columns:88px 1fr 54px}
+    .kpi .v{font-size:20px}
+    #top10Table{min-width:0;font-size:12px}
+    #top10Table td,#top10Table th{padding:6px}
+    #top10Table .thumb{width:32px;height:32px}
+    #top10Table .prod{min-width:0;gap:6px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="status" role="status">
+    <span class="dot" aria-hidden="true"></span>
+    <span><b>閲覧専用ビューア</b>（Teamsカスタムアプリ登録用）</span>
+    <span class="spacer"></span>
+    <span>表示データ：<b>サンプル</b>（実データ取り込み待ち）</span>
+  </div>
+
+  <nav class="tabs" role="tablist" aria-label="表示切替">
+    <button class="tab" role="tab" aria-selected="true" data-view="insight">店舗インサイト</button>
+    <button class="tab" role="tab" aria-selected="false" data-view="top">TOP50・資料</button>
+    <button class="tab" role="tab" aria-selected="false" data-view="teams">Teams登録</button>
+  </nav>
+
+  <!-- ============ 店舗インサイト ============ -->
+  <section class="view on" id="view-insight">
+    <div class="controls">
+      <label for="storeSel">店舗</label>
+      <select id="storeSel"></select>
+      <label for="periodSel">期間</label>
+      <select id="periodSel">
+        <option>直近7日</option>
+        <option selected>直近30日</option>
+        <option>当月</option>
+      </select>
+    </div>
+
+    <div class="kpis" id="kpis"></div>
+
+    <div class="panel">
+      <h3>日別売上推移（直近14日）</h3>
+      <div id="dailyBars"></div>
+      <p class="note">棒の長さはその店舗の日次売上に比例します。数値はサンプルです。</p>
+    </div>
+
+    <div class="panel">
+      <h3>売れ筋トップ10（商品画像・現在庫つき）</h3>
+      <div class="tbl-wrap"><table id="top10Table">
+        <thead><tr><th>順位</th><th>商品</th><th class="num">販売数</th><th class="num">売上</th><th class="num">現在庫</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </div>
+
+    <div class="panel insight">
+      <h3>インサイト（自動抽出）</h3>
+      <ul id="insightList" style="margin:0;padding-left:20px"></ul>
+    </div>
+
+    <div class="panel">
+      <h3>カテゴリ構成</h3>
+      <div id="catBars"></div>
+    </div>
+
+    <div class="panel">
+      <h3>販売員トップ5</h3>
+      <div id="staffBars"></div>
+    </div>
+  </section>
+
+  <!-- ============ TOP50・資料 ============ -->
+  <section class="view" id="view-top">
+    <div class="controls">
+      <label>表示件数</label>
+      <span class="seg" id="topnSeg">
+        <button data-n="10">TOP10</button>
+        <button data-n="20">TOP20</button>
+        <button data-n="50" aria-pressed="true">TOP50</button>
+      </span>
+      <label for="brandSel">ブランド</label>
+      <select id="brandSel">
+        <option value="">全ブランド</option>
+        <option>LUNA EARTH</option>
+        <option>PARTS CLUB</option>
+        <option>cullet</option>
+        <option>ruinas</option>
+      </select>
+      <label>並び順</label>
+      <span class="seg" id="sortSeg">
+        <button data-s="sales" aria-pressed="true">売上順</button>
+        <button data-s="qty">販売数順</button>
+      </span>
+      <label>表示</label>
+      <span class="seg" id="dispSeg">
+        <button data-d="table" aria-pressed="true">表</button>
+        <button data-d="card">カード</button>
+      </span>
+      <button class="btn ghost" id="csvBtn" type="button">CSV出力</button>
+    </div>
+    <p class="sub" id="topCount"></p>
+    <div class="tbl-wrap" id="topTableWrap"><table id="topTable">
+      <thead><tr><th>順位</th><th>商品</th><th>ブランド</th><th class="num">単価</th><th class="num">販売数</th><th class="num">売上</th><th class="num">現在庫</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+    <div class="cards" id="topCards" style="display:none"></div>
+  </section>
+
+  <!-- ============ Teams登録 ============ -->
+  <section class="view" id="view-teams">
+    <div class="warn">
+      このページ自体が、Teamsカスタムアプリのタブに表示される閲覧画面です。登録は Microsoft Teams の開発者ポータル（無償）から行い、アプリパッケージ（manifest.json＋アイコン2点）をアップロードするだけです。店舗への展開は、Teams管理センターで「組織に公開」されると全店の左メニューに常駐します。
+    </div>
+
+    <h2>あなたの画面ではこう見えます</h2>
+    <p class="sub">Teams左メニューに「パワクラAi」が常駐し、開くとこのビューアがタブ内に表示されます。</p>
+    <div class="teams-frame" aria-label="Teams表示イメージ">
+      <div class="teams-top">Microsoft Teams</div>
+      <div class="teams-rail-wrap teams-body">
+        <div class="teams-rail" aria-hidden="true">
+          <span>💬</span><span>👥</span><span>📅</span>
+          <span class="appicon">Ai</span>
+          <span>📁</span>
+        </div>
+        <div class="teams-main">
+          <p style="margin:0 0 4px"><b>パワクラAi 閲覧用</b></p>
+          <p class="mini" style="margin:0">店舗インサイト／TOP50・資料がこの枠内にそのまま表示されます。下の「店舗インサイト」「TOP50・資料」タブと同じ画面です。</p>
+        </div>
+      </div>
+    </div>
+
+    <h2>登録手順（無償・開発者ポータル）</h2>
+    <div class="steps">
+      <div class="step">
+        <h3>1. アプリパッケージを用意する</h3>
+        <p>下のボタンで <code>manifest.json</code> をダウンロードし、アイコン2点（カラー192×192／透過32×32）と一緒にZIPにまとめます。manifest内の表示URLは、このページの公開URLに差し替えてください。</p>
+      </div>
+      <div class="step">
+        <h3>2. 開発者ポータルで読み込む</h3>
+        <p>Teamsの「開発者ポータル」アプリ（無償）を開き、「アプリ」→「アプリをインポート」でZIPを読み込みます。名前・説明・アイコンが自動で入ります。</p>
+      </div>
+      <div class="step">
+        <h3>3. まず自分の画面で確認する</h3>
+        <p>開発者ポータルの「プレビュー」で自分のTeamsにだけ表示し、タブ内にビューアが開くか確認します。この時点では他店舗には見えません。</p>
+      </div>
+      <div class="step">
+        <h3>4. 組織へ公開して全店展開</h3>
+        <p>問題なければ「アプリを公開」→管理者承認を経て組織アプリとして登録されます。各店舗は左メニューからワンクリックで開けます。追加ライセンスは不要です。</p>
+      </div>
+    </div>
+
+    <div class="dl-row">
+      <button class="btn" id="dlManifest" type="button">manifest.json をダウンロード</button>
+    </div>
+
+    <h2>manifest.json（プレビュー）</h2>
+    <pre class="manifest" id="manifestPreview"></pre>
+    <p class="note" style="margin-top:8px">※ <code>__PAGE_URL__</code> の部分は、このページの公開URLに自動で置き換わってダウンロードされます（開けない場合は手入力してください）。</p>
+  </section>
+
+  <footer>
+    パワクラAi 閲覧用 — 店舗インサイトとTOP資料の閲覧専用画面です。数値は現在サンプル表示で、パワクラ実データの取り込み後に差し替わります。
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var yen = function(n){ return "¥" + n.toLocaleString("ja-JP"); };
+
+  /* ---------- sample data ---------- */
+  var CATS = ["ピアス","イヤリング","ネックレス","ヘアアクセ","リング","ブレスレット"];
+  var HUES = ["#7A9B76","#B08D4F","#5B7FA6","#A65B7F","#6B8E9B","#8A6BA6","#4A7A6B","#96714A"];
+  var PRODUCTS = [];
+  (function(){
+    var names = ["パール","ビジュー","フープ","ドロップ","チェーン","フラワー","ハート","スター","リボン","クリスタル","メタル","シェル","タッセル","サークル","バロック"];
+    var kinds = ["ピアス","イヤリング","ネックレス","ヘアクリップ","リング","ブレスレット","イヤーカフ","シュシュ"];
+    var brands = ["LUNA EARTH","PARTS CLUB","cullet","ruinas"];
+    for(var i=0;i<50;i++){
+      var qty = 320 - i*6 + ((i*37)%23);
+      var price = [330,550,770,990,1650,2200,2750][i%7];
+      PRODUCTS.push({
+        name: names[i%names.length] + kinds[i%kinds.length] + " " + (["S","M","L"][i%3]),
+        code: "LE" + String(1000+i*17).slice(0,4) + "-" + (i%3===0?"GLD":i%3===1?"SLV":"PNK"),
+        brand: brands[i%4], price: price, qty: qty,
+        sales: qty*price, stock: (i*13)%29,
+        hue: HUES[i%HUES.length], cat: CATS[i%CATS.length]
+      });
+    }
+    PRODUCTS.sort(function(a,b){return b.sales-a.sales;});
+  })();
+
+  var STORES = [
+    { name:"LUNA EARTH 戎橋店", sales:4823100, cust:2891, rank:3,  prev:8.4,  avg:12.1, staff:["みずの","はるか","さとう","エリミカ","はだ"] },
+    { name:"LUNA EARTH ルミネエスト新宿店", sales:3954200, cust:2410, rank:7, prev:3.2, avg:9.4, staff:["たかはし","いとう","わたなべ","こばやし","やまだ"] },
+    { name:"PARTS CLUB 浅草橋本店", sales:2876500, cust:1734, rank:14, prev:-2.1, avg:6.8, staff:["えばなっち","たじま","なかがわ","さわたん","すずき"] },
+    { name:"cullet イオンモール草津店", sales:2143800, cust:1189, rank:22, prev:5.6, avg:-1.3, staff:["かとえり","いしがみ","はまやん","たなか","きむら"] },
+    { name:"LUNA EARTH イオンモール幕張新都心店", sales:1765400, cust:1042, rank:31, prev:-4.8, avg:-3.9, staff:["さいとう","なかむら","おおの","ふじい","まつもと"] }
+  ];
+
+  /* ---------- tabs ---------- */
+  var tabs = document.querySelectorAll(".tab");
+  tabs.forEach(function(t){
+    t.addEventListener("click", function(){
+      tabs.forEach(function(x){ x.setAttribute("aria-selected","false"); });
+      t.setAttribute("aria-selected","true");
+      document.querySelectorAll(".view").forEach(function(v){ v.classList.remove("on"); });
+      document.getElementById("view-" + t.getAttribute("data-view")).classList.add("on");
+    });
+  });
+
+  /* ---------- insight view ---------- */
+  var storeSel = document.getElementById("storeSel");
+  STORES.forEach(function(s,i){
+    var o=document.createElement("option"); o.value=i; o.textContent=s.name; storeSel.appendChild(o);
+  });
+
+  function thumb(p, label){
+    return '<div class="thumb" style="background:'+p.hue+'" aria-hidden="true">'+(label||p.cat.slice(0,2))+'</div>';
+  }
+  function stockCell(n){
+    if(n<=0) return '<span class="stock-out">在庫なし</span>';
+    if(n<5) return '<span class="stock-low">'+n+'個</span>';
+    return '<span class="stock-ok">'+n+'個</span>';
+  }
+  function delta(v, suffix){
+    var cls = v>=0 ? "up" : "down";
+    var arrow = v>=0 ? "▲" : "▼";
+    return '<span class="'+cls+'">'+arrow+" "+Math.abs(v)+suffix+"</span>";
+  }
+
+  function renderStore(idx){
+    var s = STORES[idx];
+    var unit = Math.round(s.sales / s.cust);
+    var kpis = [
+      {k:"売上（期間）", v:yen(s.sales), d:"前期間比 " + delta(s.prev,"%")},
+      {k:"客数", v:s.cust.toLocaleString("ja-JP")+"人", d:"全店平均比 " + delta(s.avg,"%")},
+      {k:"客単価", v:yen(unit), d:"目標 ¥1,650 に対して " + delta(Math.round((unit/1650-1)*100),"%")},
+      {k:"全店順位", v:s.rank+"位", d:"全157店中"}
+    ];
+    document.getElementById("kpis").innerHTML = kpis.map(function(k){
+      return '<div class="kpi"><div class="k">'+k.k+'</div><div class="v">'+k.v+'</div><div class="d">'+k.d+'</div></div>';
+    }).join("");
+
+    /* daily bars */
+    var days=[], max=0, i, val;
+    for(i=13;i>=0;i--){
+      val = Math.round(s.sales/30 * (0.72 + ((idx*7+i*29)%50)/100));
+      days.push(val); if(val>max) max=val;
+    }
+    document.getElementById("dailyBars").innerHTML = days.map(function(v,i2){
+      var d = new Date(); d.setDate(d.getDate()-(13-i2));
+      var label = (d.getMonth()+1)+"/"+d.getDate();
+      return '<div class="bar-row"><span>'+label+'</span><div class="bar-track"><div class="bar-fill" style="width:'+Math.round(v/max*100)+'%"></div></div><span class="num">'+yen(v)+'</span></div>';
+    }).join("");
+
+    /* top10: 店舗の期間売上の内訳になるよう按分する（合計は総売上の約55%） */
+    var raw10 = PRODUCTS.slice(0,10);
+    var rawSum = raw10.reduce(function(a,p){return a+p.sales;},0);
+    var top10 = raw10.map(function(p,i2){
+      var scaled = Math.round(p.sales / rawSum * s.sales * 0.55);
+      var q = Math.max(1, Math.round(scaled / p.price));
+      return { base:p, qty:q, sales:q*p.price, stock:p.stock + (idx*2) };
+    });
+    top10.sort(function(a,b){ return b.sales - a.sales; });
+    top10.forEach(function(t,i2){ if(i2===3||i2===8) t.stock = 0; });
+    document.querySelector("#top10Table tbody").innerHTML = top10.map(function(t,i2){
+      var p = t.base;
+      var medal = i2===0?"🥇":i2===1?"🥈":i2===2?"🥉":"";
+      return "<tr><td class='rank'>"+(i2+1)+(medal?' <span class="medal">'+medal+"</span>":"")+"</td>"+
+        "<td><div class='prod'>"+thumb(p)+"<div><div class='name'>"+p.name+"</div><div class='code'>"+p.code+" ／ "+p.brand+"</div></div></div></td>"+
+        "<td class='num'>"+t.qty+"点</td><td class='num'>"+yen(t.sales)+"</td><td class='num'>"+stockCell(t.stock)+"</td></tr>";
+    }).join("");
+
+    /* insights */
+    var outCount = top10.filter(function(t){return t.stock<=0;}).length;
+    var ins = [
+      "客単価は全店平均を上回っています。セット提案（ピアス＋ネックレス）が効いている店舗です。",
+      "週末の日次売上が平日の約1.4倍。週末の人員配置が売上に直結しています。",
+      "売れ筋トップ10のうち在庫切れが " + outCount + "件あります。補充で取りこぼしを防げます。",
+      "カテゴリはピアスが中心です。ヘアアクセの構成比が全店平均より低く、伸びしろがあります。"
+    ];
+    document.getElementById("insightList").innerHTML = ins.map(function(t){return "<li>"+t+"</li>";}).join("");
+
+    /* category bars */
+    var cats = [["ピアス",34],["イヤリング",22],["ネックレス",16],["ヘアアクセ",12],["リング",9],["その他",7]];
+    document.getElementById("catBars").innerHTML = cats.map(function(c){
+      return '<div class="bar-row"><span>'+c[0]+'</span><div class="bar-track"><div class="bar-fill" style="width:'+c[1]*2.6+'%"></div></div><span class="num">'+c[1]+'%</span></div>';
+    }).join("");
+
+    /* staff bars */
+    document.getElementById("staffBars").innerHTML = s.staff.map(function(name,i2){
+      var v = Math.round(s.sales * (0.26 - i2*0.035));
+      return '<div class="bar-row"><span>'+(i2+1)+"位 "+name+'</span><div class="bar-track"><div class="bar-fill" style="width:'+(100-i2*14)+'%"></div></div><span class="num">'+yen(v)+'</span></div>';
+    }).join("");
+  }
+  storeSel.addEventListener("change", function(){ renderStore(+storeSel.value); });
+  document.getElementById("periodSel").addEventListener("change", function(){ renderStore(+storeSel.value); });
+  renderStore(0);
+
+  /* ---------- TOP view ---------- */
+  var state = { n:50, brand:"", sort:"sales", disp:"table" };
+  function segWire(id, attr, key){
+    var seg = document.getElementById(id);
+    seg.querySelectorAll("button").forEach(function(b){
+      b.addEventListener("click", function(){
+        seg.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed","false"); });
+        b.setAttribute("aria-pressed","true");
+        state[key] = b.getAttribute(attr);
+        if(key==="n") state.n = +state.n;
+        renderTop();
+      });
+    });
+  }
+  segWire("topnSeg","data-n","n");
+  segWire("sortSeg","data-s","sort");
+  segWire("dispSeg","data-d","disp");
+  document.getElementById("brandSel").addEventListener("change", function(e){ state.brand=e.target.value; renderTop(); });
+
+  function currentList(){
+    var list = PRODUCTS.filter(function(p){ return !state.brand || p.brand===state.brand; });
+    list = list.slice().sort(function(a,b){ return state.sort==="sales" ? b.sales-a.sales : b.qty-a.qty; });
+    return list.slice(0, state.n);
+  }
+  function renderTop(){
+    var list = currentList();
+    document.getElementById("topCount").textContent =
+      "全" + list.length + "件を表示中" + (state.brand ? "（" + state.brand + "）" : "") + " ／ 数値はサンプルです";
+    document.querySelector("#topTable tbody").innerHTML = list.map(function(p,i){
+      var medal = i===0?"🥇":i===1?"🥈":i===2?"🥉":i===3?"🏅":i===4?"🏅":"";
+      return "<tr><td class='rank'>"+(i+1)+(medal?' <span class="medal">'+medal+"</span>":"")+"</td>"+
+        "<td><div class='prod'>"+thumb(p)+"<div><div class='name'>"+p.name+"</div><div class='code'>"+p.code+"</div></div></div></td>"+
+        "<td>"+p.brand+"</td><td class='num'>"+yen(p.price)+"</td><td class='num'>"+p.qty+"点</td>"+
+        "<td class='num'>"+yen(p.sales)+"</td><td class='num'>"+stockCell(p.stock)+"</td></tr>";
+    }).join("");
+    document.getElementById("topCards").innerHTML = list.map(function(p,i){
+      return '<div class="pcard">'+thumb(p, (i+1)+"位")+'<div class="name">'+p.name+'</div>'+
+        '<div class="meta">'+p.code+" ／ "+p.brand+" ／ "+yen(p.price)+'</div>'+
+        '<div class="fig">'+yen(p.sales)+'</div><div class="meta">販売数 '+p.qty+'点 ／ 在庫 '+(p.stock>0?p.stock+"個":"なし")+'</div></div>';
+    }).join("");
+    var isCard = state.disp==="card";
+    document.getElementById("topTableWrap").style.display = isCard ? "none" : "";
+    document.getElementById("topCards").style.display = isCard ? "" : "none";
+  }
+  renderTop();
+
+  document.getElementById("csvBtn").addEventListener("click", function(){
+    var rows = [["順位","商品名","品番","ブランド","単価","販売数","売上","現在庫"]];
+    currentList().forEach(function(p,i){ rows.push([i+1,p.name,p.code,p.brand,p.price,p.qty,p.sales,p.stock]); });
+    var csv = rows.map(function(r){ return r.join(","); }).join("\r\n");
+    var blob = new Blob(["\uFEFF"+csv], {type:"text/csv"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "top-ranking.csv"; a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+  });
+
+  /* ---------- Teams manifest ---------- */
+  function pageUrl(){
+    try { return window.location.href.split("#")[0]; } catch(e){ return "__PAGE_URL__"; }
+  }
+  function manifestObj(url){
+    return {
+      "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.16/MicrosoftTeams.schema.json",
+      "manifestVersion": "1.16",
+      "version": "1.0.0",
+      "id": "00000000-0000-0000-0000-000000000000",
+      "developer": { "name": "ENDLESS", "websiteUrl": url, "privacyUrl": url, "termsOfUseUrl": url },
+      "name": { "short": "パワクラAi", "full": "パワクラAi 閲覧用" },
+      "description": {
+        "short": "店舗インサイトとTOP資料を閲覧できます",
+        "full": "パワクラ（Powerクラウド）の店舗インサイト、売れ筋TOP50などの画像付き資料をTeams内で閲覧するためのアプリです。"
+      },
+      "icons": { "outline": "outline.png", "color": "color.png" },
+      "accentColor": "#214A3C",
+      "staticTabs": [{
+        "entityId": "pawakura-viewer",
+        "name": "パワクラAi",
+        "contentUrl": url,
+        "websiteUrl": url,
+        "scopes": ["personal"]
+      }],
+      "permissions": ["identity"],
+      "validDomains": []
+    };
+  }
+  var preview = document.getElementById("manifestPreview");
+  preview.textContent = JSON.stringify(manifestObj("__PAGE_URL__"), null, 2);
+
+  document.getElementById("dlManifest").addEventListener("click", function(){
+    var blob = new Blob([JSON.stringify(manifestObj(pageUrl()), null, 2)], {type:"application/json"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "manifest.json"; a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+  });
+})();
+</script>
+</body>
+</html>
