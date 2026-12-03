@@ -100,8 +100,17 @@
   .rank{font-weight:800;width:2.2em}
   .medal{font-size:16px}
   .thumb{
-    width:44px;height:44px;border-radius:8px;flex:none;display:flex;align-items:center;justify-content:center;
-    font-size:11px;font-weight:700;color:#fff;text-align:center;line-height:1.2;
+    width:44px;height:44px;border-radius:8px;flex:none;display:block;position:relative;overflow:hidden;
+    padding:0;border:1px solid var(--line);background:var(--surface2);cursor:zoom-in;
+  }
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .thumb .thumb-badge{
+    position:absolute;left:0;bottom:0;background:rgba(20,30,25,.72);color:#fff;
+    font-size:11px;font-weight:700;padding:2px 7px;border-radius:0 6px 0 0;line-height:1.4;
+  }
+  .thumb.noimg{
+    display:flex;align-items:center;justify-content:center;cursor:default;
+    font-size:11px;font-weight:700;color:var(--ink2);text-align:center;line-height:1.3;
   }
   .prod{display:flex;gap:10px;align-items:center;min-width:200px}
   .prod .name{font-weight:600}
@@ -111,7 +120,7 @@
   /* cards grid */
   .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
   .pcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;box-shadow:var(--shadow)}
-  .pcard .thumb{width:100%;height:88px;border-radius:8px;font-size:13px;margin-bottom:8px}
+  .pcard .thumb{width:100%;height:120px;border-radius:8px;margin-bottom:8px}
   .pcard .name{font-weight:700;font-size:14px}
   .pcard .meta{color:var(--ink2);font-size:12px}
   .pcard .fig{font-weight:800;font-size:16px;margin-top:4px}
@@ -170,6 +179,25 @@
   .lock-card input:focus{outline:2px solid var(--accent);outline-offset:1px}
   .lock-err{color:var(--down);font-size:13px;font-weight:700;margin:2px 0 0;display:none}
   .lock-err.show{display:block}
+  /* lightbox */
+  .lightbox{
+    position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;
+    background:rgba(12,18,15,.88);padding:20px;cursor:zoom-out;
+  }
+  .lightbox.open{display:flex}
+  .lb-fig{margin:0;text-align:center;max-width:min(92vw,640px)}
+  .lb-fig img{
+    max-width:100%;max-height:78svh;border-radius:10px;background:#fff;
+    box-shadow:0 10px 40px rgba(0,0,0,.5);object-fit:contain;
+  }
+  .lb-fig figcaption{color:#EDF2EC;font-size:14px;font-weight:600;margin-top:12px;line-height:1.5}
+  .lb-noimg{color:#EDF2EC;font-size:15px;font-weight:700;padding:60px 30px}
+  .lb-close{
+    position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;
+    border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff;
+    font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center;
+  }
+  .lb-hint{position:absolute;bottom:16px;left:0;right:0;text-align:center;color:rgba(237,242,236,.75);font-size:12.5px;margin:0}
   footer{margin-top:26px;font-size:12px;color:var(--ink2)}
   @media (max-width:560px){
     .bar-row{grid-template-columns:88px 1fr 54px}
@@ -242,6 +270,7 @@
         <thead><tr><th>順位</th><th>商品</th><th class="num">販売数</th><th class="num">売上</th><th class="num">現在庫</th></tr></thead>
         <tbody></tbody>
       </table></div>
+      <p class="note" style="margin:10px 0 0">商品画像をクリックすると拡大表示されます。</p>
     </div>
 
     <div class="panel insight">
@@ -290,6 +319,7 @@
       <button class="btn ghost" id="csvBtn" type="button">CSV出力</button>
     </div>
     <p class="sub" id="topCount"></p>
+    <p class="note" style="margin:-6px 0 12px">商品画像をクリックすると拡大表示されます。</p>
     <div class="tbl-wrap" id="topTableWrap"><table id="topTable">
       <thead><tr><th>順位</th><th>商品</th><th>ブランド</th><th class="num">単価</th><th class="num">販売数</th><th class="num">売上</th><th class="num">現在庫</th></tr></thead>
       <tbody></tbody>
@@ -354,6 +384,37 @@
   </footer>
 </div>
 
+  <!-- ============ 画像拡大（ライトボックス） ============ -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="商品画像の拡大表示">
+    <button class="lb-close" id="lbClose" type="button" aria-label="閉じる">×</button>
+    <figure class="lb-fig">
+      <img id="lbImg" alt="" referrerpolicy="no-referrer" style="display:none">
+      <div class="lb-noimg" id="lbNoimg" style="display:none">画像なし</div>
+      <figcaption id="lbCap"></figcaption>
+    </figure>
+    <p class="lb-hint">画面をクリックするか Esc キーで閉じます</p>
+  </div>
+
+<script>
+/* 商品画像が読み込めなかったときは、同梱コピーへ切り替え、それも失敗したら「画像なし」表示にする。
+   画像の読み込みはこのスクリプトより先に始まることがあるため、グローバルに早めに定義する。 */
+window.imgFallback = function(img){
+  var local = img.getAttribute("data-local");
+  if(local && img.src.indexOf(local) === -1 && !img.src.endsWith(local)){
+    img.src = local;
+    return;
+  }
+  var btn = img.closest ? img.closest(".thumb") : null;
+  if(btn){
+    btn.classList.add("noimg");
+    btn.removeAttribute("data-zoom");
+    btn.setAttribute("aria-label", "画像なし");
+    btn.innerHTML = "画像<br>なし";
+  } else {
+    img.style.display = "none";
+  }
+};
+</script>
 <script>
 (function(){
   "use strict";
@@ -425,20 +486,82 @@
   /* ---------- sample data ---------- */
   var CATS = ["ピアス","イヤリング","ネックレス","ヘアアクセ","リング","ブレスレット"];
   var HUES = ["#7A9B76","#B08D4F","#5B7FA6","#A65B7F","#6B8E9B","#8A6BA6","#4A7A6B","#96714A"];
+  /* 商品画像プール：カテゴリ別の実商品写真（GOLDY索引から取り込み済み）。
+     remote＝https の絶対URL（拡大表示用）、local＝同梱コピー（remote が読めない場合の予備）。 */
+  var IMGPOOL = {
+    "ヘアアクセ": [
+      ["p01","https://cdn.shopify.com/s/files/1/0260/3106/3103/files/6261105A.jpg?v=1794903588"],
+      ["p02","https://cdn.shopify.com/s/files/1/0260/3106/3103/files/6260907A.jpg?v=1789460264"],
+      ["p03","https://cdn.shopify.com/s/files/1/0260/3106/3103/files/6260901A.jpg?v=1788919322"],
+      ["p04","https://cdn.shopify.com/s/files/1/0260/3106/3103/files/6260706A.jpg?v=1784008908"]
+    ],
+    "ネックレス": [
+      ["p05","https://cdn.shopify.com/s/files/1/0260/3106/3103/files/3261112A.jpg?v=1794292827"],
+      ["p06","https://cdn.shopify.com/s/files/1/0260/3106/3103/files/3260709A.jpg?v=1782197618"],
+      ["p07","https://cdn.shopify.com/s/files/1/0260/3106/3103/files/3261011A.jpg?v=1791281081"],
+      ["p08","https://cdn.shopify.com/s/files/1/0260/3106/3103/files/3261010A.jpg?v=1791280740"]
+    ],
+    "ピアス": [
+      ["p09","https://cdn.shopify.com/s/files/1/0260/3106/3103/files/1260318A.jpg?v=1774327821"],
+      ["p10","https://cdn.shopify.com/s/files/1/0260/3106/3103/files/1261009A.jpg?v=1793082667"],
+      ["p11","https://cdn.shopify.com/s/files/1/0260/3106/3103/files/1261103A.jpg?v=1790829025"],
+      ["p12","https://cdn.shopify.com/s/files/1/0260/3106/3103/files/1260904A.jpg?v=1788919901"]
+    ],
+    "イヤリング": [
+      ["p13","https://cdn.shopify.com/s/files/1/0260/3106/3103/files/2261102A.jpg?v=1793598214"],
+      ["p14","https://cdn.shopify.com/s/files/1/0260/3106/3103/files/2261001A.jpg?v=1791280448"],
+      ["p15","https://cdn.shopify.com/s/files/1/0260/3106/3103/files/2260903A.jpg?v=1788919048"],
+      ["p16","https://cdn.shopify.com/s/files/1/0260/3106/3103/files/2240611A.jpg?v=1761122516"]
+    ],
+    "リング": [
+      ["p17","https://cdn.shopify.com/s/files/1/0260/3106/3103/files/5220705A.jpg?v=1745472415"],
+      ["p18","https://cdn.shopify.com/s/files/1/0260/3106/3103/files/5261003A.jpg?v=1791881216"],
+      ["p19","https://cdn.shopify.com/s/files/1/0260/3106/3103/files/5260904A.jpg?v=1787910038"],
+      ["p20","https://cdn.shopify.com/s/files/1/0260/3106/3103/files/5260801A.jpg?v=1786008380"]
+    ],
+    "ブレスレット": [
+      ["p21","https://cdn.shopify.com/s/files/1/0260/3106/3103/files/4260705A.jpg?v=1784008631"],
+      ["p22","https://cdn.shopify.com/s/files/1/0260/3106/3103/files/4260701A.jpg?v=1781228096"],
+      ["p23","https://cdn.shopify.com/s/files/1/0260/3106/3103/files/4250451A.jpg?v=1750381828"],
+      ["p24","https://cdn.shopify.com/s/files/1/0260/3106/3103/files/4260203A.jpg?v=1776327819"]
+    ],
+    "チャーム": [
+      ["p25","https://cdn.shopify.com/s/files/1/0260/3106/3103/files/7260302A.jpg?v=1775204571"],
+      ["p26","https://cdn.shopify.com/s/files/1/0260/3106/3103/files/7251102A.jpg?v=1774576559"]
+    ],
+    "イヤーカフ": [
+      ["p27","https://cdn.shopify.com/s/files/1/0260/3106/3103/files/2240511A.jpg?v=1745470727"],
+      ["p28","https://cdn.shopify.com/s/files/1/0260/3106/3103/files/2231104A.jpg?v=1745471200"],
+      ["p29","https://cdn.shopify.com/s/files/1/0260/3106/3103/files/2230906A.jpg?v=1745471418"]
+    ]
+  };
+  var KIND2POOL = {
+    "ピアス":"ピアス", "イヤリング":"イヤリング", "ネックレス":"ネックレス",
+    "ヘアクリップ":"ヘアアクセ", "シュシュ":"ヘアアクセ",
+    "リング":"リング", "ブレスレット":"ブレスレット", "イヤーカフ":"イヤーカフ"
+  };
   var PRODUCTS = [];
   (function(){
     var names = ["パール","ビジュー","フープ","ドロップ","チェーン","フラワー","ハート","スター","リボン","クリスタル","メタル","シェル","タッセル","サークル","バロック"];
     var kinds = ["ピアス","イヤリング","ネックレス","ヘアクリップ","リング","ブレスレット","イヤーカフ","シュシュ"];
     var brands = ["LUNA EARTH","PARTS CLUB","cullet","ruinas"];
+    var poolUse = {};
     for(var i=0;i<50;i++){
       var qty = 320 - i*6 + ((i*37)%23);
       var price = [330,550,770,990,1650,2200,2750][i%7];
+      var kind = kinds[i%kinds.length];
+      var pool = IMGPOOL[KIND2POOL[kind]] || [];
+      var used = poolUse[KIND2POOL[kind]] || 0;
+      poolUse[KIND2POOL[kind]] = used + 1;
+      var pick = pool.length ? pool[used % pool.length] : null;
       PRODUCTS.push({
-        name: names[i%names.length] + kinds[i%kinds.length] + " " + (["S","M","L"][i%3]),
+        name: names[i%names.length] + kind + " " + (["S","M","L"][i%3]),
         code: "LE" + String(1000+i*17).slice(0,4) + "-" + (i%3===0?"GLD":i%3===1?"SLV":"PNK"),
         brand: brands[i%4], price: price, qty: qty,
         sales: qty*price, stock: (i*13)%29,
-        hue: HUES[i%HUES.length], cat: CATS[i%CATS.length]
+        hue: HUES[i%HUES.length], cat: CATS[i%CATS.length],
+        img: pick ? pick[1] : "",
+        imgLocal: pick ? "assets/img/" + pick[0] + ".jpg" : ""
       });
     }
     PRODUCTS.sort(function(a,b){return b.sales-a.sales;});
@@ -470,8 +593,64 @@
   });
 
   function thumb(p, label){
-    return '<div class="thumb" style="background:'+p.hue+'" aria-hidden="true">'+(label||p.cat.slice(0,2))+'</div>';
+    if(!p.img){
+      return '<div class="thumb noimg" aria-hidden="true">画像<br>なし</div>';
+    }
+    var badge = label ? '<span class="thumb-badge">'+label+'</span>' : '';
+    return '<button type="button" class="thumb" data-zoom data-name="'+p.name+'" data-code="'+p.code+'" '+
+      'aria-label="'+p.name+' の画像を拡大表示">'+
+      '<img src="'+p.img+'" data-local="'+p.imgLocal+'" alt="'+p.name+'" loading="lazy" '+
+      'referrerpolicy="no-referrer" onerror="imgFallback(this)">'+badge+'</button>';
   }
+
+  /* ---------- lightbox ---------- */
+  var lightbox = document.getElementById("lightbox");
+  var lbImg = document.getElementById("lbImg");
+  var lbNoimg = document.getElementById("lbNoimg");
+  var lbCap = document.getElementById("lbCap");
+  var lbLastFocus = null;
+  function openLightbox(name, code, remote, local){
+    lbLastFocus = document.activeElement;
+    lbCap.textContent = name + "（" + code + "）";
+    lbImg.style.display = "none";
+    lbNoimg.style.display = "none";
+    lbImg.alt = name;
+    lbImg.onerror = function(){
+      if(local && lbImg.src.indexOf(local) === -1 && !lbImg.src.endsWith(local)){
+        lbImg.src = local;
+      } else {
+        lbImg.style.display = "none";
+        lbNoimg.style.display = "";
+      }
+    };
+    lbImg.onload = function(){ lbImg.style.display = ""; };
+    lbImg.src = remote || local;
+    lightbox.classList.add("open");
+    document.getElementById("lbClose").focus();
+  }
+  function closeLightbox(){
+    lightbox.classList.remove("open");
+    lbImg.removeAttribute("src");
+    if(lbLastFocus && lbLastFocus.focus) lbLastFocus.focus();
+  }
+  document.addEventListener("click", function(ev){
+    var btn = ev.target.closest ? ev.target.closest("[data-zoom]") : null;
+    if(btn){
+      var img = btn.querySelector("img");
+      if(img){
+        openLightbox(btn.getAttribute("data-name"), btn.getAttribute("data-code"),
+          img.getAttribute("src"), img.getAttribute("data-local"));
+      }
+    }
+  });
+  lightbox.addEventListener("click", function(){ closeLightbox(); });
+  document.getElementById("lbClose").addEventListener("click", function(ev){
+    ev.stopPropagation();
+    closeLightbox();
+  });
+  document.addEventListener("keydown", function(ev){
+    if(ev.key === "Escape" && lightbox.classList.contains("open")) closeLightbox();
+  });
   function stockCell(n){
     if(n<=0) return '<span class="stock-out">在庫なし</span>';
     if(n<5) return '<span class="stock-low">'+n+'個</span>';
