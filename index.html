@@ -41,7 +41,7 @@
     padding:10px 14px;margin-bottom:14px;font-size:13px;color:var(--ink2);
   }
   .status b{color:var(--ink)}
-  .dot{width:9px;height:9px;border-radius:50%;background:var(--gold);display:inline-block;flex:none}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--up);display:inline-block;flex:none}
   .status .spacer{flex:1}
 
   /* tabs */
@@ -65,9 +65,6 @@
     border:1px solid var(--line);background:var(--surface);color:var(--ink);
     border-radius:8px;padding:6px 10px;max-width:100%;
   }
-  .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-  .seg button{border:0;background:var(--surface);color:var(--ink);padding:6px 12px;font-size:13px;min-height:2.25rem}
-  .seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:700}
   .btn{
     border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);
     border-radius:8px;padding:7px 16px;font-weight:700;
@@ -75,18 +72,17 @@
   .btn.ghost{background:var(--surface);color:var(--ink);border-color:var(--line)}
 
   /* KPI */
-  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:6px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
   .kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:var(--shadow)}
   .kpi .k{font-size:12px;color:var(--ink2);font-weight:600}
   .kpi .v{font-size:24px;font-weight:800;line-height:1.25;margin:2px 0}
-  .kpi .d{font-size:12px}
-  .up{color:var(--up);font-weight:700}.down{color:var(--down);font-weight:700}
+  .kpi .d{font-size:12px;color:var(--ink2)}
 
   .panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:var(--shadow);margin-bottom:14px}
   .panel h3{margin:0 0 10px;font-size:15px}
 
   /* bars */
-  .bar-row{display:grid;grid-template-columns:110px 1fr 64px;gap:10px;align-items:center;padding:5px 0;font-size:13px}
+  .bar-row{display:grid;grid-template-columns:110px 1fr 96px;gap:10px;align-items:center;padding:5px 0;font-size:13px}
   .bar-track{background:var(--surface2);border-radius:6px;height:14px;overflow:hidden}
   .bar-fill{background:var(--accent);height:100%;border-radius:6px}
   .bar-row .num{text-align:right;font-variant-numeric:tabular-nums}
@@ -97,17 +93,14 @@
   th{background:var(--band);color:var(--ink);text-align:left;padding:8px 10px;font-size:12.5px;white-space:nowrap}
   td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
   td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
-  .rank{font-weight:800;width:2.2em}
+  tr.hl td{background:var(--surface2);font-weight:700}
+  .rank{font-weight:800;width:2.2em;white-space:nowrap}
   .medal{font-size:16px}
   .thumb{
     width:44px;height:44px;border-radius:8px;flex:none;display:block;position:relative;overflow:hidden;
     padding:0;border:1px solid var(--line);background:var(--surface2);cursor:zoom-in;
   }
   .thumb img{width:100%;height:100%;object-fit:cover;display:block}
-  .thumb .thumb-badge{
-    position:absolute;left:0;bottom:0;background:rgba(20,30,25,.72);color:#fff;
-    font-size:11px;font-weight:700;padding:2px 7px;border-radius:0 6px 0 0;line-height:1.4;
-  }
   .thumb.noimg{
     display:flex;align-items:center;justify-content:center;cursor:default;
     font-size:11px;font-weight:700;color:var(--ink2);text-align:center;line-height:1.3;
@@ -115,22 +108,19 @@
   .prod{display:flex;gap:10px;align-items:center;min-width:200px}
   .prod .name{font-weight:600}
   .prod .code{color:var(--ink2);font-size:12px}
-  .stock-ok{color:var(--up);font-weight:700}.stock-low{color:var(--gold);font-weight:700}.stock-out{color:var(--down);font-weight:700}
+  .na{color:var(--ink2)}
 
-  /* cards grid */
-  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
-  .pcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;box-shadow:var(--shadow)}
-  .pcard .thumb{width:100%;height:120px;border-radius:8px;margin-bottom:8px}
-  .pcard .name{font-weight:700;font-size:14px}
-  .pcard .meta{color:var(--ink2);font-size:12px}
-  .pcard .fig{font-weight:800;font-size:16px;margin-top:4px}
-
-  .insight li{margin-bottom:6px}
   .note{font-size:12.5px;color:var(--ink2)}
   .warn{
     background:var(--surface2);border-left:4px solid var(--gold);border-radius:6px;
     padding:10px 14px;font-size:13px;margin-bottom:14px;
   }
+  .data-note{
+    background:var(--surface);border:1px solid var(--line);border-radius:10px;
+    padding:10px 14px;font-size:13px;margin-bottom:14px;box-shadow:var(--shadow);
+  }
+  .data-note b{color:var(--accent)}
+  @media (prefers-color-scheme: dark){.data-note b{color:var(--gold)}}
 
   /* Teams mock */
   .teams-frame{border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:var(--shadow);background:var(--surface)}
@@ -200,12 +190,12 @@
   .lb-hint{position:absolute;bottom:16px;left:0;right:0;text-align:center;color:rgba(237,242,236,.75);font-size:12.5px;margin:0}
   footer{margin-top:26px;font-size:12px;color:var(--ink2)}
   @media (max-width:560px){
-    .bar-row{grid-template-columns:88px 1fr 54px}
+    .bar-row{grid-template-columns:88px 1fr 84px}
     .kpi .v{font-size:20px}
-    #top10Table{min-width:0;font-size:12px}
-    #top10Table td,#top10Table th{padding:6px}
-    #top10Table .thumb{width:32px;height:32px}
-    #top10Table .prod{min-width:0;gap:6px}
+    .stack-table{min-width:0;font-size:12.5px}
+    .stack-table td,.stack-table th{padding:6px}
+    .stack-table .thumb{width:32px;height:32px}
+    .stack-table .prod{min-width:0;gap:6px}
   }
 </style>
 </head>
@@ -234,7 +224,11 @@
     <span class="dot" aria-hidden="true"></span>
     <span><b>閲覧専用ビューア</b>（Teamsカスタムアプリ登録用）</span>
     <span class="spacer"></span>
-    <span>表示データ：<b>サンプル</b>（実データ取り込み待ち）</span>
+    <span>表示データ：<b>実データ（2026年11月分まで／明細は2026年11月24日分）</b></span>
+  </div>
+
+  <div class="data-note">
+    <b>データの最終更新：</b>データは2026年11月分まで（月次）／明細は2026年11月24日分です。最終取込バッチは2026年12月3日 11:01（sales_2026-11-24_part01、500行）まで反映しています。明細の数値はこの500行の範囲の集計であり、2026年11月24日全日の完全な合計ではありません。
   </div>
 
   <nav class="tabs" role="tablist" aria-label="表示切替">
@@ -245,86 +239,78 @@
 
   <!-- ============ 店舗インサイト ============ -->
   <section class="view on" id="view-insight">
-    <div class="controls">
-      <label for="storeSel">店舗</label>
-      <select id="storeSel"></select>
-      <label for="periodSel">期間</label>
-      <select id="periodSel">
-        <option>直近7日</option>
-        <option selected>直近30日</option>
-        <option>当月</option>
-      </select>
+    <h2>2026年11月 月次概要（全店）</h2>
+    <p class="sub">対象月：2026年11月／対象店舗数：101店。月次は対象月が2026年11月のみのため、前月比は表示していません。</p>
+    <div class="kpis">
+      <div class="kpi"><div class="k">売上合計（2026年11月）</div><div class="v">¥513,304,516</div><div class="d">101店の合計</div></div>
+      <div class="kpi"><div class="k">客数合計</div><div class="v">315,139人</div><div class="d">客数は取得できた店舗分のみ</div></div>
+      <div class="kpi"><div class="k">対象店舗数</div><div class="v">101店</div><div class="d">2026年11月 月次実績</div></div>
     </div>
 
+    <div class="panel">
+      <h3>ブランド別売上（2026年11月）</h3>
+      <div id="brandBars"></div>
+      <div class="tbl-wrap" style="margin-top:10px"><table class="stack-table">
+        <thead><tr><th>ブランド</th><th class="num">売上</th><th class="num">構成比</th><th class="num">店舗数</th><th class="num">客数</th></tr></thead>
+        <tbody id="brandTable"></tbody>
+      </table></div>
+    </div>
+
+    <h2>店舗別インサイト</h2>
+    <div class="controls">
+      <label for="storeSel">店舗（月次ランキング上位20店）</label>
+      <select id="storeSel"></select>
+    </div>
+
+    <p class="sub" id="storeHead" style="font-size:14px"></p>
     <div class="kpis" id="kpis"></div>
 
-    <div class="panel">
-      <h3>日別売上推移（直近14日）</h3>
-      <div id="dailyBars"></div>
-      <p class="note">棒の長さはその店舗の日次売上に比例します。数値はサンプルです。</p>
+    <div id="detailSection">
+      <div class="panel">
+        <h3>明細（2026年11月24日・取込バッチ500行の範囲）</h3>
+        <div class="kpis" id="detailKpis" style="margin-bottom:10px"></div>
+        <div class="tbl-wrap"><table class="stack-table" id="detailTable">
+          <thead><tr><th>商品</th><th class="num">売上</th><th class="num">販売数</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+        <p class="note" style="margin:10px 0 0">この明細は取込バッチ sales_2026-11-24_part01（500行）の範囲の集計です。商品画像は今回の実データに含まれていないため「画像なし」と表示しています。</p>
+      </div>
     </div>
-
-    <div class="panel">
-      <h3>売れ筋トップ10（商品画像・現在庫つき）</h3>
-      <div class="tbl-wrap"><table id="top10Table">
-        <thead><tr><th>順位</th><th>商品</th><th class="num">販売数</th><th class="num">売上</th><th class="num">現在庫</th></tr></thead>
-        <tbody></tbody>
-      </table></div>
-      <p class="note" style="margin:10px 0 0">商品画像をクリックすると拡大表示されます。</p>
-    </div>
-
-    <div class="panel insight">
-      <h3>インサイト（自動抽出）</h3>
-      <ul id="insightList" style="margin:0;padding-left:20px"></ul>
-    </div>
-
-    <div class="panel">
-      <h3>カテゴリ構成</h3>
-      <div id="catBars"></div>
-    </div>
-
-    <div class="panel">
-      <h3>販売員トップ5</h3>
-      <div id="staffBars"></div>
-    </div>
+    <p class="note" id="detailNone" style="display:none">この店舗の明細（2026年11月24日・500行範囲）は、今回取り込んだ実データには含まれていません。上記の月次実績のみを表示しています。</p>
   </section>
 
   <!-- ============ TOP50・資料 ============ -->
   <section class="view" id="view-top">
-    <div class="controls">
-      <label>表示件数</label>
-      <span class="seg" id="topnSeg">
-        <button data-n="10">TOP10</button>
-        <button data-n="20">TOP20</button>
-        <button data-n="50" aria-pressed="true">TOP50</button>
-      </span>
-      <label for="brandSel">ブランド</label>
-      <select id="brandSel">
-        <option value="">全ブランド</option>
-        <option>LUNA EARTH</option>
-        <option>PARTS CLUB</option>
-        <option>cullet</option>
-        <option>ruinas</option>
-      </select>
-      <label>並び順</label>
-      <span class="seg" id="sortSeg">
-        <button data-s="sales" aria-pressed="true">売上順</button>
-        <button data-s="qty">販売数順</button>
-      </span>
-      <label>表示</label>
-      <span class="seg" id="dispSeg">
-        <button data-d="table" aria-pressed="true">表</button>
-        <button data-d="card">カード</button>
-      </span>
-      <button class="btn ghost" id="csvBtn" type="button">CSV出力</button>
+    <h2>明細TOP10（2026年11月24日・500行範囲）</h2>
+    <p class="sub">取込バッチ sales_2026-11-24_part01（500行）の範囲で取得できた商品の上位10件です。50位までのデータは取得できていないため、10件のみ表示しています。</p>
+    <div class="kpis">
+      <div class="kpi"><div class="k">伝票数（500行範囲）</div><div class="v">105件</div><div class="d">2026年11月24日分</div></div>
+      <div class="kpi"><div class="k">売上（500行範囲）</div><div class="v">¥273,744</div><div class="d">全日の完全な合計ではありません</div></div>
+      <div class="kpi"><div class="k">客数（500行範囲）</div><div class="v">105人</div><div class="d">客単価 ¥2,607</div></div>
+      <div class="kpi"><div class="k">値引（500行範囲）</div><div class="v">¥1,436</div><div class="d">2026年11月24日分</div></div>
     </div>
-    <p class="sub" id="topCount"></p>
-    <p class="note" style="margin:-6px 0 12px">商品画像をクリックすると拡大表示されます。</p>
-    <div class="tbl-wrap" id="topTableWrap"><table id="topTable">
-      <thead><tr><th>順位</th><th>商品</th><th>ブランド</th><th class="num">単価</th><th class="num">販売数</th><th class="num">売上</th><th class="num">現在庫</th></tr></thead>
-      <tbody></tbody>
-    </table></div>
-    <div class="cards" id="topCards" style="display:none"></div>
+    <div class="panel">
+      <div class="tbl-wrap"><table class="stack-table" id="meisaiTable">
+        <thead><tr><th>順位</th><th>商品</th><th class="num">売上</th><th class="num">販売数</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+      <p class="note" style="margin:10px 0 0">商品画像は今回の実データに含まれていないため、すべて「画像なし」と表示しています。</p>
+      <div class="dl-row" style="margin-bottom:0">
+        <button class="btn ghost" id="csvMeisai" type="button">明細TOP10をCSV出力</button>
+      </div>
+    </div>
+
+    <h2>月次店舗ランキング 上位20店（2026年11月）</h2>
+    <p class="sub">2026年11月の月次実績による店舗ランキングです。客数が「未取得」の店舗は、客数データを取得できていません。</p>
+    <div class="panel">
+      <div class="tbl-wrap"><table id="storeRankTable">
+        <thead><tr><th>順位</th><th>店舗コード</th><th>店舗名</th><th>ブランド</th><th class="num">売上</th><th class="num">客数</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+      <div class="dl-row" style="margin-bottom:0">
+        <button class="btn ghost" id="csvStores" type="button">店舗ランキングをCSV出力</button>
+      </div>
+    </div>
   </section>
 
   <!-- ============ Teams登録 ============ -->
@@ -380,7 +366,7 @@
   </section>
 
   <footer>
-    パワクラAi 閲覧用 — 店舗インサイトとTOP資料の閲覧専用画面です。数値は現在サンプル表示で、パワクラ実データの取り込み後に差し替わります。
+    パワクラAi 閲覧用 — 店舗インサイトとTOP資料の閲覧専用画面です。表示データは実データで、2026年11月分まで（月次）／明細は2026年11月24日分、最終取込バッチは2026年12月3日 11:01（sales_2026-11-24_part01、500行）まで反映しています。
   </footer>
 </div>
 
@@ -396,14 +382,9 @@
   </div>
 
 <script>
-/* 商品画像が読み込めなかったときは、同梱コピーへ切り替え、それも失敗したら「画像なし」表示にする。
+/* 商品画像が読み込めなかったときは「画像なし」表示にする。
    画像の読み込みはこのスクリプトより先に始まることがあるため、グローバルに早めに定義する。 */
 window.imgFallback = function(img){
-  var local = img.getAttribute("data-local");
-  if(local && img.src.indexOf(local) === -1 && !img.src.endsWith(local)){
-    img.src = local;
-    return;
-  }
   var btn = img.closest ? img.closest(".thumb") : null;
   if(btn){
     btn.classList.add("noimg");
@@ -482,98 +463,73 @@ window.imgFallback = function(img){
 (function(){
   "use strict";
   var yen = function(n){ return "¥" + n.toLocaleString("ja-JP"); };
+  var num = function(n){ return n.toLocaleString("ja-JP"); };
+  var medal = function(i){ return i===0?"🥇":i===1?"🥈":i===2?"🥉":(i===3||i===4)?"🏅":""; };
 
-  /* ---------- sample data ---------- */
-  var CATS = ["ピアス","イヤリング","ネックレス","ヘアアクセ","リング","ブレスレット"];
-  var HUES = ["#7A9B76","#B08D4F","#5B7FA6","#A65B7F","#6B8E9B","#8A6BA6","#4A7A6B","#96714A"];
-  /* 商品画像プール：カテゴリ別の実商品写真（GOLDY索引から取り込み済み）。
-     remote＝https の絶対URL（拡大表示用）、local＝同梱コピー（remote が読めない場合の予備）。 */
-  var IMGPOOL = {
-    "ヘアアクセ": [
-      ["p01","https://cdn.shopify.com/s/files/1/0260/3106/3103/files/6261105A.jpg?v=1794903588"],
-      ["p02","https://cdn.shopify.com/s/files/1/0260/3106/3103/files/6260907A.jpg?v=1789460264"],
-      ["p03","https://cdn.shopify.com/s/files/1/0260/3106/3103/files/6260901A.jpg?v=1788919322"],
-      ["p04","https://cdn.shopify.com/s/files/1/0260/3106/3103/files/6260706A.jpg?v=1784008908"]
-    ],
-    "ネックレス": [
-      ["p05","https://cdn.shopify.com/s/files/1/0260/3106/3103/files/3261112A.jpg?v=1794292827"],
-      ["p06","https://cdn.shopify.com/s/files/1/0260/3106/3103/files/3260709A.jpg?v=1782197618"],
-      ["p07","https://cdn.shopify.com/s/files/1/0260/3106/3103/files/3261011A.jpg?v=1791281081"],
-      ["p08","https://cdn.shopify.com/s/files/1/0260/3106/3103/files/3261010A.jpg?v=1791280740"]
-    ],
-    "ピアス": [
-      ["p09","https://cdn.shopify.com/s/files/1/0260/3106/3103/files/1260318A.jpg?v=1774327821"],
-      ["p10","https://cdn.shopify.com/s/files/1/0260/3106/3103/files/1261009A.jpg?v=1793082667"],
-      ["p11","https://cdn.shopify.com/s/files/1/0260/3106/3103/files/1261103A.jpg?v=1790829025"],
-      ["p12","https://cdn.shopify.com/s/files/1/0260/3106/3103/files/1260904A.jpg?v=1788919901"]
-    ],
-    "イヤリング": [
-      ["p13","https://cdn.shopify.com/s/files/1/0260/3106/3103/files/2261102A.jpg?v=1793598214"],
-      ["p14","https://cdn.shopify.com/s/files/1/0260/3106/3103/files/2261001A.jpg?v=1791280448"],
-      ["p15","https://cdn.shopify.com/s/files/1/0260/3106/3103/files/2260903A.jpg?v=1788919048"],
-      ["p16","https://cdn.shopify.com/s/files/1/0260/3106/3103/files/2240611A.jpg?v=1761122516"]
-    ],
-    "リング": [
-      ["p17","https://cdn.shopify.com/s/files/1/0260/3106/3103/files/5220705A.jpg?v=1745472415"],
-      ["p18","https://cdn.shopify.com/s/files/1/0260/3106/3103/files/5261003A.jpg?v=1791881216"],
-      ["p19","https://cdn.shopify.com/s/files/1/0260/3106/3103/files/5260904A.jpg?v=1787910038"],
-      ["p20","https://cdn.shopify.com/s/files/1/0260/3106/3103/files/5260801A.jpg?v=1786008380"]
-    ],
-    "ブレスレット": [
-      ["p21","https://cdn.shopify.com/s/files/1/0260/3106/3103/files/4260705A.jpg?v=1784008631"],
-      ["p22","https://cdn.shopify.com/s/files/1/0260/3106/3103/files/4260701A.jpg?v=1781228096"],
-      ["p23","https://cdn.shopify.com/s/files/1/0260/3106/3103/files/4250451A.jpg?v=1750381828"],
-      ["p24","https://cdn.shopify.com/s/files/1/0260/3106/3103/files/4260203A.jpg?v=1776327819"]
-    ],
-    "チャーム": [
-      ["p25","https://cdn.shopify.com/s/files/1/0260/3106/3103/files/7260302A.jpg?v=1775204571"],
-      ["p26","https://cdn.shopify.com/s/files/1/0260/3106/3103/files/7251102A.jpg?v=1774576559"]
-    ],
-    "イヤーカフ": [
-      ["p27","https://cdn.shopify.com/s/files/1/0260/3106/3103/files/2240511A.jpg?v=1745470727"],
-      ["p28","https://cdn.shopify.com/s/files/1/0260/3106/3103/files/2231104A.jpg?v=1745471200"],
-      ["p29","https://cdn.shopify.com/s/files/1/0260/3106/3103/files/2230906A.jpg?v=1745471418"]
+  /* ---------- 実データ：ブランド別（2026年11月 月次） ---------- */
+  var BRANDS = [
+    { brand:"LUNA EARTH", sales:442829048, share:86.3, stores:81, cust:288883 },
+    { brand:"cullet",     sales:51256543,  share:10.0, stores:16, cust:21550 },
+    { brand:"MiraLabo",   sales:16494220,  share:3.2,  stores:3,  cust:3346 },
+    { brand:"ruinas",     sales:2724705,   share:0.5,  stores:1,  cust:1360 }
+  ];
+
+  /* ---------- 実データ：月次店舗ランキング上位20店（2026年11月） ---------- */
+  /* cust が null の店舗は客数未取得 */
+  var STORES = [
+    { code:"LE0053", name:"渋谷109店",               brand:"LUNA EARTH", sales:26094716, cust:19190 },
+    { code:"LE0045", name:"戎橋商店街店",             brand:"LUNA EARTH", sales:18472371, cust:12265 },
+    { code:"LE0034", name:"原宿竹下通り店",           brand:"LUNA EARTH", sales:16325296, cust:11081 },
+    { code:"LE0065", name:"戎橋商店街 2号店",         brand:"LUNA EARTH", sales:15980569, cust:10799 },
+    { code:"LE0048", name:"京都新京極店",             brand:"LUNA EARTH", sales:12251160, cust:9219 },
+    { code:"LE0042", name:"吉祥寺サンロード店",       brand:"LUNA EARTH", sales:10594920, cust:11045 },
+    { code:"LE0098", name:"メイチカ名古屋駅店",       brand:"LUNA EARTH", sales:10401392, cust:11114 },
+    { code:"LE0069", name:"天神地下街店",             brand:"LUNA EARTH", sales:10021760, cust:10176 },
+    { code:"LE0093", name:"ホワイティうめだ店",       brand:"LUNA EARTH", sales:8930360,  cust:8701 },
+    { code:"ML0003", name:"三宮センター街店",         brand:"MiraLabo",   sales:8756780,  cust:null },
+    { code:"LE0001", name:"東京ドームラクーアシティ店", brand:"LUNA EARTH", sales:8175056, cust:7755 },
+    { code:"LE0071", name:"名古屋パルコ店",           brand:"LUNA EARTH", sales:8084360,  cust:8165 },
+    { code:"LE0059", name:"すすきの東急新ビル店",     brand:"LUNA EARTH", sales:7973040,  cust:null },
+    { code:"LE0058", name:"イオンモール京都店",       brand:"LUNA EARTH", sales:7399840,  cust:null },
+    { code:"LE0055", name:"梅田エスト店",             brand:"LUNA EARTH", sales:6954430,  cust:null },
+    { code:"LE0077", name:"川崎アゼリア店",           brand:"LUNA EARTH", sales:6884400,  cust:7123 },
+    { code:"LE0026", name:"神戸マルイ店",             brand:"LUNA EARTH", sales:6690700,  cust:null },
+    { code:"LE0066", name:"なんばウォーク店",         brand:"LUNA EARTH", sales:6451977,  cust:5763 },
+    { code:"LE0040", name:"ららぽーと福岡店",         brand:"LUNA EARTH", sales:6402630,  cust:null },
+    { code:"LE0096", name:"なんばウォーク北通店",     brand:"LUNA EARTH", sales:6294600,  cust:5666 }
+  ];
+
+  /* ---------- 実データ：明細TOP10（2026年11月24日・500行範囲） ---------- */
+  /* img はすべて null のため「画像なし」表示 */
+  var MEISAI_TOP = [
+    { name:"時計", code:"ＪＦ４Ｄ０００６−Ｗ", sales:4800, qty:1, img:null },
+    { name:"バッグ", code:"LBG10-2607-0441BLK", sales:2500, qty:1, img:null },
+    { name:"LST10-2408-0011BLK", code:"LST10-2408-0011BLK", sales:2400, qty:3, img:null },
+    { name:"LHT10-2509-0120WHT", code:"LHT10-2509-0120WHT", sales:2400, qty:2, img:null },
+    { name:"LBG10-2603-0394BLK", code:"LBG10-2603-0394BLK", sales:2280, qty:2, img:null },
+    { name:"PBL19-2606-0344LBU", code:"PBL19-2606-0344LBU", sales:2000, qty:1, img:null },
+    { name:"バンス", code:"6260903", sales:2000, qty:1, img:null },
+    { name:"PHA10-2605-3729WHT", code:"PHA10-2605-3729WHT", sales:2000, qty:1, img:null },
+    { name:"リバティ手打ちヘア", code:"リバティ手打ち", sales:2000, qty:1, img:null },
+    { name:"バルキーミックスストール_GR", code:"441-0122", sales:1850, qty:1, img:null }
+  ];
+
+  /* ---------- 実データ：LE0053 渋谷109店の明細（2026年11月24日・500行範囲） ---------- */
+  var SHIBUYA_DETAIL = {
+    sales:4000, cust:1, unit:4000, rankInRange:23,
+    items:[
+      { name:"LBL18-2605-0439SLV", code:"LBL18-2605-0439SLV", sales:500, qty:1, img:null },
+      { name:"LHA17-2608-5333BLK", code:"LHA17-2608-5333BLK", sales:500, qty:1, img:null },
+      { name:"バレッタ", code:"LHA17-2608-5436BLK", sales:500, qty:1, img:null },
+      { name:"LRG10-2606-1133GLD4", code:"LRG10-2606-1133GLD4", sales:500, qty:1, img:null },
+      { name:"LRG10-2606-1133GLD11", code:"LRG10-2606-1133GLD11", sales:500, qty:1, img:null },
+      { name:"LBL14-2601-0401PNK", code:"LBL14-2601-0401PNK", sales:300, qty:1, img:null },
+      { name:"LHA17-2608-5334DGY", code:"LHA17-2608-5334DGY", sales:300, qty:1, img:null },
+      { name:"LHA17-2608-5326BLK", code:"LHA17-2608-5326BLK", sales:300, qty:1, img:null },
+      { name:"LHA10-2408-3265BLK", code:"LHA10-2408-3265BLK", sales:300, qty:1, img:null },
+      { name:"LEリング(セットリング含む)", code:"LEリング(セットリング含む)", sales:300, qty:1, img:null }
     ]
   };
-  var KIND2POOL = {
-    "ピアス":"ピアス", "イヤリング":"イヤリング", "ネックレス":"ネックレス",
-    "ヘアクリップ":"ヘアアクセ", "シュシュ":"ヘアアクセ",
-    "リング":"リング", "ブレスレット":"ブレスレット", "イヤーカフ":"イヤーカフ"
-  };
-  var PRODUCTS = [];
-  (function(){
-    var names = ["パール","ビジュー","フープ","ドロップ","チェーン","フラワー","ハート","スター","リボン","クリスタル","メタル","シェル","タッセル","サークル","バロック"];
-    var kinds = ["ピアス","イヤリング","ネックレス","ヘアクリップ","リング","ブレスレット","イヤーカフ","シュシュ"];
-    var brands = ["LUNA EARTH","PARTS CLUB","cullet","ruinas"];
-    var poolUse = {};
-    for(var i=0;i<50;i++){
-      var qty = 320 - i*6 + ((i*37)%23);
-      var price = [330,550,770,990,1650,2200,2750][i%7];
-      var kind = kinds[i%kinds.length];
-      var pool = IMGPOOL[KIND2POOL[kind]] || [];
-      var used = poolUse[KIND2POOL[kind]] || 0;
-      poolUse[KIND2POOL[kind]] = used + 1;
-      var pick = pool.length ? pool[used % pool.length] : null;
-      PRODUCTS.push({
-        name: names[i%names.length] + kind + " " + (["S","M","L"][i%3]),
-        code: "LE" + String(1000+i*17).slice(0,4) + "-" + (i%3===0?"GLD":i%3===1?"SLV":"PNK"),
-        brand: brands[i%4], price: price, qty: qty,
-        sales: qty*price, stock: (i*13)%29,
-        hue: HUES[i%HUES.length], cat: CATS[i%CATS.length],
-        img: pick ? pick[1] : "",
-        imgLocal: pick ? "assets/img/" + pick[0] + ".jpg" : ""
-      });
-    }
-    PRODUCTS.sort(function(a,b){return b.sales-a.sales;});
-  })();
-
-  var STORES = [
-    { name:"LUNA EARTH 戎橋店", sales:4823100, cust:2891, rank:3,  prev:8.4,  avg:12.1, staff:["みずの","はるか","さとう","エリミカ","はだ"] },
-    { name:"LUNA EARTH ルミネエスト新宿店", sales:3954200, cust:2410, rank:7, prev:3.2, avg:9.4, staff:["たかはし","いとう","わたなべ","こばやし","やまだ"] },
-    { name:"PARTS CLUB 浅草橋本店", sales:2876500, cust:1734, rank:14, prev:-2.1, avg:6.8, staff:["えばなっち","たじま","なかがわ","さわたん","すずき"] },
-    { name:"cullet イオンモール草津店", sales:2143800, cust:1189, rank:22, prev:5.6, avg:-1.3, staff:["かとえり","いしがみ","はまやん","たなか","きむら"] },
-    { name:"LUNA EARTH イオンモール幕張新都心店", sales:1765400, cust:1042, rank:31, prev:-4.8, avg:-3.9, staff:["さいとう","なかむら","おおの","ふじい","まつもと"] }
-  ];
 
   /* ---------- tabs ---------- */
   var tabs = document.querySelectorAll(".tab");
@@ -586,21 +542,17 @@ window.imgFallback = function(img){
     });
   });
 
-  /* ---------- insight view ---------- */
-  var storeSel = document.getElementById("storeSel");
-  STORES.forEach(function(s,i){
-    var o=document.createElement("option"); o.value=i; o.textContent=s.name; storeSel.appendChild(o);
-  });
-
-  function thumb(p, label){
+  /* ---------- 商品サムネイル（画像がある場合のみ拡大ボタン、無い場合は「画像なし」） ---------- */
+  function thumb(p){
     if(!p.img){
       return '<div class="thumb noimg" aria-hidden="true">画像<br>なし</div>';
     }
-    var badge = label ? '<span class="thumb-badge">'+label+'</span>' : '';
     return '<button type="button" class="thumb" data-zoom data-name="'+p.name+'" data-code="'+p.code+'" '+
       'aria-label="'+p.name+' の画像を拡大表示">'+
-      '<img src="'+p.img+'" data-local="'+p.imgLocal+'" alt="'+p.name+'" loading="lazy" '+
-      'referrerpolicy="no-referrer" onerror="imgFallback(this)">'+badge+'</button>';
+      '<img src="'+p.img+'" alt="'+p.name+'" loading="lazy" referrerpolicy="no-referrer" onerror="imgFallback(this)"></button>';
+  }
+  function prodCell(p){
+    return "<div class='prod'>"+thumb(p)+"<div><div class='name'>"+p.name+"</div><div class='code'>品番："+p.code+"</div></div></div>";
   }
 
   /* ---------- lightbox ---------- */
@@ -609,22 +561,22 @@ window.imgFallback = function(img){
   var lbNoimg = document.getElementById("lbNoimg");
   var lbCap = document.getElementById("lbCap");
   var lbLastFocus = null;
-  function openLightbox(name, code, remote, local){
+  function openLightbox(name, code, remote){
     lbLastFocus = document.activeElement;
     lbCap.textContent = name + "（" + code + "）";
     lbImg.style.display = "none";
     lbNoimg.style.display = "none";
     lbImg.alt = name;
-    lbImg.onerror = function(){
-      if(local && lbImg.src.indexOf(local) === -1 && !lbImg.src.endsWith(local)){
-        lbImg.src = local;
-      } else {
+    if(!remote){
+      lbNoimg.style.display = "";
+    } else {
+      lbImg.onerror = function(){
         lbImg.style.display = "none";
         lbNoimg.style.display = "";
-      }
-    };
-    lbImg.onload = function(){ lbImg.style.display = ""; };
-    lbImg.src = remote || local;
+      };
+      lbImg.onload = function(){ lbImg.style.display = ""; };
+      lbImg.src = remote;
+    }
     lightbox.classList.add("open");
     document.getElementById("lbClose").focus();
   }
@@ -637,10 +589,8 @@ window.imgFallback = function(img){
     var btn = ev.target.closest ? ev.target.closest("[data-zoom]") : null;
     if(btn){
       var img = btn.querySelector("img");
-      if(img){
-        openLightbox(btn.getAttribute("data-name"), btn.getAttribute("data-code"),
-          img.getAttribute("src"), img.getAttribute("data-local"));
-      }
+      openLightbox(btn.getAttribute("data-name"), btn.getAttribute("data-code"),
+        img ? img.getAttribute("src") : null);
     }
   });
   lightbox.addEventListener("click", function(){ closeLightbox(); });
@@ -651,140 +601,91 @@ window.imgFallback = function(img){
   document.addEventListener("keydown", function(ev){
     if(ev.key === "Escape" && lightbox.classList.contains("open")) closeLightbox();
   });
-  function stockCell(n){
-    if(n<=0) return '<span class="stock-out">在庫なし</span>';
-    if(n<5) return '<span class="stock-low">'+n+'個</span>';
-    return '<span class="stock-ok">'+n+'個</span>';
-  }
-  function delta(v, suffix){
-    var cls = v>=0 ? "up" : "down";
-    var arrow = v>=0 ? "▲" : "▼";
-    return '<span class="'+cls+'">'+arrow+" "+Math.abs(v)+suffix+"</span>";
-  }
+
+  /* ---------- ブランド別（月次） ---------- */
+  document.getElementById("brandBars").innerHTML = BRANDS.map(function(b){
+    return '<div class="bar-row"><span>'+b.brand+'</span><div class="bar-track"><div class="bar-fill" style="width:'+b.share+'%"></div></div><span class="num">'+b.share.toFixed(1)+'%</span></div>';
+  }).join("");
+  document.getElementById("brandTable").innerHTML = BRANDS.map(function(b){
+    return "<tr><td>"+b.brand+"</td><td class='num'>"+yen(b.sales)+"</td><td class='num'>"+b.share.toFixed(1)+"%</td><td class='num'>"+b.stores+"店</td><td class='num'>"+num(b.cust)+"人</td></tr>";
+  }).join("");
+
+  /* ---------- 店舗インサイト ---------- */
+  var storeSel = document.getElementById("storeSel");
+  STORES.forEach(function(s,i){
+    var o=document.createElement("option"); o.value=i;
+    o.textContent = (i+1)+"位 " + s.code + " " + s.name;
+    storeSel.appendChild(o);
+  });
 
   function renderStore(idx){
     var s = STORES[idx];
-    var unit = Math.round(s.sales / s.cust);
+    document.getElementById("storeHead").innerHTML =
+      "<b>" + s.code + " " + s.name + "</b>（" + s.brand + "） ― 2026年11月 月次実績";
     var kpis = [
-      {k:"売上（期間）", v:yen(s.sales), d:"前期間比 " + delta(s.prev,"%")},
-      {k:"客数", v:s.cust.toLocaleString("ja-JP")+"人", d:"全店平均比 " + delta(s.avg,"%")},
-      {k:"客単価", v:yen(unit), d:"目標 ¥1,650 に対して " + delta(Math.round((unit/1650-1)*100),"%")},
-      {k:"全店順位", v:s.rank+"位", d:"全157店中"}
+      { k:"売上（2026年11月）", v:yen(s.sales), d:"月次実績" },
+      { k:"客数（2026年11月）", v:(s.cust===null ? "未取得" : num(s.cust)+"人"), d:(s.cust===null ? "客数データを取得できていません" : "月次実績") },
+      { k:"全店順位", v:(idx+1)+"位", d:"101店中（月次ランキング）" },
+      { k:"ブランド", v:s.brand, d:s.code }
     ];
     document.getElementById("kpis").innerHTML = kpis.map(function(k){
-      return '<div class="kpi"><div class="k">'+k.k+'</div><div class="v">'+k.v+'</div><div class="d">'+k.d+'</div></div>';
+      return '<div class="kpi"><div class="k">'+k.k+'</div><div class="v" style="font-size:'+(k.v.length>12?'19px':'24px')+'">'+k.v+'</div><div class="d">'+k.d+'</div></div>';
     }).join("");
 
-    /* daily bars */
-    var days=[], max=0, i, val;
-    for(i=13;i>=0;i--){
-      val = Math.round(s.sales/30 * (0.72 + ((idx*7+i*29)%50)/100));
-      days.push(val); if(val>max) max=val;
+    var hasDetail = (s.code === "LE0053");
+    document.getElementById("detailSection").style.display = hasDetail ? "" : "none";
+    document.getElementById("detailNone").style.display = hasDetail ? "none" : "";
+    if(hasDetail){
+      var d = SHIBUYA_DETAIL;
+      var dk = [
+        { k:"売上（11/24・500行範囲）", v:yen(d.sales) },
+        { k:"客数", v:num(d.cust)+"人" },
+        { k:"客単価", v:yen(d.unit) },
+        { k:"この範囲での順位", v:d.rankInRange+"位" }
+      ];
+      document.getElementById("detailKpis").innerHTML = dk.map(function(k){
+        return '<div class="kpi"><div class="k">'+k.k+'</div><div class="v">'+k.v+'</div></div>';
+      }).join("");
+      document.querySelector("#detailTable tbody").innerHTML = d.items.map(function(p){
+        return "<tr><td>"+prodCell(p)+"</td><td class='num'>"+yen(p.sales)+"</td><td class='num'>"+p.qty+"点</td></tr>";
+      }).join("");
     }
-    document.getElementById("dailyBars").innerHTML = days.map(function(v,i2){
-      var d = new Date(); d.setDate(d.getDate()-(13-i2));
-      var label = (d.getMonth()+1)+"/"+d.getDate();
-      return '<div class="bar-row"><span>'+label+'</span><div class="bar-track"><div class="bar-fill" style="width:'+Math.round(v/max*100)+'%"></div></div><span class="num">'+yen(v)+'</span></div>';
-    }).join("");
-
-    /* top10: 店舗の期間売上の内訳になるよう按分する（合計は総売上の約55%） */
-    var raw10 = PRODUCTS.slice(0,10);
-    var rawSum = raw10.reduce(function(a,p){return a+p.sales;},0);
-    var top10 = raw10.map(function(p,i2){
-      var scaled = Math.round(p.sales / rawSum * s.sales * 0.55);
-      var q = Math.max(1, Math.round(scaled / p.price));
-      return { base:p, qty:q, sales:q*p.price, stock:p.stock + (idx*2) };
-    });
-    top10.sort(function(a,b){ return b.sales - a.sales; });
-    top10.forEach(function(t,i2){ if(i2===3||i2===8) t.stock = 0; });
-    document.querySelector("#top10Table tbody").innerHTML = top10.map(function(t,i2){
-      var p = t.base;
-      var medal = i2===0?"🥇":i2===1?"🥈":i2===2?"🥉":"";
-      return "<tr><td class='rank'>"+(i2+1)+(medal?' <span class="medal">'+medal+"</span>":"")+"</td>"+
-        "<td><div class='prod'>"+thumb(p)+"<div><div class='name'>"+p.name+"</div><div class='code'>"+p.code+" ／ "+p.brand+"</div></div></div></td>"+
-        "<td class='num'>"+t.qty+"点</td><td class='num'>"+yen(t.sales)+"</td><td class='num'>"+stockCell(t.stock)+"</td></tr>";
-    }).join("");
-
-    /* insights */
-    var outCount = top10.filter(function(t){return t.stock<=0;}).length;
-    var ins = [
-      "客単価は全店平均を上回っています。セット提案（ピアス＋ネックレス）が効いている店舗です。",
-      "週末の日次売上が平日の約1.4倍。週末の人員配置が売上に直結しています。",
-      "売れ筋トップ10のうち在庫切れが " + outCount + "件あります。補充で取りこぼしを防げます。",
-      "カテゴリはピアスが中心です。ヘアアクセの構成比が全店平均より低く、伸びしろがあります。"
-    ];
-    document.getElementById("insightList").innerHTML = ins.map(function(t){return "<li>"+t+"</li>";}).join("");
-
-    /* category bars */
-    var cats = [["ピアス",34],["イヤリング",22],["ネックレス",16],["ヘアアクセ",12],["リング",9],["その他",7]];
-    document.getElementById("catBars").innerHTML = cats.map(function(c){
-      return '<div class="bar-row"><span>'+c[0]+'</span><div class="bar-track"><div class="bar-fill" style="width:'+c[1]*2.6+'%"></div></div><span class="num">'+c[1]+'%</span></div>';
-    }).join("");
-
-    /* staff bars */
-    document.getElementById("staffBars").innerHTML = s.staff.map(function(name,i2){
-      var v = Math.round(s.sales * (0.26 - i2*0.035));
-      return '<div class="bar-row"><span>'+(i2+1)+"位 "+name+'</span><div class="bar-track"><div class="bar-fill" style="width:'+(100-i2*14)+'%"></div></div><span class="num">'+yen(v)+'</span></div>';
-    }).join("");
   }
   storeSel.addEventListener("change", function(){ renderStore(+storeSel.value); });
-  document.getElementById("periodSel").addEventListener("change", function(){ renderStore(+storeSel.value); });
   renderStore(0);
 
-  /* ---------- TOP view ---------- */
-  var state = { n:50, brand:"", sort:"sales", disp:"table" };
-  function segWire(id, attr, key){
-    var seg = document.getElementById(id);
-    seg.querySelectorAll("button").forEach(function(b){
-      b.addEventListener("click", function(){
-        seg.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed","false"); });
-        b.setAttribute("aria-pressed","true");
-        state[key] = b.getAttribute(attr);
-        if(key==="n") state.n = +state.n;
-        renderTop();
-      });
-    });
-  }
-  segWire("topnSeg","data-n","n");
-  segWire("sortSeg","data-s","sort");
-  segWire("dispSeg","data-d","disp");
-  document.getElementById("brandSel").addEventListener("change", function(e){ state.brand=e.target.value; renderTop(); });
+  /* ---------- 明細TOP10 ---------- */
+  document.querySelector("#meisaiTable tbody").innerHTML = MEISAI_TOP.map(function(p,i){
+    var m = medal(i);
+    return "<tr><td class='rank'>"+(i+1)+(m?' <span class="medal">'+m+"</span>":"")+"</td>"+
+      "<td>"+prodCell(p)+"</td><td class='num'>"+yen(p.sales)+"</td><td class='num'>"+p.qty+"点</td></tr>";
+  }).join("");
 
-  function currentList(){
-    var list = PRODUCTS.filter(function(p){ return !state.brand || p.brand===state.brand; });
-    list = list.slice().sort(function(a,b){ return state.sort==="sales" ? b.sales-a.sales : b.qty-a.qty; });
-    return list.slice(0, state.n);
-  }
-  function renderTop(){
-    var list = currentList();
-    document.getElementById("topCount").textContent =
-      "全" + list.length + "件を表示中" + (state.brand ? "（" + state.brand + "）" : "") + " ／ 数値はサンプルです";
-    document.querySelector("#topTable tbody").innerHTML = list.map(function(p,i){
-      var medal = i===0?"🥇":i===1?"🥈":i===2?"🥉":i===3?"🏅":i===4?"🏅":"";
-      return "<tr><td class='rank'>"+(i+1)+(medal?' <span class="medal">'+medal+"</span>":"")+"</td>"+
-        "<td><div class='prod'>"+thumb(p)+"<div><div class='name'>"+p.name+"</div><div class='code'>"+p.code+"</div></div></div></td>"+
-        "<td>"+p.brand+"</td><td class='num'>"+yen(p.price)+"</td><td class='num'>"+p.qty+"点</td>"+
-        "<td class='num'>"+yen(p.sales)+"</td><td class='num'>"+stockCell(p.stock)+"</td></tr>";
-    }).join("");
-    document.getElementById("topCards").innerHTML = list.map(function(p,i){
-      return '<div class="pcard">'+thumb(p, (i+1)+"位")+'<div class="name">'+p.name+'</div>'+
-        '<div class="meta">'+p.code+" ／ "+p.brand+" ／ "+yen(p.price)+'</div>'+
-        '<div class="fig">'+yen(p.sales)+'</div><div class="meta">販売数 '+p.qty+'点 ／ 在庫 '+(p.stock>0?p.stock+"個":"なし")+'</div></div>';
-    }).join("");
-    var isCard = state.disp==="card";
-    document.getElementById("topTableWrap").style.display = isCard ? "none" : "";
-    document.getElementById("topCards").style.display = isCard ? "" : "none";
-  }
-  renderTop();
+  /* ---------- 月次店舗ランキング ---------- */
+  document.querySelector("#storeRankTable tbody").innerHTML = STORES.map(function(s,i){
+    var m = medal(i);
+    return "<tr"+(i===0?" class='hl'":"")+"><td class='rank'>"+(i+1)+(m?' <span class="medal">'+m+"</span>":"")+"</td>"+
+      "<td>"+s.code+"</td><td>"+s.name+"</td><td>"+s.brand+"</td>"+
+      "<td class='num'>"+yen(s.sales)+"</td><td class='num'>"+(s.cust===null ? "<span class='na'>未取得</span>" : num(s.cust)+"人")+"</td></tr>";
+  }).join("");
 
-  document.getElementById("csvBtn").addEventListener("click", function(){
-    var rows = [["順位","商品名","品番","ブランド","単価","販売数","売上","現在庫"]];
-    currentList().forEach(function(p,i){ rows.push([i+1,p.name,p.code,p.brand,p.price,p.qty,p.sales,p.stock]); });
+  /* ---------- CSV出力 ---------- */
+  function downloadCsv(filename, rows){
     var csv = rows.map(function(r){ return r.join(","); }).join("\r\n");
     var blob = new Blob(["\uFEFF"+csv], {type:"text/csv"});
     var a = document.createElement("a");
-    a.href = URL.createObjectURL(blob); a.download = "top-ranking.csv"; a.click();
+    a.href = URL.createObjectURL(blob); a.download = filename; a.click();
     setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+  }
+  document.getElementById("csvMeisai").addEventListener("click", function(){
+    var rows = [["順位","商品名","品番","売上","販売数"]];
+    MEISAI_TOP.forEach(function(p,i){ rows.push([i+1,p.name,p.code,p.sales,p.qty]); });
+    downloadCsv("meisai-top10-2026-11-24.csv", rows);
+  });
+  document.getElementById("csvStores").addEventListener("click", function(){
+    var rows = [["順位","店舗コード","店舗名","ブランド","売上","客数"]];
+    STORES.forEach(function(s,i){ rows.push([i+1,s.code,s.name,s.brand,s.sales,(s.cust===null?"未取得":s.cust)]); });
+    downloadCsv("store-ranking-2026-11.csv", rows);
   });
 
   /* ---------- Teams manifest ---------- */
@@ -801,7 +702,7 @@ window.imgFallback = function(img){
       "name": { "short": "パワクラAi", "full": "パワクラAi 閲覧用" },
       "description": {
         "short": "店舗インサイトとTOP資料を閲覧できます",
-        "full": "パワクラ（Powerクラウド）の店舗インサイト、売れ筋TOP50などの画像付き資料をTeams内で閲覧するためのアプリです。"
+        "full": "パワクラ（Powerクラウド）の店舗インサイト、売れ筋TOPなどの画像付き資料をTeams内で閲覧するためのアプリです。"
       },
       "icons": { "outline": "outline.png", "color": "color.png" },
       "accentColor": "#214A3C",
