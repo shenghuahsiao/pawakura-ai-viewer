@@ -175,6 +175,37 @@
     .sidefoot{display:none}
   }
 </style>
+
+<style id="mobile-enhance">
+/* === Mobile enhancement (added 2026-12-03): touch targets, sticky nav, small-screen layout === */
+@media (max-width:1023px){
+  nav.mainnav{position:sticky;top:0;z-index:60;background:var(--sidebar);scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  nav.mainnav::-webkit-scrollbar{display:none}
+  .navbtn{min-height:44px;display:flex;align-items:center}
+}
+@media (max-width:640px){
+  body{font-size:14px}
+  .content{padding:12px 10px 40px;gap:12px}
+  .kpis{grid-template-columns:repeat(2,1fr);gap:8px}
+  .kpi .v{font-size:17px}
+  .card{padding:12px}
+  th,td{padding:6px;font-size:12px}
+  .tbl-wrap{-webkit-overflow-scrolling:touch}
+  .btn{min-height:40px;padding:8px 14px}
+  .chip{min-height:32px}
+  .seg{flex-wrap:wrap}
+  .lock{padding:14px}
+  .lock-card{padding:24px 18px}
+  .lock-card button{min-height:48px;width:100%;margin-top:10px}
+  .ssel{display:block}
+  .ssel input{width:100%;max-width:100%;font-size:16px;padding:10px 12px}
+  .top{padding:10px}
+  .thumb{width:44px;height:44px;flex:none}
+  .name{word-break:break-word}
+  .code{word-break:break-all}
+  img{max-width:100%}
+}
+</style>
 </head>
 <body>
 
