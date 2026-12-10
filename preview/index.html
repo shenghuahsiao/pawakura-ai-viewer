@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>エンディシステム（プレビュー）</title>
+<style>
+  body{margin:0;font-family:"Noto Sans CJK JP",sans-serif;background:#FAF8F3;color:#1c2b24}
+  .lock{position:fixed;inset:0;background:#214A3C;display:flex;align-items:center;justify-content:center;z-index:50}
+  .lock-card{background:#fff;border-radius:12px;padding:28px 24px;max-width:340px;width:88vw;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+  .lock-card h1{font-size:18px;margin:0 0 6px;color:#214A3C}
+  .lock-card p{font-size:13px;color:#555;margin:0 0 14px}
+  .lock-card input{width:100%;box-sizing:border-box;font-size:16px;min-height:48px;padding:8px 10px;border:1px solid #bbb;border-radius:8px;text-align:center}
+  .lock-card button{width:100%;margin-top:12px;min-height:48px;border:0;border-radius:8px;background:#214A3C;color:#fff;font-size:15px}
+  .lock-err{display:none;color:#b3261e;font-size:13px;margin-top:10px}
+  .lock-err.show{display:block}
+  header{background:#214A3C;color:#fff;padding:14px 16px}
+  header .t{font-size:17px;font-weight:700}
+  main{padding:20px 16px;font-size:15px;line-height:1.7}
+  .stamp{position:fixed;right:10px;bottom:8px;font-size:11px;color:#666;background:rgba(255,255,255,.85);padding:2px 6px;border-radius:4px}
+</style>
+</head>
+<body>
+<div class="lock" id="lockScreen">
+  <div class="lock-card">
+    <h1>エンディシステム</h1>
+    <p>パスコードを入力してください（プレビュー）</p>
+    <form id="lockForm">
+      <input id="passInput" type="password" inputmode="numeric" autocomplete="off" aria-label="パスコード">
+      <button type="submit">開く</button>
+      <div class="lock-err" id="lockErr">パスコードが違います</div>
+    </form>
+  </div>
+</div>
+<div id="app" style="display:none">
+  <header><div class="t">エンディシステム（プレビュー）</div></header>
+  <main>
+    <p>第1便のプレビュー置き場所です。中身は準備中で、6:40にここへ第1便が載ります。</p>
+    <p>いまのデータは12月3日までです（以降は取得中）。</p>
+  </main>
+</div>
+<div class="stamp">ビルド 12月11日 05:36（プレビュー）・データ最新日 12月3日</div>
+<script>
+(function(){
+  var KEY = "pawakura_unlocked";
+  var lock = document.getElementById("lockScreen");
+  var app = document.getElementById("app");
+  function unlock(){ lock.style.display = "none"; app.style.display = ""; }
+  function loadPasscode(){
+    return fetch("../passcode.json?t=" + Date.now(), { cache: "no-store" })
+      .then(function(res){ if(!res.ok) throw new Error("fetch failed"); return res.json(); })
+      .then(function(data){
+        if(data && typeof data.code === "string" && data.code){ return data.code; }
+        throw new Error("missing");
+      });
+  }
+  var unlocked = false;
+  try { unlocked = sessionStorage.getItem(KEY) === "1"; } catch(e){ unlocked = false; }
+  if(unlocked){ unlock(); return; }
+  var form = document.getElementById("lockForm");
+  var input = document.getElementById("passInput");
+  var err = document.getElementById("lockErr");
+  var promise = loadPasscode();
+  form.addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var entered = input.value;
+    promise.then(function(expected){
+      if(entered === expected){
+        try { sessionStorage.setItem(KEY, "1"); } catch(e){}
+        err.classList.remove("show");
+        unlock();
+      } else {
+        err.classList.add("show");
+        input.value = "";
+        input.focus();
+      }
+    }).catch(function(){ err.classList.add("show"); });
+  });
+  input.focus();
+})();
+</script>
+</body>
+</html>
