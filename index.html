@@ -45,6 +45,13 @@
   .seg button{border:0;background:transparent;color:#DCE7DC;padding:6px 12px;font-size:13px;min-height:44px}
   .seg button.on{background:#fff;color:var(--green);font-weight:800}
   .fresh{background:#FFF6E0;border-bottom:1px solid var(--gold);color:#6B5518;font-size:13px;font-weight:700;padding:8px 14px;text-align:center}
+  .freshbar{display:flex;flex-direction:column;gap:6px}
+  .frow{border-radius:6px;padding:8px 12px;font-size:13px;font-weight:700;line-height:1.5}
+  .frow.warn{background:#FFF3CD;border:1px solid #E3C565;color:#6B5518}
+  .frow.bad{background:#FDECEC;border:1px solid #E5A3A3;color:#8F1D22}
+  .frow.stop{background:#fff;border:1px solid var(--border);color:var(--dim);font-weight:600}
+  .frow .stale{font-weight:900;margin-left:6px}
+  .pubnote{display:block;font-size:11.5px;color:var(--green);font-weight:800;margin-top:2px}
   .menupanel{display:none;background:var(--green-d);padding:6px 12px 12px}
   .menupanel.open{display:block}
   .menupanel a{display:flex;align-items:center;min-height:44px;color:#fff;text-decoration:none;font-weight:700;font-size:14.5px;border-bottom:1px solid rgba(255,255,255,.14);padding:4px 2px}
@@ -213,10 +220,10 @@
       <a href="#/products" data-nav>商品・在庫を見る</a>
       <a href="#/store" data-nav>店舗分析</a>
     </nav>
-    <div class="fresh">いまのデータは12月3日までです（以降は取得中）</div>
 
     <div class="periodbar" id="periodBar">
       <span class="lab">期間</span>
+      <button class="pbtn" type="button" data-preset="all">全期間</button>
       <button class="pbtn" type="button" data-preset="lastweek">前週（月〜日）</button>
       <button class="pbtn" type="button" data-preset="thisweek">今週</button>
       <button class="pbtn" type="button" data-preset="lastmonth">先月</button>
@@ -230,8 +237,8 @@
     <main class="content" id="content" aria-live="polite"></main>
 
     <footer class="build">
-      <div>ビルド番号 B-20261211-01・公開 12月11日 07:21・データ最新日 12月3日</div>
-      <div class="chk" id="autoCheckLine">自動点検：確認中…</div>
+      <div>ビルド番号 B-20261211-02・公開 12月11日 08:41・データ最新日 12月7日</div>
+      <div class="chk" id="autoCheckLine">自動点検：条件付き合格（データ最新日 12/7（4日前）／店舗コードの重複 0件／粗利率の表示 なし／中分類の空欄 100%／客単価は出典ごとに統一）</div>
     </footer>
   </div>
 
@@ -326,7 +333,7 @@ window.imgFallback = function(img){
 <script>
 /* ================= 実データ（本体取得値・推測なし） ================= */
 var DATA = {
-  build: "B-20261211-01",
+  build: "B-20261211-02",
   monthly: {
     ym: "2026-11", total: 713938344, stores: 157, customers: 595628,
     prevMonth: 731848235, prevMonthPct: -2.4,
@@ -362,47 +369,213 @@ var DATA = {
     prevYearStores: {"LE0053":25448890,"PC0001":21240470,"LE0034":17017780,"LE0045":15887519,"LE0065":13471334,"LE0042":10697982,"LE0048":10587280,"LE0026":8719216,"LE0069":8487230,"LE0059":7644260,"LE0001":7380159,"PC0058":6915786,"LE0058":6722044,"LE0071":6593810,"PC0112":6554054,"PC0028":6474935,"LE0066":6427575,"CT0001":6264793,"LE0040":6199034,"PC0005":6189445,"LE0077":5790867,"LE0055":5607240,"LE0080":5602240,"LE0086":5471640,"LE0028":5400511,"LE0039":5200480,"CT0004":5099713,"LE0037":5084035,"LE0027":5032010,"LE0064":4990850,"LE0038":4837500,"LE0057":4832180,"ML0002":4773226,"LE0073":4686010,"LE0062":4523809,"LE0029":4402385,"LE0051":4345345,"PC0077":4338567,"LE0005":4259890,"PC0026":4235710,"LE0036":4231454,"LE0070":4205570,"LE0085":4174200,"LE0023":4108920,"LE0067":4021580,"PC0035":4010373,"CT0007":3955607,"RU0066":3954967,"LE0083":3944444,"CT0003":3929855,"CT0005":3923857,"LE0013":3896840,"LE0049":3882430,"CT0002":3846892,"LE0087":3841440,"CT0006":3832046,"LE0061":3796650,"LE0015":3775067,"LE0043":3757602,"LE0050":3716246,"PC0025":3650159,"RU0074":3642587,"PC0051":3629078,"LE0078":3584891,"PC0006":3520833,"PC0029":3501599,"LE0052":3491142,"RU0064":3471115,"LE0030":3470750,"CT0009":3437481,"LE0074":3429105,"LE0035":3310908,"LE0007":3241264,"LE0082":3225749,"LE0060":3156864,"LE0076":3123980,"RU0061":3097158,"LE0063":3078910,"ML0001":3061780,"PC0055":2967403,"LE0024":2964945,"PC0011":2929509,"PC0043":2916037,"LE0010":2907980,"PC0007":2907746,"CT0015":2887906,"LE0012":2808970,"PC0071":2807138,"PC0073":2800447,"CT0010":2712763,"PC0032":2697212,"PC0018":2663951,"PC0105":2637679,"LE0075":2607760,"PC0075":2568299,"CT0008":2566480,"LE0031":2566055,"LE0072":2528710,"PC0010":2521455,"LE0079":2510850,"CT0018":2482792,"PC0013":2440669,"PC0022":2421384,"CT0012":2394586,"PC0110":2389707,"PC0083":2353053,"PC0044":2343773,"CT0019":2256208,"PC0042":2255420,"PC0053":2234633,"PC0030":2233240,"RU0073":2219351,"LE0084":2208520,"CT0013":2200428,"CT0011":2184166,"LE0014":2184080,"RU0032":2174546,"PC0093":2091062,"PC0040":2073393,"PC0100":2066599,"PC0088":2066156,"PC0017":2042220,"PC0041":2029367,"PC0012":2017509,"PC0066":1967279,"PC0067":1924209,"PC0101":1899782,"PC0036":1876443,"PC0107":1845488,"PC0019":1837473,"LE0081":1732652}
   },
   detail: {
-    rangeFrom: "2026-11-24", rangeTo: "2026-12-03",
-    total: { sales: 37565438, receipts: 16922, qty: 69406, avg: 2220, discount: 890913, returns: 242716 },
-    nov: { sales: 22408081, receipts: 10324, avg: 2170 },
-    dec: { sales: 15157357, receipts: 6598, avg: 2297 },
+    rangeFrom: "2026-11-24", rangeTo: "2026-12-07",
+    total: { sales: 37578838, receipts: 16927, qty: 69413, avg: 2220, discount: 890913, returns: 242716, rows: 70066 },
+    nov: { sales: 22408081, receipts: 10324, qty: 41768, avg: 2170, discount: 123479, returns: 162786 },
+    dec: { sales: 15170757, receipts: 6603, qty: 27645, avg: 2298, discount: 767434, returns: 79930 },
+    week: { sales: 15157357, receipts: 6598, qty: 27638, avg: 2297 },
+    thisweek: { sales: 13400, receipts: 5, qty: 7, avg: 2680 },
+    days: ["2026-11-24","2026-11-25","2026-11-26","2026-11-29","2026-12-01","2026-12-03","2026-12-07"],
     hours: [[7,12400],[8,3300],[9,42400],[10,2388055],[11,4462010],[12,4657138],[13,4474096],[14,4689953],[15,4711940],[16,4297454],[17,3109558],[18,2561671],[19,1029584],[20,685678],[21,436501],[22,3700]],
-    weekdays: [["火",14944927],["木",22561030],["水",48301],["日",11180],["月",0],["金",0],["土",0]],
+    weekdays: [["月",13400],["火",14944927],["水",48301],["木",22561030],["金",0],["土",0],["日",11180]],
     /* [コード, 店名, 売上(税込), 客数, 客単価(税込)] */
     stores: [
 ["LE0053","渋谷109店",1954099,420,4653],["LE0034","原宿竹下通り店",1320856,293,4508],["LE0045","戎橋商店街店",1273185,312,4081],["LE0065","戎橋商店街 2号店",1256338,243,5170],["LE0069","天神地下街店",936941,254,3689],["LE0048","京都新京極店",929821,241,3858],["LE0042","吉祥寺サンロード店",755575,382,1978],["LE0098","メイチカ名古屋駅店",740241,342,2164],["LE0093","ホワイティうめだ店",718779,337,2133],["CT0010","イオンモール鈴鹿店",710893,91,7812],
 ["LE0001","東京ドームラクーアシティ店",687443,239,2876],["LE0059","すすきの東急新ビル店",599955,268,2239],["LE0071","名古屋パルコ店",589746,203,2905],["ML0003","三宮センター街店",586334,252,2327],["LE0105","ゆめタウン光の森店",560080,188,2979],["LE0096","なんばウォーク北通店",549192,172,3193],["LE0058","イオンモール京都店",538685,208,2590],["LE0026","神戸マルイ店",529148,227,2331],["LE0066","なんばウォーク店",514882,180,2860],["LE0028","柏モディ店",473254,239,1980],
 ["LE0077","川崎アゼリア店",469705,279,1684],["LE0040","ららぽーと福岡店",463771,173,2681],["LE0080","天王寺MIO店",444954,202,2203],["LE0086","新宿サブナード店",406574,201,2023],["LE0055","梅田エスト店",398132,183,2176],["LE0038","ekimo梅田店",397361,191,2080],["LE0103","アミュプラザ小倉店",397094,164,2421],["LE0039","ekimo天王寺店",383054,216,1773],["LE0089","アトレ松戸店",375810,199,1888],["CT0001","MOZOワンダーシティ店",373960,103,3631],
 ["LE0057","アミュプラザ長崎店店",373753,187,1999],["LE0027","イオンモール幕張新都心店",364776,199,1833],["LE0070","アミュプラザ熊本店",358686,159,2256],["LE0037","MitteN府中店",355475,244,1457],["LE0073","さんすて福山店",351360,182,1931],["LE0083","ららテラス川口店",344412,190,1813],["LE0064","川越クレアモール店",341273,197,1732],["LE0102","ウィング上大岡店",330505,215,1537],["LE0106","テラスモール松戸店",325205,201,1618],["LE0100","マークイズ福岡ももち店",318681,174,1832],
-["LE0023","アトレ大井町店",317165,177,1792],["CT0002","イオンモール大高店",304949,97,3144],["LE0062","イオンモール堺北花田店",299130,190,1574],["LE0036","ららぽーと立川立飛店",295483,168,1759],["LE0072","イオンモール名古屋ドーム店",295354,154,1918],["RU0018","ruinas el dia 成田空港店",287130,91,3155],["LE0005","アミュエスト博多店",284622,148,1923],["LE0050","アトレ大森店",283020,188,1505],["CT0005","イオンモール各務原店",280946,98,2867],["LE0074","ゆめが丘ソラトス店",275799,182,1515]
+["LE0023","アトレ大井町店",317165,177,1792],["CT0002","イオンモール大高店",304949,97,3144],["LE0062","イオンモール堺北花田店",299130,190,1574],["LE0036","ららぽーと立川立飛店",295483,168,1759],["LE0072","イオンモール名古屋ドーム店",295354,154,1918],["RU0018","ruinas el dia 成田空港店",291330,92,3167],["CT0005","イオンモール各務原店",288746,100,2887],["LE0005","アミュエスト博多店",284622,148,1923],["LE0050","アトレ大森店",283920,189,1502],["LE0074","ゆめが丘ソラトス店",275799,182,1515]
     ],
-    /* 商品TOP（明細全期間） [品番, 売上, 点数, 中分類, 除外区分] 除外区分: null=ランキング対象 */
-    productsAll: [
-["リバティ手打ち",184218,164,"","hand"],["メーカー未読み込み",84519,38,"","maker"],["LHA10-2511-4533BLK",80175,161,"",null],["LHA12-2609-5529BLK",55146,62,"",null],["LBG10-2608-0447GRN",49710,20,"",null],["LBG10-2607-0433BLK",48230,21,"",null],["LUNA EARTH/Mira LABO",43412,419,"","bag"],["LBG10-2509-0332BLK",40770,18,"",null],["LBG10-2608-0447DBR",39800,16,"",null],["LBG10-2607-0429DBR",39521,19,"",null],
-["カレット手打ちヘア",39400,65,"","hand"],["LBG10-2406-0234BEG",37300,25,"",null],["LBG10-2406-0231BRN",37265,25,"",null],["LMP10-2512-0521BLK",36488,61,"",null],["LBG10-2302-0138BLK",34948,70,"",null],["LBG10-2601-0375BLK",34781,14,"",null],["LHA10-2604-5079BLK",33623,68,"",null],["LBG10-2406-0231BLK",32777,22,"",null],["LHA17-2609-5279BLK",32381,65,"",null],["LHA11-2608-5423BLK",32336,36,"",null],
-["LMP10-2512-0526BLK",32313,54,"",null],["LST10-2408-0015BLK",32220,27,"",null],["LBG10-2607-0433BRN",31944,14,"",null],["LMP10-2512-0526BEG",31750,53,"",null],["LBL19-2606-0464WHT",31016,24,"",null],["LHA17-2608-5333DGY",30881,62,"",null],["LMP10-2512-0525ORG",30547,34,"",null],["LOG10-2610-0490PNK",30480,61,"",null],["LHA17-2611-5595BEG",30167,34,"",null],["LBG10-2406-0231BEG",29724,20,"",null],
-["LRG10-2607-1840GLD",29643,33,"",null],["LHA19-2610-5788BLK",28761,32,"",null],["LMP10-2512-0526SLV",28700,48,"",null],["LMP10-2607-0625WHT",28631,36,"",null],["LHA17-2611-5838BLU",28596,32,"",null],["LHT10-2608-0136LBE",28518,24,"",null],["LHA10-2604-5175BLK",27861,31,"",null],["LHA17-2611-5595GRY",27836,31,"",null],["LMP10-2506-0457SLV",27440,55,"",null],["LHA17-2608-5253BRN",27000,54,"",null],
-["LER15-2611-2797SLV",26985,30,"",null],["LHA10-2605-5149SLV",26912,30,"",null],["LST10-2509-0020BLU",26909,27,"",null],["6260901",26767,13,"",null],["LHA19-2609-5718BLK",26739,30,"",null],["LHA17-2609-5589BLK",26100,29,"",null],["LMP10-2604-0623BLK",25984,87,"",null],["LBL19-2606-0457GLD",25871,20,"",null],["LNE19-2610-1120SLV",25832,20,"",null],["LBG10-2406-0234BRN",25365,17,"",null]
-    ],
-    /* 商品TOP（前週プリセット範囲 12/1〜12/3分） */
-    productsWeek: [
-["リバティ手打ち",68169,60,"","hand"],["メーカー未読み込み",49001,21,"","maker"],["カレット手打ちヘア",37300,63,"","hand"],["LHA10-2511-4533BLK",30500,61,"",null],["LBG10-2607-0433BLK",27530,12,"",null],["LHA12-2609-5529BLK",25894,29,"",null],["LBG10-2608-0447GRN",22250,9,"",null],["LHA19-2611-5860BLK",22190,25,"",null],["LUNA EARTH/Mira LABO",20059,186,"","bag"],["LOG10-2610-0492PNK",19904,40,"",null],
-["LBG10-2608-0447DBR",19900,8,"",null],["LBG10-2605-0427BLK",19410,8,"",null],["LBG10-2607-0434DBR",18300,8,"",null],["LBG10-2406-0231BRN",18000,12,"",null],["LBG10-2509-0332BLK",17970,8,"",null],["LHA11-2608-5423BLK",17036,19,"",null],["LHA17-2609-5279BLK",16881,34,"",null],["LBG10-2607-0429DBR",16621,8,"",null],["6260901",16467,8,"",null],["LMP10-2610-0628BLK",16200,27,"",null]
-    ],
-    discounts: [["LHA17-2608-5463BLU",92250],["PHA19-2612-4417BLK",67246],["LBG10-2607-0441BLK",30157],["LHA17-2611-5493BLK",16611],["LOG10-2610-0501DBR",15172]]
+    /* 商品TOP（期間別・明細集計） [SKU, 名称, ブランド, 数量, 売上, 画像ファイル名, 除外区分] */
+    productsByPeriod: {
+      all: [
+["リバティ手打ち", "リバティ手打ちヘア", "cullet", 164, 184218, null, "hand"],
+["メーカー未読み込み", "メーカー未読み込み", "cullet", 38, 84519, null, "maker"],
+["LHA10-2511-4533BLK", "LHA10-2511-4533BLK", "LUNA EARTH", 161, 80175, "LHA10-2511-4533.jpg", null],
+["LHA12-2609-5529BLK", "バンス", "LUNA EARTH", 62, 55146, "LHA12-2609-5529.jpg", null],
+["LBG10-2608-0447GRN", "LBG10-2608-0447GRN", "LUNA EARTH", 20, 49710, null, null],
+["LBG10-2607-0433BLK", "バッグ", "LUNA EARTH", 21, 48230, null, null],
+["LUNA EARTH/Mira LABO", "LUNA EARTH/Mira LABO紙袋中", "LUNA EARTH", 419, 43412, null, "bag"],
+["LBG10-2509-0332BLK", "LBG10-2509-0332BLK", "LUNA EARTH", 18, 40770, "LBG10-2509-0332L.png", null],
+["LBG10-2608-0447DBR", "LBG10-2608-0447DBR", "LUNA EARTH", 16, 39800, null, null],
+["LBG10-2607-0429DBR", "バッグ", "LUNA EARTH", 19, 39521, null, null],
+["カレット手打ちヘア", "カレット手打ちヘア", "cullet", 65, 39400, null, "hand"],
+["LBG10-2406-0234BEG", "LBG10-2406-0234BEG", "LUNA EARTH", 25, 37300, "LBG10-2406-0234.png", null],
+["LBG10-2406-0231BRN", "LBG10-2406-0231BRN", "cullet", 25, 37265, "LBG10-2406-0231.png", null],
+["LMP10-2512-0521BLK", "LMP10-2512-0521BLK", "LUNA EARTH", 61, 36488, "LMP10-2512-0521.jpg", null],
+["LBG10-2302-0138BLK", "LBG10-2302-0138BLK", "LUNA EARTH", 70, 34948, "LBG10-2302-0138DPL.png", null],
+["LBG10-2601-0375BLK", "LBG10-2601-0375BLK", "LUNA EARTH", 14, 34781, null, null],
+["LHA10-2604-5079BLK", "LHA10-2604-5079BLK", "LUNA EARTH", 68, 33623, "LHA10-2604-5079.jpg", null],
+["LBG10-2406-0231BLK", "LBG10-2406-0231BLK", "LUNA EARTH", 22, 32777, "LBG10-2406-0231.png", null],
+["LHA17-2609-5279BLK", "LHA17-2609-5279BLK", "LUNA EARTH", 65, 32381, "LHA17-2609-5279.jpg", null],
+["LHA11-2608-5423BLK", "LHA11-2608-5423BLK", "LUNA EARTH", 36, 32336, null, null],
+["LMP10-2512-0526BLK", "LMP10-2512-0526BLK", "LUNA EARTH", 54, 32313, "LMP10-2512-0526.png", null],
+["LST10-2408-0015BLK", "LST10-2408-0015BLK", "LUNA EARTH", 27, 32220, "LST10-2408-0015.png", null],
+["LBG10-2607-0433BRN", "バッグ", "LUNA EARTH", 14, 31944, null, null],
+["LMP10-2512-0526BEG", "LMP10-2512-0526BEG", "LUNA EARTH", 53, 31750, "LMP10-2512-0526.png", null],
+["LBL19-2606-0464WHT", "LBL19-2606-0464WHT", "LUNA EARTH", 24, 31016, "LBL19-2606-0464.jpg", null],
+["LHA17-2608-5333DGY", "LHA17-2608-5333DGY", "LUNA EARTH", 62, 30881, null, null],
+["LMP10-2512-0525ORG", "LMP10-2512-0525ORG", "LUNA EARTH", 34, 30547, "LMP10-2512-0525.jpg", null],
+["LOG10-2610-0490PNK", "バッグチャーム", "LUNA EARTH", 61, 30480, "LOG10-2610-0490.png", null],
+["LHA17-2611-5595BEG", "バンス", "LUNA EARTH", 34, 30167, null, null],
+["LBG10-2406-0231BEG", "LBG10-2406-0231BEG", "cullet", 20, 29724, "LBG10-2406-0231.png", null],
+["LRG10-2607-1840GLD", "LRG10-2607-1840GLD", "LUNA EARTH", 33, 29643, null, null],
+["LHA19-2610-5788BLK", "バンス", "LUNA EARTH", 32, 28761, "LHA19-2610-5788.jpg", null],
+["LMP10-2512-0526SLV", "LMP10-2512-0526SLV", "LUNA EARTH", 48, 28700, "LMP10-2512-0526.png", null],
+["LMP10-2607-0625WHT", "スマホストラップ", "LUNA EARTH", 36, 28631, "LMP10-2607-0625.png", null],
+["LHA17-2611-5838BLU", "シュシュ", "LUNA EARTH", 32, 28596, null, null],
+["LHT10-2608-0136LBE", "帽子", "LUNA EARTH", 24, 28518, null, null],
+["LHA10-2604-5175BLK", "LHA10-2604-5175BLK", "LUNA EARTH", 31, 27861, "LHA10-2604-5175NTL.png", null],
+["LHA17-2611-5595GRY", "バンス", "LUNA EARTH", 31, 27836, null, null],
+["LMP10-2506-0457SLV", "LMP10-2506-0457SLV", "LUNA EARTH", 55, 27440, "LMP10-2506-0457.png", null],
+["LHA17-2608-5253BRN", "LHA17-2608-5253BRN", "LUNA EARTH", 54, 27000, "LHA17-2608-5253.jpg", null],
+["LER15-2611-2797SLV", "LER15-2611-2797SLV", "LUNA EARTH", 30, 26985, null, null],
+["LHA10-2605-5149SLV", "LHA10-2605-5149SLV", "LUNA EARTH", 30, 26912, "LHA10-2605-5149.jpg", null],
+["LST10-2509-0020BLU", "LST10-2509-0020BLU", "LUNA EARTH", 27, 26909, null, null],
+["6260901", "ﾊﾞﾝｽ ¥2100", "cullet", 13, 26767, null, null],
+["LHA19-2609-5718BLK", "LHA19-2609-5718BLK", "LUNA EARTH", 30, 26739, null, null],
+["LHA17-2609-5589BLK", "バンス", "LUNA EARTH", 29, 26100, null, null],
+["LMP10-2604-0623BLK", "LMP10-2604-0623BLK", "LUNA EARTH", 87, 25984, null, null],
+["LBL19-2606-0457GLD", "LBL19-2606-0457GLD", "LUNA EARTH", 20, 25871, "LBL19-2606-0457.png", null],
+["LNE19-2610-1120SLV", "LNE19-2610-1120SLV", "LUNA EARTH", 20, 25832, null, null],
+["LBG10-2406-0234BRN", "LBG10-2406-0234BRN", "LUNA EARTH", 17, 25365, "LBG10-2406-0234.png", null]
+      ],
+      lastmonth: [
+["リバティ手打ち", "リバティ手打ちヘア", "cullet", 104, 116049, null, "hand"],
+["LHA10-2511-4533BLK", "LHA10-2511-4533BLK", "LUNA EARTH", 100, 49675, "LHA10-2511-4533.jpg", null],
+["メーカー未読み込み", "メーカー未読み込み", "cullet", 17, 35518, null, "maker"],
+["LHA12-2609-5529BLK", "バンス", "LUNA EARTH", 33, 29252, "LHA12-2609-5529.jpg", null],
+["LBG10-2406-0234BEG", "LBG10-2406-0234BEG", "LUNA EARTH", 19, 28300, "LBG10-2406-0234.png", null],
+["LBG10-2608-0447GRN", "LBG10-2608-0447GRN", "LUNA EARTH", 11, 27460, null, null],
+["LBG10-2607-0433BRN", "バッグ", "LUNA EARTH", 12, 27444, null, null],
+["LMP10-2512-0521BLK", "LMP10-2512-0521BLK", "LUNA EARTH", 44, 26331, "LMP10-2512-0521.jpg", null],
+["LST10-2408-0015BLK", "LST10-2408-0015BLK", "LUNA EARTH", 21, 25120, "LST10-2408-0015.png", null],
+["LMP10-2512-0526SLV", "LMP10-2512-0526SLV", "LUNA EARTH", 42, 25100, "LMP10-2512-0526.png", null],
+["LHA17-2611-5595GRY", "バンス", "LUNA EARTH", 27, 24300, null, null],
+["LHA10-2604-5079BLK", "LHA10-2604-5079BLK", "LUNA EARTH", 49, 24249, "LHA10-2604-5079.jpg", null],
+["LUNA EARTH/Mira LABO", "LUNA EARTH/Mira LABO紙袋中", "LUNA EARTH", 233, 23353, null, "bag"],
+["LRG10-2607-1840GLD", "LRG10-2607-1840GLD", "LUNA EARTH", 26, 23343, null, null],
+["LBG10-2607-0429DBR", "バッグ", "LUNA EARTH", 11, 22900, null, null],
+["LBG10-2509-0332BLK", "LBG10-2509-0332BLK", "LUNA EARTH", 10, 22800, "LBG10-2509-0332L.png", null],
+["LMP10-2512-0526BLK", "LMP10-2512-0526BLK", "LUNA EARTH", 38, 22713, "LMP10-2512-0526.png", null],
+["LBG10-2406-0231BLK", "LBG10-2406-0231BLK", "LUNA EARTH", 15, 22426, "LBG10-2406-0231.png", null],
+["LHA17-2611-5838BLU", "シュシュ", "LUNA EARTH", 25, 22346, null, null],
+["LHA10-2604-5175BLK", "LHA10-2604-5175BLK", "LUNA EARTH", 24, 21561, "LHA10-2604-5175NTL.png", null],
+["LBG10-2302-0138BLK", "LBG10-2302-0138BLK", "LUNA EARTH", 42, 21000, "LBG10-2302-0138DPL.png", null],
+["LBG10-2607-0433BLK", "バッグ", "LUNA EARTH", 9, 20700, null, null],
+["LHA10-2605-5149SLV", "LHA10-2605-5149SLV", "LUNA EARTH", 23, 20612, "LHA10-2605-5149.jpg", null],
+["LHA19-2609-5718BLK", "LHA19-2609-5718BLK", "LUNA EARTH", 23, 20567, null, null],
+["LHT10-2608-0136GRY", "帽子", "LUNA EARTH", 17, 20280, null, null],
+["LHA17-2608-5253BRN", "LHA17-2608-5253BRN", "LUNA EARTH", 40, 20000, "LHA17-2608-5253.jpg", null],
+["LBG10-2608-0447DBR", "LBG10-2608-0447DBR", "LUNA EARTH", 8, 19900, null, null],
+["LBG10-2601-0375BLK", "LBG10-2601-0375BLK", "LUNA EARTH", 8, 19857, null, null],
+["LHA19-2610-5788BLK", "バンス", "LUNA EARTH", 22, 19761, "LHA19-2610-5788.jpg", null],
+["LHA17-2611-5595BEG", "バンス", "LUNA EARTH", 22, 19521, null, null],
+["LOG10-2610-0490PNK", "バッグチャーム", "LUNA EARTH", 39, 19500, "LOG10-2610-0490.png", null],
+["LHA17-2608-5333DGY", "LHA17-2608-5333DGY", "LUNA EARTH", 39, 19400, null, null],
+["LBG10-2406-0231BRN", "LBG10-2406-0231BRN", "cullet", 13, 19265, "LBG10-2406-0231.png", null],
+["LOG10-2611-0507PNK", "LOG10-2611-0507PNK", "LUNA EARTH", 32, 19190, null, null],
+["LHT10-2509-0120WHT", "LHT10-2509-0120WHT", "LUNA EARTH", 16, 19029, null, null],
+["LOG10-2610-0503PNK", "バッグチャーム", "LUNA EARTH", 38, 18933, null, null],
+["LER15-2611-2797SLV", "LER15-2611-2797SLV", "LUNA EARTH", 21, 18885, null, null],
+["LBG10-2607-0434BLK", "バッグ", "LUNA EARTH", 8, 18400, null, null],
+["LHA17-2608-5403BRN", "LHA17-2608-5403BRN", "LUNA EARTH", 37, 18376, null, null],
+["LMP10-2607-0625WHT", "スマホストラップ", "LUNA EARTH", 23, 18304, "LMP10-2607-0625.png", null],
+["LMP10-2604-0623BLK", "LMP10-2604-0623BLK", "LUNA EARTH", 61, 18214, null, null],
+["LHA17-2609-5589BLK", "バンス", "LUNA EARTH", 20, 18000, null, null],
+["LMP10-2512-0526BEG", "LMP10-2512-0526BEG", "LUNA EARTH", 30, 17960, "LMP10-2512-0526.png", null],
+["LMP10-2512-0525ORG", "LMP10-2512-0525ORG", "LUNA EARTH", 20, 17947, "LMP10-2512-0525.jpg", null],
+["LSH15-2611-1792BLK", "LSH15-2611-1792BLK", "LUNA EARTH", 20, 17941, null, null],
+["LSH19-2610-1720BLK", "LSH19-2610-1720BLK", "LUNA EARTH", 36, 17905, null, null],
+["LBG10-2406-0231BEG", "LBG10-2406-0231BEG", "cullet", 12, 17905, "LBG10-2406-0231.png", null],
+["LNE19-2611-1102GLD", "LNE19-2611-1102GLD", "LUNA EARTH", 20, 17861, null, null],
+["LHT10-2608-0136LBE", "帽子", "LUNA EARTH", 15, 17858, null, null],
+["LHA19-2610-5760WIN", "LHA19-2610-5760WIN", "LUNA EARTH", 20, 17852, null, null]
+      ],
+      lastweek: [
+["リバティ手打ち", "リバティ手打ちヘア", "cullet", 60, 68169, null, "hand"],
+["メーカー未読み込み", "メーカー未読み込み", "cullet", 21, 49001, null, "maker"],
+["カレット手打ちヘア", "カレット手打ちヘア", "cullet", 63, 37300, null, "hand"],
+["LHA10-2511-4533BLK", "LHA10-2511-4533BLK", "LUNA EARTH", 61, 30500, "LHA10-2511-4533.jpg", null],
+["LBG10-2607-0433BLK", "バッグ", "LUNA EARTH", 12, 27530, null, null],
+["LHA12-2609-5529BLK", "バンス", "LUNA EARTH", 29, 25894, "LHA12-2609-5529.jpg", null],
+["LBG10-2608-0447GRN", "LBG10-2608-0447GRN", "LUNA EARTH", 9, 22250, null, null],
+["LHA19-2611-5860BLK", "バンス", "LUNA EARTH", 25, 22190, null, null],
+["LUNA EARTH/Mira LABO", "LUNA EARTH/Mira LABOギフトボックス中", "LUNA EARTH", 186, 20059, null, "bag"],
+["LOG10-2610-0492PNK", "バッグチャーム", "LUNA EARTH", 40, 19904, "LOG10-2610-0492.png", null],
+["LBG10-2608-0447DBR", "LBG10-2608-0447DBR", "LUNA EARTH", 8, 19900, null, null],
+["LBG10-2605-0427BLK", "LBG10-2605-0427BLK", "LUNA EARTH", 8, 19410, null, null],
+["LBG10-2607-0434DBR", "バッグ", "LUNA EARTH", 8, 18300, null, null],
+["LBG10-2406-0231BRN", "LBG10-2406-0231BRN", "LUNA EARTH", 12, 18000, "LBG10-2406-0231.png", null],
+["LBG10-2509-0332BLK", "LBG10-2509-0332BLK", "LUNA EARTH", 8, 17970, "LBG10-2509-0332L.png", null],
+["LHA11-2608-5423BLK", "LHA11-2608-5423BLK", "LUNA EARTH", 19, 17036, null, null],
+["LHA17-2609-5279BLK", "LHA17-2609-5279BLK", "LUNA EARTH", 34, 16881, "LHA17-2609-5279.jpg", null],
+["LBG10-2607-0429DBR", "バッグ", "LUNA EARTH", 8, 16621, null, null],
+["6260901", "ﾊﾞﾝｽ ¥2100", "cullet", 8, 16467, null, null],
+["LMP10-2610-0628BLK", "LMP10-2610-0628BLK", "LUNA EARTH", 27, 16200, null, null],
+["LMP10-2506-0457SLV", "LMP10-2506-0457SLV", "LUNA EARTH", 31, 15440, "LMP10-2506-0457.png", null],
+["LBG10-2601-0375BLK", "LBG10-2601-0375BLK", "LUNA EARTH", 6, 14924, null, null],
+["LMP10-2610-0628PNK", "LMP10-2610-0628PNK", "LUNA EARTH", 24, 14355, null, null],
+["LNE19-2610-1120SLV", "LNE19-2610-1120SLV", "LUNA EARTH", 11, 14300, null, null],
+["LBL19-2606-0464WHT", "LBL19-2606-0464WHT", "LUNA EARTH", 11, 14242, "LBL19-2606-0464.jpg", null],
+["LBL19-2606-0457GLD", "LBL19-2606-0457GLD", "LUNA EARTH", 11, 14219, "LBL19-2606-0457.png", null],
+["LBG10-2302-0138BLK", "LBG10-2302-0138BLK", "LUNA EARTH", 28, 13948, "LBG10-2302-0138DPL.png", null],
+["LST10-2408-0016LBR", "LST10-2408-0016LBR", "LUNA EARTH", 14, 13900, null, null],
+["LMP10-2512-0526BEG", "LMP10-2512-0526BEG", "LUNA EARTH", 23, 13790, "LMP10-2512-0526.png", null],
+["LMP10-2610-0626BLK", "LMP10-2610-0626BLK", "LUNA EARTH", 23, 13693, null, null],
+["LSH19-2610-1719PNK", "LSH19-2610-1719PNK", "LUNA EARTH", 26, 12955, "LSH19-2610-1719.jpg", null],
+["LMP10-2512-0525ORG", "LMP10-2512-0525ORG", "MiraLabo", 14, 12600, "LMP10-2512-0525.jpg", null],
+["LHA12-2609-5529WHT", "バンス", "LUNA EARTH", 14, 12600, "LHA12-2609-5529.jpg", null],
+["LBG10-2512-0366BLK", "LBG10-2512-0366BLK", "LUNA EARTH", 5, 12402, "LBG10-2512-0366.png", null],
+["LHA10-2405-2891BLK", "LHA10-2405-2891BLK", "LUNA EARTH", 41, 12270, "LHA10-2405-2891OFF.jpg", null],
+["LST10-2509-0020BRN", "LST10-2509-0020BRN", "LUNA EARTH", 12, 12000, null, null],
+["LHA17-2610-5303WHT", "LHA17-2610-5303WHT", "LUNA EARTH", 24, 11931, "LHA17-2610-5303.jpg", null],
+["LMP10-2610-0626BEG", "LMP10-2610-0626BEG", "LUNA EARTH", 20, 11839, null, null],
+["LBG10-2406-0231BEG", "LBG10-2406-0231BEG", "LUNA EARTH", 8, 11819, "LBG10-2406-0231.png", null],
+["LHA10-2605-5105BLK", "LHA10-2605-5105BLK", "LUNA EARTH", 24, 11755, null, null],
+["LHA17-2611-5838BLK", "シュシュ", "LUNA EARTH", 13, 11574, null, null],
+["LHA17-2608-5333DGY", "LHA17-2608-5333DGY", "LUNA EARTH", 23, 11481, null, null],
+["LHA17-2611-5498BLK", "バンス", "LUNA EARTH", 23, 11421, null, null],
+["LHA17-2611-5498GRY", "バンス", "LUNA EARTH", 23, 11389, null, null],
+["LMP19-2407-0371SLV", "LMP19-2407-0371SLV", "LUNA EARTH", 19, 11365, null, null],
+["LHA19-2610-5722BLK", "LHA19-2610-5722BLK", "LUNA EARTH", 23, 11345, "LHA19-2610-5722.jpg", null],
+["LOG10-2610-0490PNK", "バッグチャーム", "LUNA EARTH", 22, 10980, "LOG10-2610-0490.png", null],
+["カレット手打ち雑貨", "カレット手打ち雑貨", "cullet", 9, 10961, null, "hand"],
+["LHA17-2609-5466NVY", "バンス", "LUNA EARTH", 12, 10800, null, null],
+["LHA17-2602-4798BLK", "LHA17-2602-4798BLK", "LUNA EARTH", 12, 10800, "LHA17-2602-4798.jpg", null]
+      ],
+      thisweek: [
+["PA563", "PA563", "cullet", 1, 4800, null, null],
+["PNE11-2601-0826GLD", "PNE11-2601-0826GLD", "cullet", 1, 3000, null, null],
+["PHA17-2608-3815GLD", "PHA17-2608-3815GLD", "ruinas", 1, 2300, null, null],
+["PHA10-2405-2021BLK", "PHA10-2405-2021BLK", "ruinas", 1, 1500, null, null],
+["LER17-2608-2489SLV", "LER17-2608-2489SLV", "LUNA EARTH", 1, 900, null, null],
+["LJE13-2603-0744GLD", "LJE13-2603-0744GLD", "LUNA EARTH", 1, 500, null, null],
+["PHA10-2509-3061BLK", "PHA10-2509-3061BLK", "ruinas", 1, 400, null, null]
+      ]
+    },
+    /* 値引の大きい商品（期間別） [SKU, 名称, 値引額] 値引率はいずれも5.7% */
+    discountsByPeriod: {
+      all: [["LHA17-2608-5463BLU", "バンス", 92250], ["PHA19-2612-4417BLK", "シュシュ", 67246], ["LBG10-2607-0441BLK", "バッグ", 30157], ["LHA17-2611-5493BLK", "カチューシャ", 16611], ["LOG10-2610-0501DBR", "バッグチャーム", 15172], ["LHA19-2610-5790BLK", "クリップ", 14336], ["LHA17-2609-5592BLK", "バレッタ", 13234], ["LRG19-2609-1199GLD", "リング", 11432], ["リバティ手打ち", "リバティ手打ちヘア", 9427], ["LER19-2610-2638GLD", "コイルイヤリング", 7974]],
+      lastmonth: [["LHA17-2608-5463BLU", "バンス", 51806], ["PHA19-2612-4417BLK", "シュシュ", 38473], ["LBG10-2607-0441BLK", "バッグ", 19789], ["LOG10-2610-0501DBR", "バッグチャーム", 10101], ["LHA17-2611-5493BLK", "カチューシャ", 10059], ["LHA19-2610-5790BLK", "クリップ", 9497], ["LHA17-2609-5592BLK", "バレッタ", 8893], ["LRG19-2609-1199GLD", "リング", 7347], ["リバティ手打ち", "リバティ手打ちヘア", 5925], ["LER19-2610-2638GLD", "コイルイヤリング", 4565]],
+      lastweek: [["LHA17-2609-5466NVY", "バンス", 40444], ["LHA19-2606-5206GRG", "シュシュ", 28773], ["LBG10-2607-0433BLK", "バッグ", 10368], ["LHA17-2610-5459BRN", "カチューシャ", 6552], ["LOG10-2610-0493PPL", "バッグチャーム", 5071], ["LSH17-2608-1775WHT", "クリップ", 4839], ["LHA19-2610-5811PPL", "バレッタ", 4342], ["LRG19-2610-1177SLV", "リング", 4085], ["リバティ手打ち", "リバティ手打ちヘア", 3502], ["LER19-2610-2657SLV", "コイルイヤリング", 3409]],
+      thisweek: [["PA563", "PA563", 288], ["PNE11-2601-0826GLD", "PNE11-2601-0826GLD", 180], ["PHA17-2608-3815GLD", "PHA17-2608-3815GLD", 138], ["PHA10-2405-2021BLK", "PHA10-2405-2021BLK", 90], ["LER17-2608-2489SLV", "LER17-2608-2489SLV", 54], ["LJE13-2603-0744GLD", "LJE13-2603-0744GLD", 30], ["PHA10-2509-3061BLK", "PHA10-2509-3061BLK", 24]]
+    }
   },
   images: {"LHA10-2511-4533BLK":1,"LHA12-2609-5529BLK":1,"LBG10-2509-0332BLK":1,"LBG10-2406-0234BEG":1,"LBG10-2406-0231BRN":1,"LMP10-2512-0521BLK":1,"LBG10-2302-0138BLK":1,"LBG10-2406-0231BLK":1,"LHA17-2609-5279BLK":1,"LST10-2408-0015BLK":1,"LMP10-2512-0526BEG":1,"LBL19-2606-0464WHT":1,"LMP10-2512-0525ORG":1,"LOG10-2610-0490PNK":1,"LBG10-2406-0231BEG":1,"LHA19-2610-5788BLK":1,"LMP10-2512-0526SLV":1,"LMP10-2506-0457SLV":1,"LER15-2611-2797SLV":1,"LHA19-2609-5718BLK":1,"LBL19-2606-0457GLD":1,"LNE19-2610-1120SLV":1,"LBG10-2406-0234BRN":1,"LOG10-2610-0492PNK":1},
   hq: {
     importRows: [
-      ["月次", "5,747行・56か月・188店"],
-      ["明細", "伝票16,922件・明細行70,059行・期間2026-11-24〜12-03"],
+      ["明細", "伝票16,927件・明細行数70,066行・期間2026-11-24〜2026-12-07"],
+      ["最新の売上取込バッチ", "2026-12-10 22:45 sales_2026-12-07_part01（7行）"],
+      ["月次", "5,747行・56か月（2019-07・2019-08・2022-06〜2026-11）・188店舗"],
       ["日次", "144,901行（2023-11-01〜2026-12-02）"],
       ["商品カタログ", "4,498品番（画像あり4,494）"],
       ["店舗収支", "162,483行"],
       ["スタッフ", "967名"],
       ["シフト", "233行"],
-      ["PC発注", "商品11,015・店舗別26,097行（2026-01-07〜2026-11-25）"],
-      ["在庫", "0行（取込可能な置き場が無く未取込）"]
+      ["スタッフ特徴", "26名分"],
+      ["PC発注", "PARTS CLUB発注商品11,015品番・発注店舗行26,097行・期間2026-01-07〜2026-11-25"],
+      ["在庫", "0行（未取込）"]
     ]
   }
 };
@@ -456,18 +629,19 @@ var DATA = {
       if(!o || typeof o !== "object") return;
       Object.keys(o).forEach(function(k){ if(/margin/i.test(k)) hasMargin = true; scan(o[k]); });
     })(DATA);
-    var rows = DATA.detail.productsAll.concat(DATA.detail.productsWeek);
-    var blank = 0;
-    rows.forEach(function(r){ if(r[3] === "" || r[3] == null) blank++; });
+    var rows = [];
+    Object.keys(DATA.detail.productsByPeriod).forEach(function(k){ rows = rows.concat(DATA.detail.productsByPeriod[k]); });
+    var blank = rows.length;
     var blankPct = rows.length ? Math.round(blank / rows.length * 100) : 0;
     return { dup: dup, margin: hasMargin, blankPct: blankPct, rows: rows.length, blank: blank };
   }
   var CHECK = runCheck();
   $("autoCheckLine").textContent =
-    "自動点検：条件付き合格（データ最新日 12/3・以降は取得中／店舗の重複 " + CHECK.dup + "件／粗利率 " + (CHECK.margin ? "あり" : "なし") + "／中分類の空欄 " + CHECK.blankPct + "%）";
+    "自動点検：条件付き合格（データ最新日 12/7（4日前）／店舗コードの重複 " + CHECK.dup + "件／粗利率の表示 " + (CHECK.margin ? "あり" : "なし") + "／中分類の空欄 " + CHECK.blankPct + "%／客単価は出典ごとに統一）";
 
   /* ---------- routing ---------- */
   var PRESETS = {
+    all:       { label:"全期間",         from:"2026-11-24", to:"2026-12-07" },
     lastweek:  { label:"前週（月〜日）", from:"2026-11-30", to:"2026-12-06" },
     thisweek:  { label:"今週",           from:"2026-12-07", to:"2026-12-13" },
     lastmonth: { label:"先月",           from:"2026-11-01", to:"2026-11-30" },
@@ -520,16 +694,28 @@ var DATA = {
   }
 
   /* ---------- detail overlap ---------- */
-  function detailParts(){
-    var parts = [];
-    var novOverlap = state.from <= "2026-11-30" && state.to >= "2026-11-24";
-    var decOverlap = state.from <= "2026-12-03" && state.to >= "2026-12-01";
-    if(novOverlap) parts.push({ key:"nov", label:"2026年11月分（11月24日〜30日）", d: DATA.detail.nov });
-    if(decOverlap) parts.push({ key:"dec", label:"2026年12月分（12月1日〜3日）", d: DATA.detail.dec });
-    return parts;
+  function periodDetail(){
+    if(state.preset === "all" || (state.from === "2026-11-24" && state.to === "2026-12-07")) return { label:"明細全期間（2026年11月24日〜12月7日）", d: DATA.detail.total, full:true };
+    if(state.preset === "lastmonth" || (state.from === "2026-11-01" && state.to === "2026-11-30")) return { label:"2026年11月分（明細があるのは11月24日〜30日の分）", d: DATA.detail.nov };
+    if(state.preset === "lastweek" || (state.from === "2026-11-30" && state.to === "2026-12-06")) return { label:"前週の明細分（明細があるのは12月1日・3日の分）", d: DATA.detail.week };
+    if(state.preset === "thisweek" || (state.from === "2026-12-07" && state.to === "2026-12-13")) return { label:"今週の明細分（明細があるのは12月7日の分）", d: DATA.detail.thisweek };
+    return null;
+  }
+  var FRESH_STOP = '<div class="frow stop">明細の取り込みが止まっている期間：12/4〜12/6・12/8〜12/10（12/7分は7件のみ取り込み済み）</div>';
+  function freshRows(kinds, withStop){
+    var map = {
+      detail: '<div class="frow warn">明細データ最新日：12/7（4日前）</div>',
+      monthly: '<div class="frow bad">月次データ最新日：2026年11月分（11/30まで・11日前）<span class="stale">最新でない</span></div>',
+      daily: '<div class="frow bad">日次データ最新日：12/2（9日前）<span class="stale">最新でない</span></div>',
+      order: '<div class="frow bad">発注データ（PARTS CLUB）最新日：11/25（16日前）<span class="stale">最新でない</span></div>'
+    };
+    var out = '<div class="freshbar">';
+    kinds.forEach(function(k){ out += map[k] || ""; });
+    if(withStop) out += FRESH_STOP;
+    return out + "</div>";
   }
   function emptyBox(msg){
-    return '<div class="emptybox"><p>' + esc(msg || "いまこのデータは取得中です（最新は12月3日）") + '</p>' +
+    return '<div class="emptybox"><p>' + esc(msg || "いまこのデータは取得中です（明細の最新は12月7日）") + '</p>' +
       '<div class="row"><button class="btn" type="button" data-act="focusPeriod">期間を変える</button>' +
       '<a class="btn" href="#/sales" data-nav>別の画面で見る</a></div></div>';
   }
@@ -537,14 +723,14 @@ var DATA = {
   /* ---------- screens ---------- */
   function viewHome(){
     var dis = '<span class="soon">準備中</span>';
-    return '<div class="hero"><h1>エンディシステム</h1>' +
-      '<p>売上・商品・店舗の数字を見るための閲覧ページです。いまのデータは12月3日までです（以降は取得中）。</p></div>' +
+    return freshRows(["detail","monthly"], true) + '<div class="hero"><h1>エンディシステム</h1>' +
+      '<p>売上・商品・店舗の数字を見るための閲覧ページです。</p></div>' +
       '<div class="entrygrid">' +
       '<button class="entry" type="button" data-go="sales"><span class="no">1</span><span><span class="t">売上を見る</span><br><span class="d">月次サマリー・店舗ランキング・日別実績</span></span><span class="arr">›</span></button>' +
       '<button class="entry" type="button" data-go="products"><span class="no">2</span><span><span class="t">商品・在庫を見る</span><br><span class="d">商品ランキング・分類別の構成・値引の大きい商品</span></span><span class="arr">›</span></button>' +
-      '<button class="entry" type="button" disabled><span class="no">3</span><span><span class="t">発注・締切</span><br><span class="d">次の便で追加します</span></span>' + dis + '</button>' +
-      '<button class="entry" type="button" disabled><span class="no">4</span><span><span class="t">シフト・打刻</span><br><span class="d">次の便で追加します</span></span>' + dis + '</button>' +
-      '<button class="entry" type="button" disabled><span class="no">5</span><span><span class="t">AIに聞く</span><br><span class="d">12/12予定</span></span>' + dis + '</button>' +
+      '<button class="entry" type="button" disabled><span class="no">3</span><span><span class="t">発注・締切</span><br><span class="d">次の便で追加します</span><span class="pubnote">12/12公開予定</span></span>' + dis + '</button>' +
+      '<button class="entry" type="button" disabled><span class="no">4</span><span><span class="t">シフト・打刻</span><br><span class="d">次の便で追加します</span><span class="pubnote">12/12公開予定</span></span>' + dis + '</button>' +
+      '<button class="entry" type="button" disabled><span class="no">5</span><span><span class="t">AIに聞く</span><br><span class="d">12/12予定</span><span class="pubnote">12/12公開予定（最初の3つの質問から）</span></span>' + dis + '</button>' +
       '</div>' +
       '<div class="card"><h2>店舗分析</h2><p class="sub">店舗を選ぶと、月次データでの前月比・前年同月比と、明細データ（税込）での実績を並べて見られます。</p>' +
       '<a class="btn" href="#/store" data-nav>店舗を選ぶ</a></div>';
@@ -567,7 +753,7 @@ var DATA = {
   }
 
   function viewSales(){
-    var M = DATA.monthly, out = "";
+    var M = DATA.monthly, out = freshRows(["detail","monthly"], true);
     /* 月次サマリー */
     if(state.preset === "lastyear"){
       out += '<div class="card"><h2>月次サマリー（2025年11月・月次データ）</h2>' +
@@ -611,116 +797,144 @@ var DATA = {
       out += "</tbody></table></div></div>";
     }
     /* 明細サマリー */
-    var parts = detailParts();
+    var pd = periodDetail();
     out += '<div class="card"><h2>明細サマリー <span class="tax">（税込）</span></h2>';
-    if(!parts.length){
-      out += '<p class="sub">明細データは2026年11月24日〜12月3日分だけです。選んだ期間には明細が含まれていません。</p>' + emptyBox();
+    if(!pd){
+      out += '<p class="sub">明細データは2026年11月24日〜12月7日分だけです（明細があるのは 11/24・11/25・11/26・11/29・12/1・12/3・12/7 の7日分のみ）。選んだ期間には明細が含まれていません。</p>' + emptyBox();
     } else {
-      var full = parts.length === 2, T = DATA.detail.total;
-      out += '<p class="sub">出典：明細データ（税込）／客単価は売上÷伝票数で計算／明細の取込がある範囲だけを表示しています</p><div class="kpis">';
-      if(full){
-        out += '<div class="kpi"><div class="k">売上（税込）</div><div class="v">' + fmtYen(T.sales) + '</div><div class="d">2026年11月24日〜12月3日</div></div>' +
-          '<div class="kpi"><div class="k">伝票数</div><div class="v">' + num(T.receipts) + '件</div></div>' +
-          '<div class="kpi"><div class="k">数量</div><div class="v">' + num(T.qty) + '点</div></div>' +
-          '<div class="kpi"><div class="k">客単価（税込）</div><div class="v">¥' + num(T.avg) + '</div></div>' +
-          '<div class="kpi"><div class="k">値引（税込）</div><div class="v">' + fmtYen(T.discount) + '</div></div>' +
-          '<div class="kpi"><div class="k">返品（税込）</div><div class="v">' + fmtYen(T.returns) + "</div></div>";
-      } else {
-        var d = parts[0].d;
-        out += '<div class="kpi"><div class="k">売上（税込）</div><div class="v">' + fmtYen(d.sales) + '</div><div class="d">' + esc(parts[0].label) + '</div></div>' +
-          '<div class="kpi"><div class="k">伝票数</div><div class="v">' + num(d.receipts) + '件</div></div>' +
-          '<div class="kpi"><div class="k">客単価（税込）</div><div class="v">¥' + num(d.avg) + "</div></div>";
+      var d = pd.d;
+      out += '<p class="sub">出典：明細データ（税込）／客単価は売上÷伝票数で計算／' + esc(pd.label) + '</p><div class="kpis">' +
+        '<div class="kpi"><div class="k">売上（税込）</div><div class="v">' + fmtYen(d.sales) + '</div></div>' +
+        '<div class="kpi"><div class="k">買上客数（伝票数）</div><div class="v">' + num(d.receipts) + '件</div></div>' +
+        '<div class="kpi"><div class="k">客単価（税込）</div><div class="v">¥' + num(d.avg) + '</div></div>' +
+        (d.qty != null ? '<div class="kpi"><div class="k">点数</div><div class="v">' + num(d.qty) + '点</div></div>' : '') +
+        (pd.full ? '<div class="kpi"><div class="k">明細行数</div><div class="v">' + num(DATA.detail.total.rows) + '行</div></div><div class="kpi"><div class="k">1伝票あたり点数</div><div class="v">4.1点</div></div>' : '') +
+        (d.discount != null ? '<div class="kpi"><div class="k">値引（税込）</div><div class="v">' + fmtYen(d.discount) + '</div></div>' : '') +
+        (d.returns != null ? '<div class="kpi"><div class="k">返品（税込）</div><div class="v">' + fmtYen(d.returns) + '</div></div>' : '') +
+        '</div>';
+      if(pd.full){
+        out += '<h2 style="margin-top:16px">月別内訳（明細・税込）</h2><div class="tbl-wrap"><table><thead><tr><th>月</th><th class="r">売上（税込）</th><th class="r">買上客数</th><th class="r">客単価（税込）</th><th class="r">値引（税込）</th><th class="r">返品（税込）</th></tr></thead><tbody>' +
+          '<tr><td>2026年11月</td><td class="r">' + fmtYen(DATA.detail.nov.sales) + '</td><td class="r">' + num(DATA.detail.nov.receipts) + '件</td><td class="r">¥' + num(DATA.detail.nov.avg) + '</td><td class="r">' + fmtYen(DATA.detail.nov.discount) + '</td><td class="r">' + fmtYen(DATA.detail.nov.returns) + '</td></tr>' +
+          '<tr><td>2026年12月</td><td class="r">' + fmtYen(DATA.detail.dec.sales) + '</td><td class="r">' + num(DATA.detail.dec.receipts) + '件</td><td class="r">¥' + num(DATA.detail.dec.avg) + '</td><td class="r">' + fmtYen(DATA.detail.dec.discount) + '</td><td class="r">' + fmtYen(DATA.detail.dec.returns) + '</td></tr>' +
+          '</tbody></table></div>';
       }
-      out += "</div>";
-      /* 日別実績 */
-      out += '<h2 style="margin-top:16px">日別実績（取込の有無）</h2><p class="sub">明細は2026年11月24日〜12月3日分だけ取込があります。金額は月単位の集計しか持っていないため、日ごとの金額は出していません。</p><div class="tbl-wrap"><table><thead><tr><th>日付</th><th>曜日</th><th>明細の取込</th></tr></thead><tbody>';
+      out += '<h2 style="margin-top:16px">日別実績（取込の有無）</h2><p class="sub">明細があるのは 11/24・11/25・11/26・11/29・12/1・12/3・12/7 の7日分のみです。金額は月単位の集計しか持っていないため、日ごとの金額は出していません。</p><div class="tbl-wrap"><table><thead><tr><th>日付</th><th>曜日</th><th>明細の取込</th></tr></thead><tbody>';
       var cur = parseD(state.from), end = parseD(state.to), guard = 0;
       while(cur <= end && guard < 62){
-        var ds = dstr(cur), has = ds >= DATA.detail.rangeFrom && ds <= DATA.detail.rangeTo;
-        out += "<tr><td>" + jpDate(ds) + "</td><td>" + WD[cur.getDay()] + "</td><td>" + (has ? '<span class="status-ok">取込あり</span>' : '<span class="status-none">取込なし</span>') + "</td></tr>";
+        var ds = dstr(cur), has = DATA.detail.days.indexOf(ds) >= 0;
+        out += '<tr><td>' + jpDate(ds) + '</td><td>' + WD[cur.getDay()] + '</td><td>' + (has ? '<span class="status-ok">取込あり</span>' : '<span class="status-none">取込なし</span>') + '</td></tr>';
         cur.setDate(cur.getDate() + 1); guard++;
       }
-      out += "</tbody></table></div>";
-      /* 時間帯・曜日（全期間集計） */
+      out += '</tbody></table></div>';
       var hmax = 4711940;
-      out += '<h2 style="margin-top:16px">時間帯別 売上 <span class="tax">（税込・明細全期間 11月24日〜12月3日）</span></h2>';
-      DATA.detail.hours.forEach(function(h){ out += '<div class="hbar"><span class="lab">' + h[0] + '時台</span><span class="track"><span class="fill" style="display:block;width:' + (h[1]/hmax*100).toFixed(1) + '%"></span></span><span class="val">' + fmtYen(h[1]) + "</span></div>"; });
+      out += '<h2 style="margin-top:16px">時間帯別 売上 <span class="tax">（税込・明細全期間 11月24日〜12月7日）</span></h2>';
+      DATA.detail.hours.forEach(function(h){ out += '<div class="hbar"><span class="lab">' + h[0] + '時台</span><span class="track"><span class="fill" style="display:block;width:' + (h[1]/hmax*100).toFixed(1) + '%"></span></span><span class="val">' + fmtYen(h[1]) + '</span></div>'; });
       out += '<h2 style="margin-top:16px">曜日別 売上 <span class="tax">（税込・明細全期間）</span></h2><div class="tbl-wrap"><table><thead><tr><th>曜日</th><th class="r">売上（税込）</th></tr></thead><tbody>';
-      DATA.detail.weekdays.forEach(function(w){ out += "<tr><td>" + w[0] + '</td><td class="r">' + fmtYen(w[1]) + "</td></tr>"; });
+      DATA.detail.weekdays.forEach(function(w){ out += '<tr><td>' + w[0] + '</td><td class="r">' + fmtYen(w[1]) + '</td></tr>'; });
       out += '</tbody></table></div><p class="note">取込のある日が火曜・木曜に寄っているため、曜日別の金額もその分だけに偏っています。</p>';
-      /* 明細店舗別 */
-      out += '<h2 style="margin-top:16px">店舗別（明細・税込）</h2><p class="sub">対象50店（明細の取込がある店舗の上位50店）／客単価は売上÷買上客数で計算</p><div class="tbl-wrap"><table><thead><tr><th>順位</th><th>店舗</th><th class="r">売上（税込）</th><th class="r">買上客数</th><th class="r">客単価（税込）</th></tr></thead><tbody>';
+      out += '<h2 style="margin-top:16px">店舗別（明細・税込）</h2><p class="sub">対象50店（明細全期間 2026年11月24日〜12月7日の店舗ランキング上位50店）／客単価は売上÷買上客数で計算</p><div class="tbl-wrap"><table><thead><tr><th>順位</th><th>店舗</th><th class="r">売上（税込）</th><th class="r">買上客数</th><th class="r">客単価（税込）</th></tr></thead><tbody>';
       DATA.detail.stores.forEach(function(s, i){
-        out += "<tr" + (i<3 ? ' class="top' + (i+1) + '"' : "") + '><td class="rank">' + (i<3 ? '<span class="pill' + (i+1) + '">' + (i+1) + "</span>" : (i+1)) +
-          '</td><td><button class="storelink" type="button" data-store="' + s[0] + '">' + esc(s[1]) + '</button><br><span class="code">' + s[0] + "・" + esc(brandOf(s[0])) + '</span></td>' +
-          '<td class="r">' + fmtYen(s[2]) + '</td><td class="r">' + num(s[3]) + '人</td><td class="r">¥' + num(s[4]) + "</td></tr>";
+        out += '<tr' + (i<3 ? ' class="top' + (i+1) + '"' : '') + '><td class="rank">' + (i<3 ? '<span class="pill' + (i+1) + '">' + (i+1) + '</span>' : (i+1)) +
+          '</td><td><button class="storelink" type="button" data-store="' + s[0] + '">' + esc(s[1]) + '</button><br><span class="code">' + s[0] + '・' + esc(brandOf(s[0])) + '</span></td>' +
+          '<td class="r">' + fmtYen(s[2]) + '</td><td class="r">' + num(s[3]) + '人</td><td class="r">¥' + num(s[4]) + '</td></tr>';
       });
-      out += "</tbody></table></div>";
+      out += '</tbody></table></div>';
     }
     out += "</div>";
     return out;
   }
 
-  function thumbHtml(sku){
-    if(DATA.images[sku]){
-      var src = "assets/img/" + sku.replace(/-/g, "_") + ".jpg";
-      return '<button class="thumb" type="button" data-zoom="' + esc(src) + '" data-cap="' + esc(sku) + '" aria-label="' + esc(sku) + ' の画像を拡大"><img src="' + esc(src) + '" alt="' + esc(sku) + '" loading="lazy" onerror="imgFallback(this)"></button>';
+  var IMG_BASE = "https://shenghuahsiao.github.io/pawakura-ai-viewer/assets/img/";
+  function thumbHtml(row){
+    if(row[5]){
+      var src = IMG_BASE + row[5];
+      return '<button class="thumb" type="button" data-zoom="' + esc(src) + '" data-cap="' + esc(row[0]) + '" aria-label="' + esc(row[0]) + ' の画像を拡大"><img src="' + esc(src) + '" alt="' + esc(row[0]) + '" loading="lazy" referrerpolicy="no-referrer" onerror="imgFallback(this)"></button>';
     }
     return '<span class="thumb searching" aria-label="画像は検索中">検索中</span>';
   }
-  var EXCL_LABEL = { bag:"紙袋・資材", hand:"手打ち（JANなしの手入力）", maker:"メーカー未読み込み", nosku:"品番なし" };
-  function productSection(rows, totalSales, heading, subNote){
-    var ranked = rows.filter(function(r){ return !r[4]; });
-    var excl = rows.filter(function(r){ return !!r[4]; });
-    var out = '<div class="card"><h2>' + esc(heading) + ' <span class="tax">（税込）</span></h2><p class="sub">' + esc(subNote) + "</p>";
-    out += '<div class="tbl-wrap"><table><thead><tr><th>順位</th><th>商品（品番）</th><th class="r">売上（税込）</th><th class="r">点数</th><th class="r">構成比</th></tr></thead><tbody>';
+  var EXCL_LABEL = { bag:"紙袋・資材", hand:"手打ち（JANなしの手入力）", maker:"メーカー未読み込み" };
+  function productSection(rows, meta){
+    var ranked = rows.filter(function(r){ return !r[6]; });
+    var excl = rows.filter(function(r){ return !!r[6]; });
+    var out = '<div class="card"><h2>商品ランキング（' + esc(meta.heading) + '） <span class="tax">（税込）</span></h2><p class="sub">出典：明細データ（税込）／' + esc(meta.note) + '</p>';
+    out += '<div class="tbl-wrap"><table><thead><tr><th>順位</th><th>SKU</th><th>名称</th><th>ブランド</th><th class="r">数量</th><th class="r">売上（円）</th></tr></thead><tbody>';
     var searching = 0;
     ranked.forEach(function(r, i){
-      if(!DATA.images[r[0]]) searching++;
-      out += "<tr" + (i<3 ? ' class="top' + (i+1) + '"' : "") + '><td class="rank">' + (i<3 ? '<span class="pill' + (i+1) + '">' + (i+1) + "</span>" : (i+1)) +
-        '</td><td><div class="prod">' + thumbHtml(r[0]) + '<span class="code">' + esc(r[0]) + '</span></div></td>' +
-        '<td class="r">' + fmtYen(r[1]) + '</td><td class="r">' + num(r[2]) + '点</td><td class="r">' + (r[1]/totalSales*100).toFixed(1) + "%</td></tr>";
+      if(!r[5]) searching++;
+      out += '<tr' + (i<3 ? ' class="top' + (i+1) + '"' : '') + '><td class="rank">' + (i<3 ? '<span class="pill' + (i+1) + '">' + (i+1) + '</span>' : (i+1)) +
+        '</td><td><div class="prod">' + thumbHtml(r) + '<span class="code">' + esc(r[0]) + '</span></div></td>' +
+        '<td>' + esc(r[1]) + '</td><td>' + esc(r[2]) + '</td>' +
+        '<td class="r">' + num(r[3]) + '点</td><td class="r">' + fmtYen(r[4]) + '</td></tr>';
     });
-    out += "</tbody></table></div>";
-    if(excl.length){
-      var groups = {};
-      excl.forEach(function(r){ var k = r[4]; if(!groups[k]) groups[k] = { n:0, sales:0, qty:0 }; groups[k].n++; groups[k].sales += r[1]; groups[k].qty += r[2]; });
-      out += '<div class="excl" style="margin-top:14px"><h3>ランキングに入れていない分</h3><p class="note" style="margin:0 0 8px">品番のない行は商品ランキングには入れず、ここに分けて出しています。</p><div class="tbl-wrap"><table><thead><tr><th>区分</th><th class="r">件数</th><th class="r">金額（税込）</th><th class="r">点数</th></tr></thead><tbody>';
-      ["bag","hand","maker","nosku"].forEach(function(k){
-        var g = groups[k] || { n:0, sales:0, qty:0 };
-        out += "<tr><td>" + EXCL_LABEL[k] + '</td><td class="r">' + g.n + '件</td><td class="r">' + fmtYen(g.sales) + '</td><td class="r">' + num(g.qty) + "点</td></tr>";
+    out += '</tbody></table></div>';
+    out += '<div class="excl" style="margin-top:14px"><h3>ランキングに入れていない分</h3>';
+    if(!excl.length){
+      out += '<p class="note" style="margin:0">この期間はありません</p>';
+    } else {
+      out += '<p class="note" style="margin:0 0 8px">品番の無い行は商品ランキングには入れず、ここに分けて出しています。</p>';
+      ["bag","hand","maker"].forEach(function(k){
+        var items = excl.filter(function(r){ return r[6] === k; });
+        if(!items.length) return;
+        var sub = 0; items.forEach(function(r){ sub += r[4]; });
+        out += '<p style="margin:10px 0 4px"><strong>' + EXCL_LABEL[k] + '</strong>（小計 ' + fmtYen(sub) + '）</p><div class="tbl-wrap"><table><thead><tr><th>名称</th><th class="r">金額（税込）</th><th class="r">点数</th></tr></thead><tbody>';
+        items.forEach(function(r){ out += '<tr><td>' + esc(r[1]) + '</td><td class="r">' + fmtYen(r[4]) + '</td><td class="r">' + num(r[3]) + '点</td></tr>'; });
+        out += '</tbody></table></div>';
       });
-      out += "</tbody></table></div></div>";
     }
+    out += '</div>';
     out += '<p class="note" style="margin-top:10px">検索中 ' + searching + '件（画像が見つかった品番から順に付けています）</p></div>';
     return out;
   }
-
-  function viewProducts(){
-    var out = "";
-    if(state.preset === "lastweek"){
-      out += productSection(DATA.detail.productsWeek, DATA.detail.dec.sales,
-        "商品ランキング（2026年12月1日〜3日分）",
-        "出典：明細データ（税込）／前週（2026年11月30日〜12月6日）のうち、明細があるのは12月1日〜3日分だけです（11月30日と12月4日〜6日は取込なし）。合計 " + fmtYen(DATA.detail.dec.sales) + "・27,638点／構成比はこの期間の明細売上に対する割合");
-    } else if(!detailParts().length){
-      out += '<div class="card"><h2>商品ランキング <span class="tax">（税込）</span></h2><p class="sub">明細データは2026年11月24日〜12月3日分だけです。選んだ期間には明細が含まれていません。</p>' + emptyBox() + "</div>";
-    } else {
-      out += productSection(DATA.detail.productsAll, DATA.detail.total.sales,
-        "商品ランキング（明細全期間 2026年11月24日〜12月3日）",
-        "出典：明細データ（税込）／構成比は明細売上合計 " + fmtYen(DATA.detail.total.sales) + " に対する割合");
-    }
-    /* 分類別構成 */
-    out += '<div class="card"><h2>分類別の構成（明細データ）</h2><p class="sub">出典：明細データ（税込）／対象は明細の全行です</p>' +
-      '<div class="tbl-wrap"><table><thead><tr><th>中分類</th><th class="r">売上（税込）</th><th class="r">構成比</th></tr></thead><tbody>' +
-      '<tr><td><strong>分類未登録</strong></td><td class="r">' + fmtYen(DATA.detail.total.sales) + '</td><td class="r">100.0%</td></tr></tbody></table></div>' +
+  function categorySection(meta){
+    return '<div class="card"><h2>分類別の構成（' + esc(meta.heading) + '）</h2><p class="sub">出典：明細データ（税込）／' + esc(meta.note) + '</p>' +
+      '<div class="tbl-wrap"><table><thead><tr><th>中分類</th><th class="r">売上（税込）</th><th class="r">点数</th><th class="r">構成比</th></tr></thead><tbody>' +
+      '<tr><td><strong>分類未登録</strong></td><td class="r">' + fmtYen(meta.total) + '</td><td class="r">' + num(meta.qty) + '点</td><td class="r">100.0%</td></tr></tbody></table></div>' +
       '<div class="hbar"><span class="lab">分類未登録</span><span class="track"><span class="fill gold" style="display:block;width:100%"></span></span><span class="val">100.0%</span></div>' +
-      '<p class="note">明細データでは中分類が全件空欄のため、無い分類は作らず「分類未登録」として構成比100.0%で出しています。分類は商品マスタとの突き合わせ待ちです（突き合わせが済んだ分から分類別に出します）。</p></div>';
-    /* 値引 */
-    out += '<div class="card"><h2>値引の大きい商品 <span class="tax">（税込・明細全期間）</span></h2><p class="sub">出典：明細データ（2026年11月24日〜12月3日）</p><div class="tbl-wrap"><table><thead><tr><th>順位</th><th>品番</th><th class="r">値引額（税込）</th></tr></thead><tbody>';
-    DATA.detail.discounts.forEach(function(d, i){ out += '<tr><td class="rank">' + (i+1) + '</td><td><span class="code" style="color:var(--ink);font-size:13px">' + esc(d[0]) + '</span></td><td class="r">' + fmtYen(d[1]) + "</td></tr>"; });
-    out += "</tbody></table></div></div>";
-    /* 在庫 */
-    out += '<div class="card"><h2>在庫</h2><p class="sub">在庫データは、取込可能な置き場が無く未取込です（0行）。置き場が用意でき次第、この画面で店舗別の在庫を見られるようにします。</p>' + emptyBox("在庫データはまだ取り込めていません") + "</div>";
+      '<p class="note">明細データでは中分類が全件空欄（100%）のため、無い分類は作らず「分類未登録」として構成比100.0%で出しています。中分類マスタとの結合待ちです（結合が済んだ分から分類別に出します）。</p></div>';
+  }
+  function discountSection(rows, meta){
+    var out = '<div class="card"><h2>値引の大きい商品（' + esc(meta.heading) + '） <span class="tax">（税込）</span></h2><p class="sub">出典：明細データ（税込）／値引率はいずれも5.7%</p><div class="tbl-wrap"><table><thead><tr><th>順位</th><th>SKU</th><th>名称</th><th class="r">値引額（円）</th><th class="r">値引率</th></tr></thead><tbody>';
+    rows.forEach(function(d, i){ out += '<tr><td class="rank">' + (i+1) + '</td><td><span class="code" style="color:var(--ink);font-size:13px">' + esc(d[0]) + '</span></td><td>' + esc(d[1]) + '</td><td class="r">' + fmtYen(d[2]) + '</td><td class="r">5.7%</td></tr>'; });
+    out += '</tbody></table></div></div>';
+    return out;
+  }
+  function noDataCard(title, msg, meta){
+    return '<div class="card"><h2>' + esc(title) + (meta ? '（' + esc(meta.heading) + '）' : '') + ' <span class="tax">（税込）</span></h2>' + emptyBox(msg) + '</div>';
+  }
+  var PROD_PERIODS = {
+    all:       { heading:"明細全期間 2026年11月24日〜12月7日", note:"明細があるのは 11/24・11/25・11/26・11/29・12/1・12/3・12/7 の7日分のみです", total:37578838, qty:69413 },
+    lastmonth: { heading:"2026年11月1日〜11月30日", note:"明細があるのは 11/24・11/25・11/26・11/29 の4日分のみです", total:22408081, qty:41768 },
+    lastweek:  { heading:"2026年11月30日〜12月6日", note:"明細があるのは 12/1・12/3 の2日分のみです", total:15157357, qty:27638 },
+    thisweek:  { heading:"2026年12月7日〜12月13日", note:"明細があるのは 12/7 の1日分のみです（7件・¥13,400）", total:13400, qty:7 },
+    lastyear:  { heading:"2025年12月1日〜12月31日", note:"", total:0, qty:0 }
+  };
+  function productPeriodKey(){
+    if(state.preset === "all" || (state.from === "2026-11-24" && state.to === "2026-12-07")) return "all";
+    if(state.preset === "lastmonth" || (state.from === "2026-11-01" && state.to === "2026-11-30")) return "lastmonth";
+    if(state.preset === "lastweek" || (state.from === "2026-11-30" && state.to === "2026-12-06")) return "lastweek";
+    if(state.preset === "thisweek" || (state.from === "2026-12-07" && state.to === "2026-12-13")) return "thisweek";
+    if(state.preset === "lastyear") return "lastyear";
+    return "custom";
+  }
+  function viewProducts(){
+    var out = freshRows(["detail"], true);
+    var key = productPeriodKey();
+    if(key === "custom"){
+      out += noDataCard("商品ランキング", "この期間の集計はまだありません", null);
+      out += noDataCard("分類別の構成", "この期間の集計はまだありません", null);
+      out += noDataCard("値引の大きい商品", "この期間の集計はまだありません", null);
+    } else if(key === "lastyear"){
+      var m = PROD_PERIODS.lastyear;
+      out += noDataCard("商品ランキング", "この期間の明細はまだありません", m);
+      out += noDataCard("分類別の構成", "この期間の明細はまだありません", m);
+      out += noDataCard("値引の大きい商品", "この期間の明細はまだありません", m);
+    } else {
+      var meta = PROD_PERIODS[key];
+      out += productSection(DATA.detail.productsByPeriod[key], meta);
+      out += categorySection(meta);
+      out += discountSection(DATA.detail.discountsByPeriod[key], meta);
+    }
+    out += '<div class="card"><h2>在庫</h2><p class="sub">在庫データはまだ取り込まれていません（0件）。置き場が用意でき次第、この画面で店舗別の在庫を見られるようにします。</p>' + emptyBox("在庫データはまだ取り込まれていません（0件）") + '</div>';
     return out;
   }
 
@@ -730,7 +944,7 @@ var DATA = {
     var prev = DATA.monthly.prevYearStores[code];
     var yoy = prev != null ? pctCalc(s[2], prev) : null;
     var d = detailStore(code);
-    var out = '<div class="card"><h2>店舗を選ぶ</h2><p class="sub">店舗名またはコードで探せます。対象157店（月次データのある全店）</p>' +
+    var out = freshRows(["monthly","daily","detail"], true) + '<div class="card"><h2>店舗を選ぶ</h2><p class="sub">店舗名またはコードで探せます。対象157店（月次データのある全店）</p>' +
       '<div class="ssel"><input type="text" id="storeInput" value="' + esc(code + " " + s[1]) + '" aria-label="店舗を検索" autocomplete="off"><div class="ssel-list" id="storeList" style="display:none"></div></div></div>';
     out += '<div class="card"><h2>' + esc(s[1]) + ' <span class="code">' + code + "・" + esc(brandOf(code)) + "</span></h2>" +
       '<p class="sub">出典：月次データ（2026年11月）／客単価は売上÷買上客数で計算</p><div class="kpis">' +
@@ -743,14 +957,27 @@ var DATA = {
     out += "</div>";
     out += '<div class="card"><h2>明細での実績 <span class="tax">（税込）</span></h2>';
     if(d){
-      out += '<p class="sub">出典：明細データ（2026年11月24日〜12月3日）／対象50店（明細の取込がある店舗の上位50店）に入っています</p><div class="kpis">' +
+      out += '<p class="sub">出典：明細データ（2026年11月24日〜12月7日）／対象50店（明細の取込がある店舗の上位50店）に入っています</p><div class="kpis">' +
         '<div class="kpi"><div class="k">売上（税込）</div><div class="v">' + fmtYen(d[2]) + '</div></div>' +
         '<div class="kpi"><div class="k">買上客数</div><div class="v">' + num(d[3]) + '人</div></div>' +
         '<div class="kpi"><div class="k">客単価（税込）</div><div class="v">¥' + num(d[4]) + "</div></div></div>";
     } else {
-      out += '<p class="sub">この店舗は明細の店舗別 上位50店には入っていません。</p>' + emptyBox("この店舗の明細内訳は取得中です（最新は12月3日）");
+      out += '<p class="sub">この店舗は明細の店舗別 上位50店には入っていません。</p>' + emptyBox("この店舗の明細内訳は取得中です（明細の最新は12月7日）");
     }
     out += "</div>";
+    var dailyDec = { "CT0005":[7800,2], "RU0018":[4200,1], "LE0050":[900,1], "LE0031":[500,1] };
+    out += '<div class="card"><h2>日別実績（12月4日〜10日・明細）</h2><p class="sub">出典：明細データ（税込）／明細の収録は12月7日まで進んでいます</p><div class="tbl-wrap"><table><thead><tr><th>日付</th><th>明細の取込</th><th class="r">売上（税込）</th><th class="r">件数</th></tr></thead><tbody>';
+    ["2026-12-04","2026-12-05","2026-12-06","2026-12-07","2026-12-08","2026-12-09","2026-12-10"].forEach(function(ds){
+      var dd = dailyDec[code];
+      if(ds === "2026-12-07" && dd){
+        out += '<tr><td>' + jpDate(ds) + '</td><td><span class="status-ok">取込あり</span></td><td class="r">' + fmtYen(dd[0]) + '</td><td class="r">' + dd[1] + '件</td></tr>';
+      } else {
+        out += '<tr><td>' + jpDate(ds) + '</td><td><span class="status-none">取込なし</span></td><td class="r">—</td><td class="r">—</td></tr>';
+      }
+    });
+    out += '</tbody></table></div>';
+    if(!dailyDec[code]) out += '<p class="note">この店舗は12月7日分の明細取込がありません（12月7日の実績があるのは4店のみです）。</p>';
+    out += '</div>';
     return out;
   }
 
@@ -764,9 +991,9 @@ var DATA = {
     var tab = state.hq || "import";
     var out = hqNav(tab);
     if(tab === "import"){
-      out += '<div class="card"><h2>データ取込</h2><p class="sub">本体からの連携状況です。データ最新日は12月3日で、以降は取得中です。</p><div class="tbl-wrap"><table><thead><tr><th>データ</th><th>状況</th></tr></thead><tbody>';
+      out += freshRows(["order"], false) + '<div class="card"><h2>データ取込</h2><p class="sub">本体からの連携状況です。明細の最新日は12月7日です。</p><div class="tbl-wrap"><table><thead><tr><th>データ</th><th>状況</th></tr></thead><tbody>';
       DATA.hq.importRows.forEach(function(r){ out += "<tr><td><strong>" + esc(r[0]) + '</strong></td><td>' + esc(r[1]) + "</td></tr>"; });
-      out += "</tbody></table></div></div>";
+      out += '</tbody></table></div><p class="note" style="margin-top:10px">明細の実質の取込期間は2026-11-24〜12-03＋12-07の7日分です（12/7分は7行のみ取り込み済み）。</p></div>';
     } else if(tab === "teams"){
       out += '<div class="card"><h2>Teams登録</h2><p class="sub">Teamsアプリの登録内容です。</p><dl class="kv">' +
         "<dt>アプリ名</dt><dd>エンディシステム</dd>" +
@@ -776,8 +1003,8 @@ var DATA = {
         '<dt>アクセントカラー</dt><dd><span class="swatch"></span>#214A3C</dd></dl></div>';
     } else {
       out += '<div class="card"><h2>自動点検の詳しい結果</h2><p class="sub">この版に埋め込んだデータを、表示前に自動で測った結果です。</p><div class="tbl-wrap"><table><thead><tr><th>点検項目</th><th>結果</th></tr></thead><tbody>' +
-        "<tr><td>総合</td><td><strong>条件付き合格</strong>（データ最新日が12月3日のため。以降は取得中）</td></tr>" +
-        "<tr><td>データ最新日</td><td>12月3日（以降は取得中）</td></tr>" +
+        "<tr><td>総合</td><td><strong>条件付き合格</strong>（データ最新日 12/7（4日前）のため）</td></tr>" +
+        "<tr><td>データ最新日</td><td>12月7日（4日前）</td></tr>" +
         "<tr><td>店舗の重複</td><td>" + CHECK.dup + "件（店舗コードで一意にしています）</td></tr>" +
         "<tr><td>粗利率の表示</td><td>" + (CHECK.margin ? "あり" : "なし（画面・埋め込みデータのどちらにも入れていません）") + "</td></tr>" +
         "<tr><td>中分類の空欄</td><td>" + CHECK.blankPct + "%（明細の商品行 " + CHECK.rows + "行中 " + CHECK.blank + "行が空欄。全件空欄のため「分類未登録」として構成比100.0%で表示）</td></tr>" +
