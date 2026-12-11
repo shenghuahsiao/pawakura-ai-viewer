@@ -397,7 +397,20 @@
   #b10LastNote .btn{margin-left:6px}
 
   /* ---------- B-20261211-11 ---------- */
-  /* ---------- B-20261211-17 ---------- */
+   /* ---------- B-20261211-18 ---------- */
+  .b18-ref{font-size:11px;color:var(--dim)}
+  .b18-condtoggle{display:none}
+  .b18-stepclose{font-weight:900;min-width:38px}
+  @media(max-width:640px){
+    .b11fresh{white-space:normal;overflow-wrap:anywhere;line-height:1.45}
+    .condbar{flex-wrap:nowrap}
+    .condbar #condText{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+    .condbar:not(.open)>*:not(#condText):not(.b18-condtoggle){display:none}
+    .condbar.open{flex-wrap:wrap}
+    .b18-condtoggle{display:inline-flex}
+    .periodbar{gap:6px}
+  }
+ /* ---------- B-20261211-17 ---------- */
   .b17-news { border:2px solid #165a3a; background:#f2f7f0; }
   .b17-news h3 { margin:0 0 6px; font-size:16px; color:#165a3a; }
   .b17-news ul { margin:0 0 6px; padding-left:20px; }
@@ -567,14 +580,14 @@
       <span aria-hidden="true">〜</span>
       <input type="date" id="dateTo" aria-label="終了日" />
       <span class="periodsel">選択中：<span class="rng" id="periodLabel">—</span></span>
-      <div class="condbar" id="condBar"><span id="condText">—</span><span id="b10LastNote" style="display:none">前回の条件で表示中（<span id="b10LastRange"></span>）<button class="btn" type="button" id="b10LastReset">リセット</button></span><label>期間 <input type="date" id="b09From" aria-label="開始日（自由入力）"> 〜 <input type="date" id="b09To" aria-label="終了日（自由入力）"></label><button class="btn" type="button" id="b09Apply">この期間にする</button><label>比べる相手 <select id="b09Basis" aria-label="比べる相手"><option value="prevweek">前週</option><option value="yoywd">前年同曜日</option><option value="yoydate">前年同日</option></select></label><button class="btn" type="button" id="condClear">条件をクリア</button><span class="note">販促・イベント：販促データ未取込</span></div>
+      <div class="condbar" id="condBar"><span id="condText">—</span><button class="btn b18-condtoggle" type="button" id="b18CondToggle" aria-expanded="false">条件を広げる</button><span id="b10LastNote" style="display:none">前回の条件で表示中（<span id="b10LastRange"></span>）<button class="btn" type="button" id="b10LastReset">リセット</button></span><label>期間 <input type="date" id="b09From" aria-label="開始日（自由入力）"> 〜 <input type="date" id="b09To" aria-label="終了日（自由入力）"></label><button class="btn" type="button" id="b09Apply">この期間にする</button><label>比べる相手 <select id="b09Basis" aria-label="比べる相手"><option value="prevweek">前週</option><option value="yoywd">前年同曜日</option><option value="yoydate">前年同日</option></select></label><button class="btn" type="button" id="condClear">条件をクリア</button><span class="note">販促・イベント：販促データ未取込</span></div>
     </div>
     <div class="stepband" id="stepBand" style="display:none">
       <span class="sb-title">はじめての案内</span>
       <span class="sbstep" id="sbStep1">① 自店を選ぶ</span>
       <span class="sbstep" id="sbStep2">② 条件バーで期間を決める</span>
       <span class="sbstep" id="sbStep3">③ 入口のボタンかAIに聞く</span>
-      <button class="btn" type="button" id="sbNever">もう出さない</button>
+      <button class="btn" type="button" id="sbNever">もう出さない</button> <button class="btn b18-stepclose" type="button" id="sbClose" aria-label="案内を閉じる">×</button>
     </div>
     <div class="searchbar" id="searchBar">
       <input type="text" id="prodSearch" placeholder="品番・商品名で探す（例：KK-2610-0001、カニカン）" aria-label="品番・商品名で探す" autocomplete="off">
@@ -586,7 +599,7 @@
     <main class="content" id="content" aria-live="polite"><div class="card b12-skel" aria-hidden="true"><h2>読み込み中</h2><div class="b11-nums"><div class="b11-num"><div class="k">期間の売上</div><div class="v">…</div></div><div class="b11-num"><div class="k">前の期間との差</div><div class="v">…</div></div><div class="b11-num"><div class="k">客数</div><div class="v">…</div></div></div><div class="skbar"></div><div class="skbar" style="width:72%"></div><p class="note">まず画面の枠を出し、数字が入っても形が組み直されないようにしています。</p></div></main>
 
     <footer class="build">
-      <div>ビルド番号 B-20261211-17・公開 12月11日 21:21</div>
+      <div>ビルド番号 B-20261211-18・公開 12月11日 21:42</div>
       <div id="dataLine">データ更新：<span id="dataStamp">読み込み中</span>・データ最新日 12月10日（明細） <span class="note">（データ側の更新時刻です。ビルド番号とは別に表示しています）</span></div>
       <details class="chk"><summary>自動点検の結果（タップで開く）</summary><div id="autoCheckLine">自動点検：条件付き合格（データ最新日：明細 12/10（1日前）＝条件付き合格／月次 2026年11月（11日前）・日次 12/2（9日前）・発注 11/25（16日前）＝最新でない／店舗コードの重複 0件＝合格／粗利率の表示 0件＝合格／中分類の空欄の割合は自動点検の結果を表示／客単価の差 LE0053 ¥8,688＝条件付き合格）</div></details>
     </footer>
@@ -666,7 +679,8 @@
   <div class="modal" id="newsModal" role="dialog" aria-modal="true" aria-label="お知らせ">
     <div class="modal-card" style="max-width:520px">
       <h2>お知らせ（更新履歴）</h2>
-      <div class="bubble"><strong>B-20261211-17（12月11日）</strong><br>ランキングは、選んだ日付の範囲をそのまま集計・表示するようになりました（週の区切りで勝手に広がりません）。<br>金額の単位（円／千円）が、入口・朝の1枚・期間比較など全ての画面でそろうようになりました。<br>朝の1枚は今月（2026年12月）の進み具合と予算を上に表示します。渋谷109店の客単価には「本体と差あり・確認中」の印が付きました。<br>公開時刻：12月11日 21:21</div>
+      <div class="bubble"><strong>B-20261211-18（12月11日）</strong><br>AIに聞くの自由質問が、その場で数字つきの答えを返すようになりました（売れ筋・期間比較・売場のアドバイス／出どころの1行つき）。スマホでは条件バーが1行にまとまり（タップで展開）、「はじめての案内」は×で閉じられます。状態の文字は途中で切れずに折り返します。客単価の説明を「客数の数え方を確認中」に直し、期間比較の表と「似た店との比べ」の客単価にも「本体と差あり・確認中」の印を付けました。金額は全画面で選んだ単位にそろえ（客単価など1円単位の数字だけ円のままにし、明記しました）、中分類の内訳は「この期間の表示中の品」の件数を先頭に出すようにしました。</div>
+ <div class="bubble"><strong>B-20261211-17（12月11日）</strong><br>ランキングは、選んだ日付の範囲をそのまま集計・表示するようになりました（週の区切りで勝手に広がりません）。<br>金額の単位（円／千円）が、入口・朝の1枚・期間比較など全ての画面でそろうようになりました。<br>朝の1枚は今月（2026年12月）の進み具合と予算を上に表示します。渋谷109店の客単価には「本体と差あり・確認中」の印が付きました。<br>公開時刻：12月11日 21:21</div>
       <div class="bubble"><strong>B-20261211-16（12月11日）</strong><br>ランキングでは、選んだ期間の明細がそろっていないときに注意の帯と1日平均を出し、中分類が入っていない品の割合を画面の上に出すようにしました。<br>AIに聞くでは、雨・天気・売場の言葉を含む質問で「売場のアドバイス」を候補の先頭に置きます（用意できていないときは、候補を出さず「売場の案内は準備中」と出します）。<br>朝の1枚の「12月の明細分」は、予算と同じ期間（12月1日〜データ最新日）にそろえました。条件表示は店舗名とブランド名の両方を出します。<br>増減の書き方は、数字の前に「＋」「−」を付け、色は青（増えた）とオレンジ（減った）に全画面でそろえました。<br>（この便も画面の直しのみで、データはB-20261211-11のままです）</div>
       <div class="bubble"><strong>B-20261211-15（12月11日）</strong><br>AIに聞くでは、天気・雨・売場・陳列などの主題の言葉を日付の言葉より優先して振り分け、1つに決められないときは候補のボタンから選べるようにしました。入力欄の下に質問例のボタンも置きました（押すと入力欄に入るだけで、送る前に直せます）。<br>予算は店舗分析・朝の1枚・トップで同じ数字にそろえ、トップにも「今月の目標と達成率」を出します。<br>期間比較では、明細がそろっていない期間に注意の帯と1日平均の行を出し、重なっていた比率の列をなくしました。条件表示は店舗名・ブランド名で出します。<br>（この便も画面の直しのみで、データはB-20261211-11のままです）</div>
       <div class="bubble"><strong>B-20261211-14（12月11日）</strong><br>絞り込みや期間指定で該当がないときの表示を、全画面で共通の枠にそろえました。枠の中には、理由（この期間は明細がありません／この店舗は未取込です、など）、データがある最新の日付、「期間を前週に戻す」「全期間で見る」「店舗・ブランドを選び直す」のボタンを出します。空の表のままにはしません。<br>（この便も画面の直しのみで、データはB-20261211-11のままです）</div>
@@ -1897,9 +1911,9 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
         '<div class="tbl-wrap"><table class="cardify"><thead><tr><th>項目</th><th class="r">期間A</th><th class="r">期間B</th><th class="r">差（A−B）</th></tr></thead><tbody>' +
         cmpRow("売上（税込）", A.days.length ? A.sales : null, B.days.length ? B.sales : null, fmtYen) +
         cmpRow("買上客数", A.days.length ? A.cust : null, B.days.length ? B.cust : null, function (v) { return num(v) + "人"; }) +
-        cmpRow("客単価（税込）", (A.days.length && A.cust) ? Math.round(A.sales / A.cust) : null, (B.days.length && B.cust) ? Math.round(B.sales / B.cust) : null, function (v) { return "¥" + num(v); }) + b12MatchedRows(bs) +
+        cmpRow("客単価（税込）", (A.days.length && A.cust) ? Math.round(A.sales / A.cust) : null, (B.days.length && B.cust) ? Math.round(B.sales / B.cust) : null, function (v) { return "¥" + num(v) + b09DiffMark(code); }) + b12MatchedRows(bs) +
         "</tbody></table></div>" +
-        '<p class="note">明細のある日：期間A＝' + (A.days.length ? A.days.map(function (d) { return jpDate(d); }).join("・") : "なし") + "／期間B＝" + (B.days.length ? B.days.map(function (d) { return jpDate(d); }).join("・") : "なし") + "。明細の無い日は含みません。出典：本体の店舗別日別集計（税込）。</p>" + b12AvgNote(bs) + b09BasisNoteHtml(code);
+        '<p class="note">明細のある日：期間A＝' + (A.days.length ? A.days.map(function (d) { return jpDate(d); }).join("・") : "なし") + "／期間B＝" + (B.days.length ? B.days.map(function (d) { return jpDate(d); }).join("・") : "なし") + "。明細の無い日は含みません。金額は選んだ単位（円／千円）で表示しています。客単価は1円単位が意味を持つため、円のまま表示しています。出典：本体の店舗別日別集計（税込）。</p>" + b12AvgNote(bs) + b09BasisNoteHtml(code);
     }
     out += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" type="button" data-copystore="' + code + '">回答文をコピー（根拠つき）</button><button class="btn" type="button" data-print="1">印刷用に開く</button><a class="btn" href="#/ai?store=' + code + '" data-nav>この店についてAIに聞く</a><span class="note" id="copyMsg"></span></div></div>';
     return out;
@@ -1914,7 +1928,7 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
       "■2026年11月（月次）：売上 " + fmtYen(s[2]) + "・買上客数 " + (s[3] == null ? "—" : num(s[3]) + "人") + "・客単価 " + (s[3] ? "¥" + num(Math.round(s[2] / s[3])) : "—") + yoyTxt];
     var d = detailStore(code);
     if (d) lines.push("■明細（2026年11月24日〜12月7日・税込）：売上 " + fmtYen(d[2]) + "・買上客数 " + num(d[3]) + "人・客単価 ¥" + num(d[4]));
-    lines.push("根拠：月次データ（2026年11月）・明細データ（税込）／データ最新日 2026年12月7日（明細）／エンディシステム B-20261211-17");
+    lines.push("根拠：月次データ（2026年11月）・明細データ（税込）／データ最新日 2026年12月7日（明細）／エンディシステム B-20261211-18");
     return lines.join("\n");
   }
 
@@ -1958,7 +1972,7 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
       var a = aiAnswer(code, it[2]);
       out += '<div class="card"><h2>Q' + it[0] + "：" + it[1] + "</h2>" + a.body + '<p class="basis" style="margin-top:8px">' + esc(a.src) + "</p></div>";
     });
-    out += '<div class="card"><h2>自由な質問</h2><p class="sub">自由な質問への回答は準備中です。</p>' +
+    out += '<div class="card"><h2>自由な質問</h2><p class="sub">売れ筋・期間比較・売場のアドバイスは、質問の言葉から定型の答えをその場で組み立てて返します。どの話題にも当たらない質問は、近い聞き方を候補で出します。</p>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap"><input type="text" id="aiFree" placeholder="聞きたいことを入力" style="flex:1;min-width:220px;border:1px solid var(--border);border-radius:8px;padding:10px;min-height:44px"><button class="btn solid" type="button" data-aifree="1">聞く</button></div>' +
       '<div class="b14-aiex"><span class="b14-aiex-label">質問例（押すと入力欄に入ります）</span>' +
       '<button class="btn" type="button" data-b14aiex="先週の売れ筋TOP10は？">先週の売れ筋TOP10は？</button>' +
@@ -2800,7 +2814,7 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
 
   /* ================= B-20261211-09 追加機能 ================= */
   var B09 = (DATA && DATA.b09) || { diffs: [], stockout: {}, stockoutNote: "", weekdays: {} };
-  var B09_BUILD = "B-20261211-17";
+  var B09_BUILD = "B-20261211-18";
   var B09_CMPKEYS = ["m26", "m25", "dall", "dlm", "dlw", "dtw"];
 
   function b09md(iso) { var p = String(iso).split("-"); return Number(p[1]) + "/" + Number(p[2]); }
@@ -2925,7 +2939,7 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
     host.innerHTML = '<div class="diffpanel"><strong>本体と差あり（確認中）</strong><br>' +
       "本体の値（月次・2026年11月全月）：" + d.metric + " ¥" + num(d.monthly) + "<br>" +
       "システムの値（明細・取込めた日だけ）：" + d.metric + " ¥" + num(d.detail) + "<br>" +
-      "差：¥" + num(d.diff) + "<br>" + esc(d.reason) + "</div>";
+      "差：¥" + num(d.diff) + "<br>" + "客数の数え方を確認中です（月次の客数の数え方と、明細のレシート件数の数え方がそろうかを確認しています）。" + "</div>";
     if (host.scrollIntoView) host.scrollIntoView({ block: "nearest" });
   }
 
@@ -3205,7 +3219,7 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
       '<div class="kpi"><div class="k">売上（税込）</div><div class="v">' + b09KpiYen(sales) + '</div></div>' +
       '<div class="kpi"><div class="k">買上客数</div><div class="v">' + num(cust) + '人</div></div>' +
       '<div class="kpi"><div class="k">客単価（税込）</div><div class="v">' + (unit != null ? "¥" + num(unit) + b09DiffMark(code) : "—") + '</div><div class="basis">根拠：対象期間の明細 ' + daysIn.length + '日分・税込・売上 ' + fmtYen(sales) + "・買上客数（レシート件数）" + num(cust) + '件</div></div></div>' +
-      '<p class="note" style="margin-top:10px">このカードは選んだ期間に連動しています。月次カードの客単価との差は、対象の期間（11月全月か、選んだ期間の明細か）と、税込かどうかによるものです。</p>';
+      '<p class="note" style="margin-top:10px">このカードは選んだ期間に連動しています。月次カードの客単価との差は、客数の数え方を確認中です。</p>';
     return out + "</div>";
   }
 
@@ -3407,7 +3421,7 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
     host.innerHTML = '<div class="diffpanel"><strong>本体と差あり（確認中）</strong><br>' +
       "本体の値（明細・取込めた日だけ）：" + d.metric + " ¥" + num(d.detail) + "<br>" +
       "システムの値（月次・2026年11月全月）：" + d.metric + " ¥" + num(d.monthly) + "<br>" +
-      "差（本体−システム）：¥" + num(d.detail - d.monthly) + "<br>" + esc(d.reason) + "</div>";
+      "差（本体−システム）：¥" + num(d.detail - d.monthly) + "<br>" + "客数の数え方を確認中です（月次の客数の数え方と、明細のレシート件数の数え方がそろうかを確認しています）。" + "</div>";
     if (host.scrollIntoView) host.scrollIntoView({ block: "nearest" });
   }
 
@@ -3971,10 +3985,10 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
   function b11SimilarHtml(code) {
     var p = (b11Data().peers || {})[code];
     if (!p) return "";
-    var out = '<div class="card"><h2>似た店との比べ</h2><p class="sub">同ブランドで直近4週の売上が近い' + p.n + '店の平均と比べています。他店の名前は出しません。中分類は推定を含む場合があります。</p>';
+    var out = '<div class="card"><h2>似た店との比べ</h2><p class="sub">同ブランドで直近4週の売上が近い' + p.n + '店の平均と比べています。他店の名前は出しません。中分類は推定を含む場合があります。金額は選んだ単位（円／千円）で表示しています。客単価は1円単位が意味を持つため、円のまま表示しています。</p>';
     out += '<div class="tbl-wrap"><table class="cardify"><thead><tr><th>項目</th><th class="r">自店</th><th class="r">似た店の平均</th></tr></thead><tbody>' +
       '<tr><td>買上客数</td><td class="r">' + num(p.own.cust) + '人</td><td class="r">' + num(p.avg.cust) + "人</td></tr>" +
-      '<tr><td>客単価</td><td class="r">¥' + num(p.own.unit) + '</td><td class="r">¥' + num(p.avg.unit) + "</td></tr></tbody></table></div>";
+      '<tr><td>客単価</td><td class="r">¥' + num(p.own.unit) + b09DiffMark(code) + '</td><td class="r">¥' + num(p.avg.unit) + "</td></tr></tbody></table></div>";
     if (p.cats && p.cats.length) {
       out += '<h3 class="b11-h3">中分類の割合</h3><div class="tbl-wrap"><table class="cardify"><thead><tr><th>中分類</th><th class="r">自店</th><th class="r">似た店の平均</th></tr></thead><tbody>' +
         p.cats.map(function (c) { return "<tr><td>" + esc(c[0]) + '</td><td class="r">' + c[1] + '%</td><td class="r">' + c[2] + "%</td></tr>"; }).join("") + "</tbody></table></div>";
@@ -4178,7 +4192,9 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
       var f = 0, e = 0, bl = 0;
       prows.forEach(function (r) { if (r[6] === "est") e++; else if (r[6]) bl++; else f++; });
       var tot = prows.length;
-      out += '<p class="note">中分類の内訳（分類データ）：正式 ' + f + "品・推定 " + e + "品・空欄 " + bl + "品（全" + tot + "品）</p>";
+      var f2 = 0, e2 = 0, bl2 = 0;
+      rows.forEach(function (r) { if (b10FormalCat(r.sku)) f2++; else if (b10EstCat(r.sku)) e2++; else bl2++; });
+      out += '<p class="note">中分類の内訳：この期間の表示中の品（' + rows.length + "品）では 正式 " + f2 + "品・推定 " + e2 + "品・空欄 " + bl2 + '品です。<span class="b18-ref">参考：この期間の全商品では 正式 ' + f + "品・推定 " + e + "品・空欄 " + bl + "品（全" + tot + "品）</span></p>";
     }
     return out + "</div>";
   }
@@ -5362,7 +5378,173 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
     return out;
   };
 
-  var started = false;
+   /* ---------- B-20261211-18 ----------
+     1. AI free questions: topic-routed direct answers (sellers / period
+        comparison / floor advice) built from the selected store and period,
+        each with one source line (source, period, store, latest data day,
+        tax basis, generation time). Questions matching no topic keep the
+        previous candidate behaviour.
+     2. Mobile: the first-run guide gets a close (x) button that is
+        remembered on the device; the condition bar collapses to one line
+        under 640px with a tap toggle; the freshness line wraps.
+     3. Morning news card for this flight. */
+
+  function b18NowText() {
+    var d = new Date();
+    function p(n) { return (n < 10 ? "0" : "") + n; }
+    return d.getFullYear() + "年" + (d.getMonth() + 1) + "月" + d.getDate() + "日 " + p(d.getHours()) + "時" + p(d.getMinutes()) + "分";
+  }
+  function b18SrcLine(periodText) {
+    var nm = "";
+    try { nm = b11SelName(); } catch (e) { nm = state.store || ""; }
+    return "根拠：出どころ：明細データ（本体の店舗別日別集計・店舗別集計）／期間：" + periodText + "／店舗：" + esc(nm) + "／データ最新日：2026年12月10日（明細）／税基準：税込／生成日時：" + b18NowText();
+  }
+  function b18PeriodText() { return jpDate(state.from) + "〜" + jpDate(state.to); }
+  function b18TopKey() { return b17RankPick(state.from, state.to).key; }
+  function b18TopLines(sel, key, n) {
+    return b11TopRows(sel, key, n).map(function (t, i) {
+      return (i + 1) + "位 " + b12NameText(t.sku, t.qty) + "・" + fmtYen(t.amount);
+    });
+  }
+  function b18SellersBody() {
+    var sel = b11Sel(); if (!sel) return "";
+    var bs = b11SelBs();
+    var sum = b11StoreSum(bs, state.from, state.to);
+    var key = b18TopKey();
+    var tops = b11TopRows(sel, key, 5);
+    if (!tops.length) return "<p>選んだ期間（" + b18PeriodText() + "）の売れ筋データはまだありません。</p>";
+    var h = "<p>選んだ期間（" + b18PeriodText() + "）の売上は " + fmtYen(sum.sales) + "・買上客数 " + num(sum.cust) + "人です。売れ筋は次のとおりです。</p>";
+    h += "<p>" + b18TopLines(sel, key, 5).join("<br>") + "</p>";
+    return h;
+  }
+  function b18AdviceItems() {
+    var sel = b11Sel(); if (!sel) return [];
+    var key = b18TopKey();
+    var tops = b11TopRows(sel, key, 5);
+    if (!tops.length) return [];
+    var items = [];
+    var storeSkus = {};
+    tops.forEach(function (t) { storeSkus[t.sku] = 1; });
+    var all = (DATA.detail.productsByPeriod[key] || []).filter(function (r) { return !r[6]; });
+    var miss = null;
+    for (var i = 0; i < all.length && i < 8; i++) { if (!storeSkus[all[i][0]]) { miss = all[i]; break; } }
+    if (miss) items.push("全店の売れ筋「" + esc(b08AiLabel(miss[0], miss[1])) + "」は自店の上位に入っていません。入口に近い場所に出して、反応を見てください。");
+    else items.push("自店の1位「" + b12NameText(tops[0].sku, tops[0].qty) + "」は一番目立つ場所に置き続けてください。");
+    items.push("自店の1位「" + b12NameText(tops[0].sku, tops[0].qty) + "」の隣に同じ分類の品を並べると、一緒に見てもらえます。");
+    var code = (sel.type === "store") ? sel.code : null;
+    var mv = code ? ((b11Data().movers || {})[code] || []) : [];
+    var mvHit = null;
+    for (var j = 0; j < mv.length; j++) { if (mv[j][1] > mv[j][2]) { mvHit = mv[j]; break; } }
+    if (mvHit) items.push("急に伸びている「" + b12NameText(mvHit[0], mvHit[1]) + "」は、品切れにならないよう在庫と発注を確認してください。");
+    else if (tops[1]) items.push("2位の「" + b12NameText(tops[1].sku, tops[1].qty) + "」にも伸びしろがあります。1位の隣に置いてください。");
+    return items.slice(0, 3);
+  }
+  function b18AdviceHtml() {
+    var items = b18AdviceItems();
+    if (!items.length) return "";
+    return "<p>売場のアドバイス（最大3件）：</p><p>" + items.map(function (t, i) { return (i + 1) + "．" + t; }).join("<br>") + "</p>";
+  }
+  function b18FloorBody(withList) {
+    var sel = b11Sel(); if (!sel) return "";
+    var key = b18TopKey();
+    var h = "";
+    if (withList) {
+      var lines = b18TopLines(sel, key, 5);
+      if (lines.length) h += "<p>前に出す候補は、選んだ期間（" + b18PeriodText() + "）の売れ筋です。</p><p>" + lines.join("<br>") + "</p>";
+    }
+    return h + b18AdviceHtml();
+  }
+  function b18AnsHtml(heading, body, periodText) {
+    return '<h3 class="b12-aiq">' + heading + "</h3>" +
+      '<p class="sub">入力した質問に合わせて、定型の答えを組み立てました。</p>' + body +
+      '<p class="basis">' + b18SrcLine(periodText || b18PeriodText()) + "</p>";
+  }
+  function b18CompareAnswer() {
+    var bs = b11SelBs();
+    var A = b11StoreSum(bs, state.from, state.to);
+    var pr = b11PrevRange(state.from, state.to);
+    var B = b11StoreSum(bs, pr.from, pr.to);
+    var per = b18PeriodText() + " と直前の同じ日数（" + jpDate(pr.from) + "〜" + jpDate(pr.to) + "）";
+    if (!A.days.length || !B.days.length) {
+      return b18AnsHtml("期間比較", "<p>比べる期間のどちらかに明細データが無いため、数字での比較はできません。</p>", per);
+    }
+    var ua = A.cust ? Math.round(A.sales / A.cust) : null;
+    var ub = B.cust ? Math.round(B.sales / B.cust) : null;
+    var h = "<p>選んだ期間（" + b18PeriodText() + "）と、直前の同じ日数（" + jpDate(pr.from) + "〜" + jpDate(pr.to) + "）を比べました。</p>";
+    h += "<p>売上：" + fmtYen(A.sales) + "（前 " + fmtYen(B.sales) + "）／差 " + b13DiffText(A.sales, B.sales, fmtYen) + "<br>";
+    h += "買上客数：" + num(A.cust) + "人（前 " + num(B.cust) + "人）／差 " + b13DiffText(A.cust, B.cust, function (v) { return num(v) + "人"; }) + "<br>";
+    h += "客単価：" + (ua == null ? "—" : "¥" + num(ua)) + "（前 " + (ub == null ? "—" : "¥" + num(ub)) + "）／差 " + (ua == null || ub == null ? "—" : b13DiffText(ua, ub, function (v) { return "¥" + num(v); })) + "</p>";
+    if (A.days.length !== B.days.length) {
+      h += "<p>明細のある日数が違うため（" + A.days.length + "日と" + B.days.length + "日）、1日平均でも比べます。売上1日平均：" + fmtYen(Math.round(A.sales / A.days.length)) + "（前 " + fmtYen(Math.round(B.sales / B.days.length)) + "）</p>";
+    }
+    return b18AnsHtml("期間比較", h, per);
+  }
+
+  var B18_AI_SELL = ["売れ筋", "売れた", "よく売れ", "人気", "トップ", "ランキング"];
+  var B18_AI_CMP = ["比べて", "比較", "前週比", "前月比", "今月と先月", "先月と今月", "先週と今週", "今週と先週"];
+  var B18_AI_FLOOR = ["売場", "売り場", "陳列", "前に出", "前に置", "目立たせ", "並べ"];
+  function b18Has(text, words) { for (var i = 0; i < words.length; i++) if (text.indexOf(words[i]) >= 0) return true; return false; }
+
+  var __b18OrigAiFree = b10AiFree;
+  b10AiFree = function () {
+    var inp = document.getElementById("aiFree"), out = document.getElementById("aiFreeOut");
+    if (!inp || !out) return __b18OrigAiFree();
+    var qtext = (inp.value || "").trim();
+    if (!qtext || !b11Sel()) return __b18OrigAiFree();
+    var sellers = b18Has(qtext, B18_AI_SELL);
+    var floor = b18Has(qtext, B18_AI_FLOOR);
+    var weather = b18Has(qtext, B14_AI_WEATHER);
+    var cmp = b18Has(qtext, B18_AI_CMP);
+    try {
+      if (sellers && floor) { out.innerHTML = b18AnsHtml("売れ筋と売場のアドバイス", b18SellersBody() + b18FloorBody(false)); return; }
+      if (floor && !weather && b15FloorAvailable()) { out.innerHTML = b18AnsHtml("売場のアドバイス（前に出す商品）", b18FloorBody(true)); return; }
+      var route = b14AiRoute(qtext);
+      if (route.type === "answer") return __b18OrigAiFree();
+      if (sellers) { out.innerHTML = b18AnsHtml("売れ筋（選んだ店舗・期間）", b18SellersBody()); return; }
+      if (cmp) { out.innerHTML = b18CompareAnswer(); return; }
+    } catch (e) { /* fall through to the previous behaviour */ }
+    return __b18OrigAiFree();
+  };
+
+  /* 2. first-run guide close (x) + condition bar toggle (mobile CSS does
+        the collapsing; this only flips the .open class) */
+  document.addEventListener("click", function (ev) {
+    var t = ev.target || {};
+    var id = t.id || (t.getAttribute ? t.getAttribute("id") : null);
+    if (id === "sbClose") {
+      try { localStorage.setItem("pawakura_steps_done", "1"); } catch (e) {}
+      var band = document.getElementById("stepBand");
+      if (band) band.style.display = "none";
+      if (typeof b09BandUpdate === "function") b09BandUpdate();
+    }
+    if (id === "b18CondToggle") {
+      var bar = document.getElementById("condBar");
+      if (bar && bar.classList) {
+        bar.classList.toggle("open");
+        var open = bar.classList.contains("open");
+        var btn = document.getElementById("b18CondToggle");
+        if (btn) { btn.textContent = open ? "条件を閉じる" : "条件を広げる"; btn.setAttribute("aria-expanded", open ? "true" : "false"); }
+      }
+    }
+  });
+
+  /* 3. morning news card for this flight */
+  function b18NewsHtml() {
+    return '<div class="card b17-news"><h2>更新のお知らせ（B-20261211-18・12月11日 21:42 公開）</h2>' +
+      "<p>・AIに聞くの自由質問が、その場で数字つきの答えを返すようになりました（売れ筋・期間比較・売場のアドバイス）。答えには出どころの1行（出どころ・期間・店舗・データ最新日・税基準・生成日時）が付きます。</p>" +
+      "<p>・スマホでは条件バーが1行にまとまり、タップで広げられます。「はじめての案内」は×で閉じられ、閉じたら端末に覚えます。状態の文字は途中で切れずに折り返します。</p>" +
+      "<p>・客単価の説明を「客数の数え方を確認中」に直し、期間比較の表と「似た店との比べ」の客単価にも「本体と差あり・確認中」の印を付けました。</p>" +
+      "<p>・金額は全画面で選んだ単位にそろえました。客単価など1円単位が意味を持つ数字だけ円のままにし、その旨を明記しました。</p>" +
+      "<p>・中分類の内訳は、先頭に「この期間の表示中の品」の件数（上の帯と同じ数え方）を出し、全商品の件数は小さく「参考」として出すようにしました。</p></div>";
+  }
+  var __b18Morning = b08MorningHtml;
+  b08MorningHtml = function () {
+    var out = __b18Morning.apply(null, arguments);
+    if (out.indexOf("朝の1枚（") < 0) return out;
+    return b18NewsHtml() + out;
+  };
+
+ var started = false;
   window.__startApp = function(){
     if(started) return; started = true;
     state = readHash();
