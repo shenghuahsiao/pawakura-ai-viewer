@@ -496,6 +496,21 @@
   .b11mark{background:#165A3A;color:#fff;border-radius:4px;padding:1px 6px;font-size:11px;margin-right:6px}
   .b11-bedit{margin-top:10px}
   @media (max-width:640px){ .b11-top6{grid-template-columns:repeat(2,1fr)} .b11-nums{grid-template-columns:1fr} .b11-num .v{font-size:24px} }
+  /* ---------- B-20261211-18 (items 6-8: diff colors + freshness) ---------- */
+  .up{color:#2E9E5B !important}
+  .down{color:#E5322B !important}
+  .b11up{color:#2E9E5B !important}
+  .b11down{color:#E5322B !important}
+  .mvup{color:#2E9E5B}
+  .mvdn{color:#E5322B}
+  html[data-theme="dark"] .up{color:#35B866}
+  html[data-theme="dark"] .down{color:#F2604F}
+  html[data-theme="dark"] .b11up{color:#35B866 !important}
+  html[data-theme="dark"] .b11down{color:#F2604F !important}
+  html[data-theme="dark"] .mvup{color:#35B866}
+  html[data-theme="dark"] .mvdn{color:#F2604F}
+  .b11fresh.fresh-warn{background:#F5C542;color:#3A2E00;border-radius:6px;padding:2px 8px;font-weight:800}
+  .b11fresh.fresh-bad{background:#D92D20;color:#FFFFFF;border-radius:6px;padding:2px 8px;font-weight:800}
 </style>
 </head>
 <body>
@@ -599,7 +614,7 @@
     <main class="content" id="content" aria-live="polite"><div class="card b12-skel" aria-hidden="true"><h2>読み込み中</h2><div class="b11-nums"><div class="b11-num"><div class="k">期間の売上</div><div class="v">…</div></div><div class="b11-num"><div class="k">前の期間との差</div><div class="v">…</div></div><div class="b11-num"><div class="k">客数</div><div class="v">…</div></div></div><div class="skbar"></div><div class="skbar" style="width:72%"></div><p class="note">まず画面の枠を出し、数字が入っても形が組み直されないようにしています。</p></div></main>
 
     <footer class="build">
-      <div>ビルド番号 B-20261211-18・公開 12月11日 21:42</div>
+      <div>ビルド番号 B-20261211-18・公開 12月11日 21:45</div>
       <div id="dataLine">データ更新：<span id="dataStamp">読み込み中</span>・データ最新日 12月10日（明細） <span class="note">（データ側の更新時刻です。ビルド番号とは別に表示しています）</span></div>
       <details class="chk"><summary>自動点検の結果（タップで開く）</summary><div id="autoCheckLine">自動点検：条件付き合格（データ最新日：明細 12/10（1日前）＝条件付き合格／月次 2026年11月（11日前）・日次 12/2（9日前）・発注 11/25（16日前）＝最新でない／店舗コードの重複 0件＝合格／粗利率の表示 0件＝合格／中分類の空欄の割合は自動点検の結果を表示／客単価の差 LE0053 ¥8,688＝条件付き合格）</div></details>
     </footer>
@@ -679,7 +694,7 @@
   <div class="modal" id="newsModal" role="dialog" aria-modal="true" aria-label="お知らせ">
     <div class="modal-card" style="max-width:520px">
       <h2>お知らせ（更新履歴）</h2>
-      <div class="bubble"><strong>B-20261211-18（12月11日）</strong><br>AIに聞くの自由質問が、その場で数字つきの答えを返すようになりました（売れ筋・期間比較・売場のアドバイス／出どころの1行つき）。スマホでは条件バーが1行にまとまり（タップで展開）、「はじめての案内」は×で閉じられます。状態の文字は途中で切れずに折り返します。客単価の説明を「客数の数え方を確認中」に直し、期間比較の表と「似た店との比べ」の客単価にも「本体と差あり・確認中」の印を付けました。金額は全画面で選んだ単位にそろえ（客単価など1円単位の数字だけ円のままにし、明記しました）、中分類の内訳は「この期間の表示中の品」の件数を先頭に出すようにしました。</div>
+      <div class="bubble"><strong>B-20261211-18（12月11日）</strong><br>AIに聞くの自由質問が、その場で数字つきの答えを返すようになりました（売れ筋・期間比較・売場のアドバイス／出どころの1行つき）。スマホでは条件バーが1行にまとまり（タップで展開）、「はじめての案内」は×で閉じられます。状態の文字は途中で切れずに折り返します。客単価の説明を「客数の数え方を確認中」に直し、期間比較の表と「似た店との比べ」の客単価にも「本体と差あり・確認中」の印を付けました。金額は全画面で選んだ単位にそろえ（客単価など1円単位の数字だけ円のままにし、明記しました）、中分類の内訳は「この期間の表示中の品」の件数を先頭に出すようにしました。増減の色は、増えた＝緑・減った＝赤にそろえました（＋／−の記号は今までどおり付けます）。状態の表示に税基準（税込）を明記し、画面の上部に鮮度表示（明細○/○・更新○時○分・税込）を常に出すようにしました。更新から24時間以上で黄色、48時間以上で赤く目立たせます。</div>
  <div class="bubble"><strong>B-20261211-17（12月11日）</strong><br>ランキングは、選んだ日付の範囲をそのまま集計・表示するようになりました（週の区切りで勝手に広がりません）。<br>金額の単位（円／千円）が、入口・朝の1枚・期間比較など全ての画面でそろうようになりました。<br>朝の1枚は今月（2026年12月）の進み具合と予算を上に表示します。渋谷109店の客単価には「本体と差あり・確認中」の印が付きました。<br>公開時刻：12月11日 21:21</div>
       <div class="bubble"><strong>B-20261211-16（12月11日）</strong><br>ランキングでは、選んだ期間の明細がそろっていないときに注意の帯と1日平均を出し、中分類が入っていない品の割合を画面の上に出すようにしました。<br>AIに聞くでは、雨・天気・売場の言葉を含む質問で「売場のアドバイス」を候補の先頭に置きます（用意できていないときは、候補を出さず「売場の案内は準備中」と出します）。<br>朝の1枚の「12月の明細分」は、予算と同じ期間（12月1日〜データ最新日）にそろえました。条件表示は店舗名とブランド名の両方を出します。<br>増減の書き方は、数字の前に「＋」「−」を付け、色は青（増えた）とオレンジ（減った）に全画面でそろえました。<br>（この便も画面の直しのみで、データはB-20261211-11のままです）</div>
       <div class="bubble"><strong>B-20261211-15（12月11日）</strong><br>AIに聞くでは、天気・雨・売場・陳列などの主題の言葉を日付の言葉より優先して振り分け、1つに決められないときは候補のボタンから選べるようにしました。入力欄の下に質問例のボタンも置きました（押すと入力欄に入るだけで、送る前に直せます）。<br>予算は店舗分析・朝の1枚・トップで同じ数字にそろえ、トップにも「今月の目標と達成率」を出します。<br>期間比較では、明細がそろっていない期間に注意の帯と1日平均の行を出し、重なっていた比率の列をなくしました。条件表示は店舗名・ブランド名で出します。<br>（この便も画面の直しのみで、データはB-20261211-11のままです）</div>
@@ -5530,18 +5545,59 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
 
   /* 3. morning news card for this flight */
   function b18NewsHtml() {
-    return '<div class="card b17-news"><h2>更新のお知らせ（B-20261211-18・12月11日 21:42 公開）</h2>' +
+    return '<div class="card b17-news"><h2>更新のお知らせ（B-20261211-18・12月11日 21:45 公開）</h2>' +
       "<p>・AIに聞くの自由質問が、その場で数字つきの答えを返すようになりました（売れ筋・期間比較・売場のアドバイス）。答えには出どころの1行（出どころ・期間・店舗・データ最新日・税基準・生成日時）が付きます。</p>" +
       "<p>・スマホでは条件バーが1行にまとまり、タップで広げられます。「はじめての案内」は×で閉じられ、閉じたら端末に覚えます。状態の文字は途中で切れずに折り返します。</p>" +
       "<p>・客単価の説明を「客数の数え方を確認中」に直し、期間比較の表と「似た店との比べ」の客単価にも「本体と差あり・確認中」の印を付けました。</p>" +
       "<p>・金額は全画面で選んだ単位にそろえました。客単価など1円単位が意味を持つ数字だけ円のままにし、その旨を明記しました。</p>" +
-      "<p>・中分類の内訳は、先頭に「この期間の表示中の品」の件数（上の帯と同じ数え方）を出し、全商品の件数は小さく「参考」として出すようにしました。</p></div>";
+      "<p>・中分類の内訳は、先頭に「この期間の表示中の品」の件数（上の帯と同じ数え方）を出し、全商品の件数は小さく「参考」として出すようにしました。</p>" +
+      "<p>・増減の色を、増えた＝緑・減った＝赤にそろえました（＋／−の記号は今までどおり付けます）。グラフの線は今年＝実線・昨年＝点線のままです。</p>" +
+      "<p>・状態の表示に税基準（税込）を明記し、画面の上部に「明細○/○・更新○時○分・税込」の鮮度表示を常に出すようにしました。更新から24時間以上で黄色、48時間以上で赤く目立たせます。</p></div>";
   }
   var __b18Morning = b08MorningHtml;
   b08MorningHtml = function () {
     var out = __b18Morning.apply(null, arguments);
     if (out.indexOf("朝の1枚（") < 0) return out;
     return b18NewsHtml() + out;
+  };
+
+  /* ---------- B-20261211-18 (items 6-8) ----------
+     6. Diff colors are unified by the late CSS block (green #2E9E5B up /
+        red #E5322B down); the + / - signs are unchanged.
+     7+8. The header freshness line becomes one short line that always
+        shows the detail latest day, the last update time and the tax
+        basis: 「明細12/10・更新16:35・税込」. When the data is 24h+ old
+        the line is highlighted yellow, 48h+ red. The update time is read
+        from DATA.meta.updatedAt (JST wall time as recorded) and the age
+        is computed from the same timestamp. */
+
+  function b18FreshInfo() {
+    var meta = (typeof DATA !== "undefined" && DATA.meta) || {};
+    var upd = meta.updatedAt || "";
+    var tm = /T(\d{2}:\d{2})/.exec(upd);
+    return { latest: meta.detailLatest || "2026-12-10", time: tm ? tm[1] : "", upd: upd };
+  }
+  function b18FreshClass() {
+    var info = b18FreshInfo();
+    if (!info.upd) return "";
+    var t = new Date(info.upd).getTime();
+    if (isNaN(t)) return "";
+    var ageH = (Date.now() - t) / 3600000;
+    if (ageH >= 48) return "fresh-bad";
+    if (ageH >= 24) return "fresh-warn";
+    return "";
+  }
+  var __b18bFresh = b11FreshLineText;
+  b11FreshLineText = function () {
+    var info = b18FreshInfo();
+    var fl = document.getElementById("b11FreshLine");
+    if (fl && fl.classList) {
+      fl.classList.remove("fresh-warn");
+      fl.classList.remove("fresh-bad");
+      var cls = b18FreshClass();
+      if (cls) fl.classList.add(cls);
+    }
+    return "明細" + b09md(info.latest) + (info.time ? "・更新" + info.time : "") + "・税込";
   };
 
  var started = false;
