@@ -57,6 +57,22 @@
   .menupanel a{display:flex;align-items:center;min-height:44px;color:#fff;text-decoration:none;font-weight:700;font-size:14.5px;border-bottom:1px solid rgba(255,255,255,.14);padding:4px 2px}
   .menupanel a:last-child{border-bottom:0}
 
+  /* ---------- left sidebar layout (B-20261211-04) ---------- */
+  .layout{display:flex;align-items:flex-start}
+  .sidebar{flex:0 0 236px;width:236px;position:sticky;top:56px;max-height:calc(100svh - 56px);overflow-y:auto;background:var(--surface);border-right:1px solid var(--border);padding:8px 0 20px}
+  .sidebar .grp{font-size:11.5px;font-weight:900;color:var(--dim);letter-spacing:.06em;padding:14px 16px 4px}
+  .sidebar a{display:flex;align-items:center;gap:6px;min-height:40px;padding:6px 14px 6px 16px;color:var(--ink);text-decoration:none;font-size:14px;font-weight:600;border-left:3px solid transparent}
+  .sidebar a:hover{background:var(--tint)}
+  .sidebar a.on{background:var(--tint);border-left-color:var(--green);color:var(--green-d);font-weight:800}
+  .sidebar a .st{margin-left:auto;flex:none}
+  .maincol{flex:1;min-width:0}
+  @media(max-width:820px){
+    .layout{flex-direction:column}
+    .sidebar{display:none;flex:none;width:100%;position:sticky;top:56px;z-index:35;max-height:calc(100svh - 56px);border-right:0;border-bottom:1px solid var(--border);box-shadow:0 10px 24px rgba(23,53,41,.14)}
+    .sidebar.open{display:block}
+    .maincol{width:100%}
+  }
+
   .periodbar{background:var(--surface);border-bottom:1px solid var(--border);padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
   .periodbar .lab{font-size:13px;font-weight:800;color:var(--green)}
   .pbtn{border:1px solid var(--green);color:var(--green);background:#fff;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;min-height:44px}
@@ -214,13 +230,36 @@
       <button class="tbtn" id="menuBtn" type="button" aria-expanded="false">≡ メニュー</button>
       <button class="tbtn quiet" id="hqBtn" type="button">本部用</button>
     </div>
-    <nav class="menupanel" id="menuPanel" aria-label="画面メニュー">
-      <a href="#/" data-nav>入口</a>
-      <a href="#/sales" data-nav>売上を見る</a>
-      <a href="#/products" data-nav>商品・在庫を見る</a>
-      <a href="#/orders" data-nav>発注を見る</a>
-      <a href="#/store" data-nav>店舗分析</a>
-    </nav>
+    <div class="layout">
+      <nav class="sidebar" id="menuPanel" aria-label="画面メニュー">
+        <a href="#/" data-nav data-route="home">トップ（用件から選ぶ）</a>
+        <div class="grp">売上を見る</div>
+        <a href="#/stats" data-nav data-route="stats">統計データ</a>
+        <a href="#/store" data-nav data-route="store">店舗分析</a>
+        <a href="#/panel/insight" data-nav data-route="panel" data-panel="insight">店舗インサイト <span class="st soon">準備中</span></a>
+        <a href="#/monthly" data-nav data-route="monthly">月次実績</a>
+        <a href="#/year" data-nav data-route="year">年比較</a>
+        <a href="#/panel/pl" data-nav data-route="panel" data-panel="pl">店舗収支 <span class="st soon">準備中</span></a>
+        <a href="#/panel/dashboard" data-nav data-route="panel" data-panel="dashboard">経営ダッシュボード <span class="st soon">準備中</span></a>
+        <div class="grp">資料を作る</div>
+        <a href="#/products" data-nav data-route="products">ランキング検索・資料</a>
+        <a href="#/panel/aiadvice" data-nav data-route="panel" data-panel="aiadvice">AIアドバイス <span class="st soon">準備中</span></a>
+        <a href="#/panel/deepdive" data-nav data-route="panel" data-panel="deepdive">深掘り分析 <span class="st soon">準備中</span></a>
+        <a href="#/panel/aichat" data-nav data-route="panel" data-panel="aichat">AIに聞く <span class="st soon">準備中</span></a>
+        <div class="grp">シフトを見る・希望休を入れる</div>
+        <a href="#/panel/shift" data-nav data-route="panel" data-panel="shift">シフト・希望休 <span class="st soon">本体のみ</span></a>
+        <div class="grp">商品を調べる</div>
+        <a href="#/panel/imgsearch" data-nav data-route="panel" data-panel="imgsearch">商品検索（画像で探す） <span class="st soon">本体のみ</span></a>
+        <a href="#/panel/discont" data-nav data-route="panel" data-panel="discont">廃番確認 <span class="st soon">準備中</span></a>
+        <a href="#/panel/inventory" data-nav data-route="panel" data-panel="inventory">在庫分析 <span class="st soon">準備中</span></a>
+        <a href="#/panel/neworder" data-nav data-route="panel" data-panel="neworder">新商品の発注判断 <span class="st soon">準備中</span></a>
+        <a href="#/orders" data-nav data-route="orders">PC発注ランキング</a>
+        <div class="grp">レジ</div>
+        <a href="#/panel/register" data-nav data-route="panel" data-panel="register">簡易レジ <span class="st soon">本体のみ</span></a>
+        <div class="grp">管理</div>
+        <a href="#/panel/import" data-nav data-route="panel" data-panel="import">データ取込 <span class="st soon">本体のみ</span></a>
+      </nav>
+      <div class="maincol">
 
     <div class="periodbar" id="periodBar">
       <span class="lab">期間</span>
@@ -238,9 +277,11 @@
     <main class="content" id="content" aria-live="polite"></main>
 
     <footer class="build">
-      <div>ビルド番号 B-20261211-03・公開 12月11日 09:30・データ最新日 12月7日</div>
+      <div>ビルド番号 B-20261211-04・公開 12月11日 10:26・データ最新日 12月7日</div>
       <div class="chk" id="autoCheckLine">自動点検：条件付き合格（データ最新日：明細 12/7（4日前）＝条件付き合格／月次 2026年11月（11日前）・日次 12/2（9日前）・発注 11/25（16日前）＝最新でない／店舗コードの重複 0件＝合格／粗利率の表示 0件＝合格／中分類の空欄 100%（分類未登録）＝不合格のまま公開／客単価の差 LE0053 ¥3,292＝条件付き合格）</div>
     </footer>
+      </div>
+    </div>
   </div>
 
   <!-- ============ 本部用 確認 ============ -->
@@ -603,7 +644,7 @@ var DATA = {
   /* ---------- helpers ---------- */
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
   function num(n){ return Math.round(n).toLocaleString("ja-JP"); }
-  var state = { route:"home", preset:"lastweek", from:"2026-11-30", to:"2026-12-06", unit:"yen", store:"LE0053", hq:null };
+  var state = { route:"home", preset:"lastweek", from:"2026-11-30", to:"2026-12-06", unit:"yen", store:"LE0053", hq:null, panel:null };
   function fmtYen(v){
     if(v == null) return "—";
     if(state.unit === "sen") return num(v/1000) + "千円";
@@ -662,8 +703,12 @@ var DATA = {
     var path = parts[0] || "";
     var q = {};
     if(parts[1]) parts[1].split("&").forEach(function(kv){ var p = kv.split("="); q[decodeURIComponent(p[0])] = decodeURIComponent(p[1] || ""); });
-    var st = { route:"home", preset: state.preset, from: state.from, to: state.to, unit: state.unit, store: state.store, hq:null };
+    var st = { route:"home", preset: state.preset, from: state.from, to: state.to, unit: state.unit, store: state.store, hq:null, panel: state.panel };
     if(path === "sales") st.route = "sales";
+    else if(path === "stats") st.route = "stats";
+    else if(path === "monthly") st.route = "monthly";
+    else if(path === "year") st.route = "year";
+    else if(path.indexOf("panel") === 0){ st.route = "panel"; st.panel = path.split("/")[1] || "insight"; }
     else if(path === "products") st.route = "products";
     else if(path === "orders") st.route = "orders";
     else if(path === "store") st.route = "store";
@@ -675,7 +720,7 @@ var DATA = {
     return st;
   }
   function buildHash(st){
-    var path = st.route === "home" ? "" : st.route === "hq" ? "hq/" + (st.hq || "import") : st.route;
+    var path = st.route === "home" ? "" : st.route === "hq" ? "hq/" + (st.hq || "import") : st.route === "panel" ? "panel/" + (st.panel || "insight") : st.route;
     var q = [];
     if(st.preset === "custom"){ q.push("from=" + st.from, "to=" + st.to); }
     else if(st.preset !== "lastweek"){ q.push("p=" + st.preset); }
@@ -701,6 +746,12 @@ var DATA = {
     $("unitYen").classList.toggle("on", state.unit === "yen");
     $("unitSen").classList.toggle("on", state.unit === "sen");
     $("backHome").style.display = state.route === "home" ? "none" : "";
+    document.querySelectorAll("#menuPanel a[data-route]").forEach(function(a){
+      var r = a.getAttribute("data-route"), on = false;
+      if(r === "panel") on = state.route === "panel" && state.panel === a.getAttribute("data-panel");
+      else on = state.route === r;
+      a.classList.toggle("on", on);
+    });
   }
 
   /* ---------- detail overlap ---------- */
@@ -736,10 +787,10 @@ var DATA = {
     return freshRows(["detail","monthly"], true) + '<div class="hero"><h1>エンディシステム</h1>' +
       '<p>売上・商品・店舗の数字を見るための閲覧ページです。</p></div>' +
       '<div class="entrygrid">' +
-      '<button class="entry" type="button" data-go="sales"><span class="no">1</span><span><span class="t">売上を見る</span><br><span class="d">月次サマリー・店舗ランキング・日別実績</span></span><span class="arr">›</span></button>' +
-      '<button class="entry" type="button" data-go="products"><span class="no">2</span><span><span class="t">商品・在庫を見る</span><br><span class="d">商品ランキング・分類別の構成・値引の大きい商品</span></span><span class="arr">›</span></button>' +
-      '<button class="entry" type="button" data-go="orders"><span class="no">3</span><span><span class="t">発注を見る</span><br><span class="d">PARTS CLUB発注ランキング（発注データの期間 2026年1月7日〜11月25日・45店舗・商品11,015件）</span></span><span class="arr">›</span></button>' +
-      '<button class="entry" type="button" data-info="shift"><span class="no">4</span><span><span class="t">シフト・打刻</span><br><span class="d">本体（アプリ側）で使えます。押すと案内が開きます</span></span><span class="arr">›</span></button>' +
+      '<button class="entry" type="button" data-go="monthly"><span class="no">1</span><span><span class="t">月次実績</span><br><span class="d">月次サマリー・店舗ランキング・月次推移・ブランド別</span></span><span class="arr">›</span></button>' +
+      '<button class="entry" type="button" data-go="products"><span class="no">2</span><span><span class="t">ランキング検索・資料</span><br><span class="d">商品ランキング・分類別の構成・値引の大きい商品</span></span><span class="arr">›</span></button>' +
+      '<button class="entry" type="button" data-go="orders"><span class="no">3</span><span><span class="t">PC発注ランキング</span><br><span class="d">PARTS CLUB発注ランキング（発注データの期間 2026年1月7日〜11月25日・45店舗・商品11,015件）</span></span><span class="arr">›</span></button>' +
+      '<button class="entry" type="button" data-info="shift"><span class="no">4</span><span><span class="t">シフト・希望休</span><br><span class="d">本体（アプリ側）で使えます。押すと案内が開きます</span></span><span class="arr">›</span></button>' +
       '<button class="entry" type="button" disabled><span class="no">5</span><span><span class="t">AIに聞く</span><br><span class="d">12/12予定</span><span class="pubnote">12/12公開予定（最初の3つの質問から）</span></span>' + dis + '</button>' +
       '<button class="entry" type="button" data-info="register"><span class="no">6</span><span><span class="t">簡易レジ（本体で使えます）</span><br><span class="d">POSレジが止まったとき用。押すと案内が開きます</span></span><span class="arr">›</span></button>' +
       '<button class="entry" type="button" data-info="search"><span class="no">7</span><span><span class="t">商品検索・画像で探す（本体で使えます）</span><br><span class="d">写真から似ている商品を探します。押すと案内が開きます</span></span><span class="arr">›</span></button>' +
@@ -765,10 +816,8 @@ var DATA = {
       '<p class="note">最新は2026年11月 ' + fmtYen(DATA.monthly.total) + "（金色のバー）。2019年9月〜2022年5月は月次データに含まれていません。</p>";
   }
 
-  function viewSales(){
-    var M = DATA.monthly, out = freshRows(["detail","monthly"], true);
-    /* 月次サマリー */
-    if(state.preset === "lastyear"){
+  function salesMonthlyPrevHtml(){
+    var M = DATA.monthly, out = "";
       out += '<div class="card"><h2>月次サマリー（2025年11月・月次データ）</h2>' +
         '<p class="sub">出典：月次データ／対象157店</p><div class="kpis">' +
         '<div class="kpi"><div class="k">合計売上</div><div class="v">' + fmtYen(M.prevYear) + '</div></div>' +
@@ -779,7 +828,10 @@ var DATA = {
       out += '<div class="card"><h2>店舗ランキング（2025年11月・月次データ）</h2><p class="sub">対象' + rows.length + '店（2025年11月の売上がある店舗）</p><div class="tbl-wrap"><table><thead><tr><th>順位</th><th>店舗</th><th class="r">売上</th></tr></thead><tbody>';
       rows.forEach(function(r, i){ out += "<tr" + (i<3 ? ' class="top' + (i+1) + '"' : "") + '><td class="rank">' + (i<3 ? '<span class="pill' + (i+1) + '">' + (i+1) + "</span>" : (i+1)) + '</td><td><button class="storelink" type="button" data-store="' + r[0] + '">' + esc(r[1]) + '</button><br><span class="code">' + r[0] + "・" + esc(brandOf(r[0])) + '</span></td><td class="r">' + fmtYen(r[2]) + "</td></tr>"; });
       out += "</tbody></table></div></div>";
-    } else {
+    return out;
+  }
+  function salesMonthlyCurHtml(){
+    var M = DATA.monthly, out = "";
       var avgAll = Math.round(M.total / M.customers);
       out += '<div class="card"><h2>月次サマリー（2026年11月・月次データ）</h2>' +
         '<p class="sub">出典：月次データ／対象157店（月次は全店分があります）／客単価は売上÷買上客数で計算</p><div class="kpis">' +
@@ -808,7 +860,13 @@ var DATA = {
           '<td class="r">' + fmtYen(s[2]) + '</td><td class="r">' + (s[3] == null ? "—" : num(s[3]) + "人") + '</td><td class="r">' + (s[3] ? "¥" + num(s[2]/s[3]) : "—") + '</td><td class="r">' + fmtPct(s[4]) + "</td></tr>";
       });
       out += "</tbody></table></div></div>";
-    }
+    return out;
+  }
+  function salesMonthlyHtml(){
+    return state.preset === "lastyear" ? salesMonthlyPrevHtml() : salesMonthlyCurHtml();
+  }
+  function salesDetailHtml(){
+    var out = "";
     /* 明細サマリー */
     var pd = periodDetail();
     out += '<div class="card"><h2>明細サマリー <span class="tax">（税込）</span></h2>';
@@ -855,6 +913,43 @@ var DATA = {
     }
     out += "</div>";
     return out;
+  }
+  function viewSales(){
+    return freshRows(["detail","monthly"], true) + salesMonthlyHtml() + salesDetailHtml();
+  }
+  function viewMonthly(){
+    return freshRows(["detail","monthly"], true) + salesMonthlyHtml();
+  }
+  function viewYear(){
+    return freshRows(["detail","monthly"], true) + salesMonthlyPrevHtml() +
+      '<div class="card"><h2>年比較について</h2><p class="sub">上の表は前年同月（2025年11月）の月次サマリーと店舗ランキングです。当年（2026年11月）の合計との比較は、月次サマリーの「2026年11月との比較」に出しています。当年の内訳は左メニューの「月次実績」で見られます。</p></div>';
+  }
+  function viewStats(){
+    return freshRows(["detail","monthly"], true) + salesDetailHtml() +
+      '<div class="card"><h2>購買客層</h2><p class="sub">購買客層のデータはまだ取り込まれていません（0件）。取り込めた分から、この画面に出します。</p></div>';
+  }
+  var PANELS = {
+    insight:   { title:"店舗インサイト", status:"準備中（12/12便後段）", body:"店舗ごとの気づきをまとめる画面です。12/12便の後段で、この場所に画面を入れます。" },
+    pl:        { title:"店舗収支", status:"準備中（12/12便後段）", body:"店舗収支・賃料の画面です。12/12便の後段で、この場所に画面を入れます。いまは、データの行数（店舗収支 162,483行）を「本部用」のデータ取込の状況で確認できます。", link:"hq" },
+    dashboard: { title:"経営ダッシュボード", status:"準備中（12/12便後段）", body:"経営ダッシュボードの画面です。12/12便の後段で、この場所に画面を入れます。" },
+    aiadvice:  { title:"AIアドバイス", status:"準備中（12/12便）", body:"AIアドバイスは12/12便で公開予定です（最初の3つの質問の答えを先に作って埋め込む形で出します）。" },
+    deepdive:  { title:"深掘り分析", status:"準備中（12/12便後段）", body:"深掘り分析の画面です。12/12便の後段で、この場所に画面を入れます。" },
+    aichat:    { title:"AIに聞く", status:"準備中（12/12便）", body:"AIに聞くは12/12公開予定です（最初の3つの質問から使えるようにします）。" },
+    shift:     { title:"シフト・希望休", status:"本体でだけ使える（本体のTeamsアプリで開いてください）", body:"希望休の入力・シフト生成・スタッフ選択・Jinjer取込用CSVの作成は、操作が要るため本体でだけ使えます。本体のTeamsアプリで開いてください。なお、シフトの表示側の入口開放は12/12便で予定しています。" },
+    imgsearch: { title:"商品検索（画像で探す）", status:"本体でだけ使える（本体のTeamsアプリで開いてください）", body:"写真を入れて似ている商品を探す操作は、本体でだけ使えます。本体のTeamsアプリで開いてください。品番・商品名の文字検索は、12/12便でこの閲覧ページにも入ります。" },
+    discont:   { title:"廃番確認", status:"準備中（12/12便）", body:"品番の継続／廃番の判定は、12/12便で、検索ボックスから開く商品画面に載せます。本体にはすでに画面があります。" },
+    inventory: { title:"在庫分析", status:"準備中（12/12便）", body:"在庫データはまだ取り込まれていません（0件）。在庫の表示は12/12便で、この場所に入れます。" },
+    neworder:  { title:"新商品の発注判断", status:"準備中（12/12便後段）", body:"新商品の発注判断の画面です。12/12便の後段で、この場所に画面を入れます。" },
+    register:  { title:"簡易レジ", status:"本体でだけ使える（本体のTeamsアプリで開いてください）", body:"JANの読み込み・会計・返品・取消の操作は、本体でだけ使えます。本体のTeamsアプリで開いてください。" },
+    import:    { title:"データ取込", status:"本体でだけ使える（本体のTeamsアプリで開いてください）", body:"CSVの取り込み操作は、本体でだけ使えます。本体のTeamsアプリで開いてください。取り込みの状況（種類ごとの行数・最新の取込バッチ）は「本部用」で見られます。", link:"hq" }
+  };
+  function viewPanel(){
+    var p = PANELS[state.panel] || PANELS.insight;
+    var out = '<div class="card"><h2>' + esc(p.title) + '</h2>' +
+      '<p><span class="soon">' + esc(p.status) + '</span></p>' +
+      '<p style="font-size:13.5px">' + esc(p.body) + '</p>';
+    if(p.link === "hq") out += '<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="#/hq/import" data-nav>本部用（データ取込の状況）を見る</a></div>';
+    return out + "</div>";
   }
 
   var IMG_BASE = "https://shenghuahsiao.github.io/pawakura-ai-viewer/assets/img/";
@@ -1047,12 +1142,16 @@ var DATA = {
   }
 
   /* ---------- render ---------- */
-  var TITLES = { home:"入口", sales:"売上を見る", products:"商品・在庫を見る", orders:"発注を見る", store:"店舗分析", hq:"本部用" };
+  var TITLES = { home:"トップ（用件から選ぶ）", sales:"売上を見る", stats:"統計データ", monthly:"月次実績", year:"年比較", products:"ランキング検索・資料", orders:"PC発注ランキング", store:"店舗分析", hq:"本部用" };
   function render(){
-    var title = TITLES[state.route] || "入口";
+    var title = state.route === "panel" ? (PANELS[state.panel] ? PANELS[state.panel].title : "案内") : (TITLES[state.route] || "トップ（用件から選ぶ）");
     content.innerHTML = '<div class="skel"><p class="msg">' + esc(title) + 'を読み込み中</p><div class="bar" style="width:62%"></div><div class="bar" style="width:88%"></div><div class="bar" style="width:44%"></div></div>';
     setTimeout(function(){
       var html = state.route === "sales" ? viewSales()
+        : state.route === "stats" ? viewStats()
+        : state.route === "monthly" ? viewMonthly()
+        : state.route === "year" ? viewYear()
+        : state.route === "panel" ? viewPanel()
         : state.route === "products" ? viewProducts()
         : state.route === "orders" ? viewOrders()
         : state.route === "store" ? viewStore()
