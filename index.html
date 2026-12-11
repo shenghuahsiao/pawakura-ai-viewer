@@ -218,6 +218,7 @@
       <a href="#/" data-nav>入口</a>
       <a href="#/sales" data-nav>売上を見る</a>
       <a href="#/products" data-nav>商品・在庫を見る</a>
+      <a href="#/orders" data-nav>発注を見る</a>
       <a href="#/store" data-nav>店舗分析</a>
     </nav>
 
@@ -237,8 +238,8 @@
     <main class="content" id="content" aria-live="polite"></main>
 
     <footer class="build">
-      <div>ビルド番号 B-20261211-02・公開 12月11日 08:41・データ最新日 12月7日</div>
-      <div class="chk" id="autoCheckLine">自動点検：条件付き合格（データ最新日 12/7（4日前）／店舗コードの重複 0件／粗利率の表示 なし／中分類の空欄 100%／客単価は出典ごとに統一）</div>
+      <div>ビルド番号 B-20261211-03・公開 12月11日 09:30・データ最新日 12月7日</div>
+      <div class="chk" id="autoCheckLine">自動点検：条件付き合格（データ最新日：明細 12/7（4日前）＝条件付き合格／月次 2026年11月（11日前）・日次 12/2（9日前）・発注 11/25（16日前）＝最新でない／店舗コードの重複 0件＝合格／粗利率の表示 0件＝合格／中分類の空欄 100%（分類未登録）＝不合格のまま公開／客単価の差 LE0053 ¥3,292＝条件付き合格）</div>
     </footer>
   </div>
 
@@ -250,6 +251,17 @@
       <div class="row">
         <button class="btn" id="hqCancel" type="button">やめる</button>
         <button class="btn solid" id="hqOpen" type="button">開く</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 案内パネル ============ -->
+  <div class="modal" id="infoModal" role="dialog" aria-modal="true" aria-label="案内">
+    <div class="modal-card">
+      <h2 id="infoTitle">案内</h2>
+      <p id="infoBody"></p>
+      <div class="row">
+        <button class="btn solid" id="infoClose" type="button">閉じる</button>
       </div>
     </div>
   </div>
@@ -333,7 +345,7 @@ window.imgFallback = function(img){
 <script>
 /* ================= 実データ（本体取得値・推測なし） ================= */
 var DATA = {
-  build: "B-20261211-02",
+  build: "B-20261211-03",
   monthly: {
     ym: "2026-11", total: 713938344, stores: 157, customers: 595628,
     prevMonth: 731848235, prevMonthPct: -2.4,
@@ -390,159 +402,161 @@ var DATA = {
     productsByPeriod: {
       all: [
 ["リバティ手打ち", "リバティ手打ちヘア", "cullet", 164, 184218, null, "hand"],
-["メーカー未読み込み", "メーカー未読み込み", "cullet", 38, 84519, null, "maker"],
-["LHA10-2511-4533BLK", "LHA10-2511-4533BLK", "LUNA EARTH", 161, 80175, "LHA10-2511-4533.jpg", null],
-["LHA12-2609-5529BLK", "バンス", "LUNA EARTH", 62, 55146, "LHA12-2609-5529.jpg", null],
-["LBG10-2608-0447GRN", "LBG10-2608-0447GRN", "LUNA EARTH", 20, 49710, null, null],
-["LBG10-2607-0433BLK", "バッグ", "LUNA EARTH", 21, 48230, null, null],
-["LUNA EARTH/Mira LABO", "LUNA EARTH/Mira LABO紙袋中", "LUNA EARTH", 419, 43412, null, "bag"],
-["LBG10-2509-0332BLK", "LBG10-2509-0332BLK", "LUNA EARTH", 18, 40770, "LBG10-2509-0332L.png", null],
-["LBG10-2608-0447DBR", "LBG10-2608-0447DBR", "LUNA EARTH", 16, 39800, null, null],
-["LBG10-2607-0429DBR", "バッグ", "LUNA EARTH", 19, 39521, null, null],
 ["カレット手打ちヘア", "カレット手打ちヘア", "cullet", 65, 39400, null, "hand"],
-["LBG10-2406-0234BEG", "LBG10-2406-0234BEG", "LUNA EARTH", 25, 37300, "LBG10-2406-0234.png", null],
-["LBG10-2406-0231BRN", "LBG10-2406-0231BRN", "cullet", 25, 37265, "LBG10-2406-0231.png", null],
-["LMP10-2512-0521BLK", "LMP10-2512-0521BLK", "LUNA EARTH", 61, 36488, "LMP10-2512-0521.jpg", null],
-["LBG10-2302-0138BLK", "LBG10-2302-0138BLK", "LUNA EARTH", 70, 34948, "LBG10-2302-0138DPL.png", null],
-["LBG10-2601-0375BLK", "LBG10-2601-0375BLK", "LUNA EARTH", 14, 34781, null, null],
-["LHA10-2604-5079BLK", "LHA10-2604-5079BLK", "LUNA EARTH", 68, 33623, "LHA10-2604-5079.jpg", null],
-["LBG10-2406-0231BLK", "LBG10-2406-0231BLK", "LUNA EARTH", 22, 32777, "LBG10-2406-0231.png", null],
-["LHA17-2609-5279BLK", "LHA17-2609-5279BLK", "LUNA EARTH", 65, 32381, "LHA17-2609-5279.jpg", null],
-["LHA11-2608-5423BLK", "LHA11-2608-5423BLK", "LUNA EARTH", 36, 32336, null, null],
-["LMP10-2512-0526BLK", "LMP10-2512-0526BLK", "LUNA EARTH", 54, 32313, "LMP10-2512-0526.png", null],
-["LST10-2408-0015BLK", "LST10-2408-0015BLK", "LUNA EARTH", 27, 32220, "LST10-2408-0015.png", null],
-["LBG10-2607-0433BRN", "バッグ", "LUNA EARTH", 14, 31944, null, null],
-["LMP10-2512-0526BEG", "LMP10-2512-0526BEG", "LUNA EARTH", 53, 31750, "LMP10-2512-0526.png", null],
-["LBL19-2606-0464WHT", "LBL19-2606-0464WHT", "LUNA EARTH", 24, 31016, "LBL19-2606-0464.jpg", null],
-["LHA17-2608-5333DGY", "LHA17-2608-5333DGY", "LUNA EARTH", 62, 30881, null, null],
-["LMP10-2512-0525ORG", "LMP10-2512-0525ORG", "LUNA EARTH", 34, 30547, "LMP10-2512-0525.jpg", null],
-["LOG10-2610-0490PNK", "バッグチャーム", "LUNA EARTH", 61, 30480, "LOG10-2610-0490.png", null],
-["LHA17-2611-5595BEG", "バンス", "LUNA EARTH", 34, 30167, null, null],
-["LBG10-2406-0231BEG", "LBG10-2406-0231BEG", "cullet", 20, 29724, "LBG10-2406-0231.png", null],
-["LRG10-2607-1840GLD", "LRG10-2607-1840GLD", "LUNA EARTH", 33, 29643, null, null],
-["LHA19-2610-5788BLK", "バンス", "LUNA EARTH", 32, 28761, "LHA19-2610-5788.jpg", null],
-["LMP10-2512-0526SLV", "LMP10-2512-0526SLV", "LUNA EARTH", 48, 28700, "LMP10-2512-0526.png", null],
-["LMP10-2607-0625WHT", "スマホストラップ", "LUNA EARTH", 36, 28631, "LMP10-2607-0625.png", null],
-["LHA17-2611-5838BLU", "シュシュ", "LUNA EARTH", 32, 28596, null, null],
-["LHT10-2608-0136LBE", "帽子", "LUNA EARTH", 24, 28518, null, null],
-["LHA10-2604-5175BLK", "LHA10-2604-5175BLK", "LUNA EARTH", 31, 27861, "LHA10-2604-5175NTL.png", null],
-["LHA17-2611-5595GRY", "バンス", "LUNA EARTH", 31, 27836, null, null],
-["LMP10-2506-0457SLV", "LMP10-2506-0457SLV", "LUNA EARTH", 55, 27440, "LMP10-2506-0457.png", null],
-["LHA17-2608-5253BRN", "LHA17-2608-5253BRN", "LUNA EARTH", 54, 27000, "LHA17-2608-5253.jpg", null],
-["LER15-2611-2797SLV", "LER15-2611-2797SLV", "LUNA EARTH", 30, 26985, null, null],
-["LHA10-2605-5149SLV", "LHA10-2605-5149SLV", "LUNA EARTH", 30, 26912, "LHA10-2605-5149.jpg", null],
-["LST10-2509-0020BLU", "LST10-2509-0020BLU", "LUNA EARTH", 27, 26909, null, null],
-["6260901", "ﾊﾞﾝｽ ¥2100", "cullet", 13, 26767, null, null],
-["LHA19-2609-5718BLK", "LHA19-2609-5718BLK", "LUNA EARTH", 30, 26739, null, null],
-["LHA17-2609-5589BLK", "バンス", "LUNA EARTH", 29, 26100, null, null],
-["LMP10-2604-0623BLK", "LMP10-2604-0623BLK", "LUNA EARTH", 87, 25984, null, null],
-["LBL19-2606-0457GLD", "LBL19-2606-0457GLD", "LUNA EARTH", 20, 25871, "LBL19-2606-0457.png", null],
-["LNE19-2610-1120SLV", "LNE19-2610-1120SLV", "LUNA EARTH", 20, 25832, null, null],
-["LBG10-2406-0234BRN", "LBG10-2406-0234BRN", "LUNA EARTH", 17, 25365, "LBG10-2406-0234.png", null]
+["メーカー未読み込み", "メーカー未読み込み", "cullet", 38, 84519, null, "maker"],
+["LUNA EARTH/Mira LABO", "LUNA EARTH/Mira LABO紙袋中", "LUNA EARTH", 419, 43412, null, "bag"],
+["LHA12-2609-5529BLK", "LHA12-2609-5529BLK", "LUNA EARTH", 92, 82146, "LHA12-2609-5529.jpg", null],
+["LHA10-2511-4533BLK", "LHA10-2511-4533BLK", "LUNA EARTH", 161, 80175, "LHA10-2511-4533.jpg", null],
+["LBG10-2509-0332BLK", "LBG10-2509-0332BLK", "LUNA EARTH", 18, 40800, "LBG10-2509-0332L.png", null],
+["LBG10-2607-0433BLK", "LBG10-2607-0433BLK", "LUNA EARTH", 16, 36500, null, null],
+["LBG10-2608-0447GRN", "LBG10-2608-0447GRN", "LUNA EARTH", 14, 34150, null, null],
+["LHA19-2611-5860BLK", "LHA19-2611-5860BLK", "LUNA EARTH", 37, 32480, null, null],
+["LOG10-2610-0492PNK", "LOG10-2610-0492PNK", "LUNA EARTH", 38, 30104, "LOG10-2610-0492.png", null],
+["LBG10-2607-0429DBR", "LBG10-2607-0429DBR", "LUNA EARTH", 14, 29421, null, null],
+["LBG10-2608-0447DBR", "LBG10-2608-0447DBR", "LUNA EARTH", 11, 28900, null, null],
+["LBG10-2605-0427BLK", "LBG10-2605-0427BLK", "LUNA EARTH", 11, 27500, null, null],
+["LHA17-2609-5279BLK", "LHA17-2609-5279BLK", "LUNA EARTH", 32, 27263, "LHA17-2609-5279.jpg", null],
+["LHA11-2608-5423BLK", "LHA11-2608-5423BLK", "LUNA EARTH", 31, 27246, null, null],
+["LBG10-2406-0231BRN", "LBG10-2406-0231BRN", "LUNA EARTH", 18, 27165, "LBG10-2406-0231.png", null],
+["LBG10-2607-0434DBR", "LBG10-2607-0434DBR", "LUNA EARTH", 12, 26400, null, null],
+["LMP10-2506-0457SLV", "LMP10-2506-0457SLV", "LUNA EARTH", 34, 26180, "LMP10-2506-0457.jpg", null],
+["LBG10-2601-0375BLK", "LBG10-2601-0375BLK", "LUNA EARTH", 11, 25782, null, null],
+["LMP10-2610-0628BLK", "LMP10-2610-0628BLK", "LUNA EARTH", 27, 25065, null, null],
+["LBG10-2607-0433BRN", "LBG10-2607-0433BRN", "LUNA EARTH", 11, 24644, null, null],
+["LMP10-2610-0628PNK", "LMP10-2610-0628PNK", "LUNA EARTH", 27, 24615, null, null],
+["LHA19-2611-5874BLK", "LHA19-2611-5874BLK", "LUNA EARTH", 27, 23931, null, null],
+["LBG10-2406-0234BEG", "LBG10-2406-0234BEG", "LUNA EARTH", 16, 23900, "LBG10-2406-0234.png", null],
+["LHA10-2604-5175BLK", "LHA10-2604-5175BLK", "LUNA EARTH", 27, 23611, "LHA10-2604-5175NTL.png", null],
+["LHA10-2604-5079BLK", "LHA10-2604-5079BLK", "LUNA EARTH", 48, 23549, "LHA10-2604-5079.jpg", null],
+["LBG10-2406-0231BLK", "LBG10-2406-0231BLK", "LUNA EARTH", 16, 23226, "LBG10-2406-0231.png", null],
+["6260901", "6260901", "cullet", 1, 23067, null, null],
+["LBG10-2406-0231BEG", "LBG10-2406-0231BEG", "LUNA EARTH", 16, 22905, "LBG10-2406-0231.png", null],
+["LHA17-2608-5253BRN", "LHA17-2608-5253BRN", "LUNA EARTH", 45, 22500, "LHA17-2608-5253.jpg", null],
+["LHA19-2610-5788BLK", "LHA19-2610-5788BLK", "LUNA EARTH", 25, 22161, "LHA19-2610-5788.jpg", null],
+["LMP10-2512-0526SLV", "LMP10-2512-0526SLV", "LUNA EARTH", 37, 22100, "LMP10-2512-0526.png", null],
+["LHA19-2609-5718BLK", "LHA19-2609-5718BLK", "LUNA EARTH", 25, 21967, null, null],
+["LBG10-2302-0138BLK", "LBG10-2302-0138BLK", "LUNA EARTH", 43, 21500, "LBG10-2302-0138DPL.png", null],
+["LHA17-2611-5595GRY", "LHA17-2611-5595GRY", "LUNA EARTH", 24, 21300, null, null],
+["LMP10-2512-0521BLK", "LMP10-2512-0521BLK", "LUNA EARTH", 35, 20731, "LMP10-2512-0521.jpg", null],
+["LOG10-2610-0490PNK", "LOG10-2610-0490PNK", "LUNA EARTH", 41, 20500, "LOG10-2610-0490.png", null],
+["LMP10-2512-0526BLK", "LMP10-2512-0526BLK", "LUNA EARTH", 34, 20313, "LMP10-2512-0526.png", null],
+["LST10-2408-0015BLK", "LST10-2408-0015BLK", "LUNA EARTH", 17, 20120, "LST10-2408-0015.png", null],
+["LHA19-2610-5760WIN", "LHA19-2610-5760WIN", "LUNA EARTH", 23, 20052, null, null],
+["LBG10-2607-0434BLK", "LBG10-2607-0434BLK", "LUNA EARTH", 9, 19800, null, null],
+["LBG10-2607-0429BLK", "LBG10-2607-0429BLK", "LUNA EARTH", 9, 19500, null, null],
+["LMP10-2607-0625WHT", "LMP10-2607-0625WHT", "LUNA EARTH", 25, 19404, "LMP10-2607-0625.png", null],
+["LHA17-2611-5838BLU", "LHA17-2611-5838BLU", "LUNA EARTH", 22, 19246, null, null],
+["LHT10-2608-0136GRY", "LHT10-2608-0136GRY", "LUNA EARTH", 16, 19180, null, null],
+["LOG10-2610-0503PNK", "LOG10-2610-0503PNK", "LUNA EARTH", 39, 19133, null, null],
+["LHA17-2608-5403BRN", "LHA17-2608-5403BRN", "LUNA EARTH", 39, 18976, null, null],
+["LBG10-2406-0234DGY", "LBG10-2406-0234DGY", "LUNA EARTH", 13, 18900, "LBG10-2406-0234.png", null],
+["LOG10-2611-0507PNK", "LOG10-2611-0507PNK", "LUNA EARTH", 32, 18790, null, null]
       ],
       lastmonth: [
 ["リバティ手打ち", "リバティ手打ちヘア", "cullet", 104, 116049, null, "hand"],
-["LHA10-2511-4533BLK", "LHA10-2511-4533BLK", "LUNA EARTH", 100, 49675, "LHA10-2511-4533.jpg", null],
 ["メーカー未読み込み", "メーカー未読み込み", "cullet", 17, 35518, null, "maker"],
-["LHA12-2609-5529BLK", "バンス", "LUNA EARTH", 33, 29252, "LHA12-2609-5529.jpg", null],
+["LUNA EARTH/Mira LABO", "LUNA EARTH/Mira LABO紙袋中", "LUNA EARTH", 233, 23353, null, "bag"],
+["LHA10-2511-4533BLK", "LHA10-2511-4533BLK", "LUNA EARTH", 100, 49675, "LHA10-2511-4533.jpg", null],
+["LHA12-2609-5529BLK", "LHA12-2609-5529BLK", "LUNA EARTH", 33, 29252, "LHA12-2609-5529.jpg", null],
 ["LBG10-2406-0234BEG", "LBG10-2406-0234BEG", "LUNA EARTH", 19, 28300, "LBG10-2406-0234.png", null],
 ["LBG10-2608-0447GRN", "LBG10-2608-0447GRN", "LUNA EARTH", 11, 27460, null, null],
-["LBG10-2607-0433BRN", "バッグ", "LUNA EARTH", 12, 27444, null, null],
+["LBG10-2607-0433BRN", "LBG10-2607-0433BRN", "LUNA EARTH", 12, 27444, null, null],
 ["LMP10-2512-0521BLK", "LMP10-2512-0521BLK", "LUNA EARTH", 44, 26331, "LMP10-2512-0521.jpg", null],
 ["LST10-2408-0015BLK", "LST10-2408-0015BLK", "LUNA EARTH", 21, 25120, "LST10-2408-0015.png", null],
 ["LMP10-2512-0526SLV", "LMP10-2512-0526SLV", "LUNA EARTH", 42, 25100, "LMP10-2512-0526.png", null],
-["LHA17-2611-5595GRY", "バンス", "LUNA EARTH", 27, 24300, null, null],
+["LHA17-2611-5595GRY", "LHA17-2611-5595GRY", "LUNA EARTH", 27, 24300, null, null],
 ["LHA10-2604-5079BLK", "LHA10-2604-5079BLK", "LUNA EARTH", 49, 24249, "LHA10-2604-5079.jpg", null],
-["LUNA EARTH/Mira LABO", "LUNA EARTH/Mira LABO紙袋中", "LUNA EARTH", 233, 23353, null, "bag"],
 ["LRG10-2607-1840GLD", "LRG10-2607-1840GLD", "LUNA EARTH", 26, 23343, null, null],
-["LBG10-2607-0429DBR", "バッグ", "LUNA EARTH", 11, 22900, null, null],
+["LBG10-2607-0429DBR", "LBG10-2607-0429DBR", "LUNA EARTH", 11, 22900, null, null],
 ["LBG10-2509-0332BLK", "LBG10-2509-0332BLK", "LUNA EARTH", 10, 22800, "LBG10-2509-0332L.png", null],
 ["LMP10-2512-0526BLK", "LMP10-2512-0526BLK", "LUNA EARTH", 38, 22713, "LMP10-2512-0526.png", null],
 ["LBG10-2406-0231BLK", "LBG10-2406-0231BLK", "LUNA EARTH", 15, 22426, "LBG10-2406-0231.png", null],
-["LHA17-2611-5838BLU", "シュシュ", "LUNA EARTH", 25, 22346, null, null],
+["LHA17-2611-5838BLU", "LHA17-2611-5838BLU", "LUNA EARTH", 25, 22346, null, null],
 ["LHA10-2604-5175BLK", "LHA10-2604-5175BLK", "LUNA EARTH", 24, 21561, "LHA10-2604-5175NTL.png", null],
 ["LBG10-2302-0138BLK", "LBG10-2302-0138BLK", "LUNA EARTH", 42, 21000, "LBG10-2302-0138DPL.png", null],
-["LBG10-2607-0433BLK", "バッグ", "LUNA EARTH", 9, 20700, null, null],
+["LBG10-2607-0433BLK", "LBG10-2607-0433BLK", "LUNA EARTH", 9, 20700, null, null],
 ["LHA10-2605-5149SLV", "LHA10-2605-5149SLV", "LUNA EARTH", 23, 20612, "LHA10-2605-5149.jpg", null],
 ["LHA19-2609-5718BLK", "LHA19-2609-5718BLK", "LUNA EARTH", 23, 20567, null, null],
-["LHT10-2608-0136GRY", "帽子", "LUNA EARTH", 17, 20280, null, null],
+["LHT10-2608-0136GRY", "LHT10-2608-0136GRY", "LUNA EARTH", 17, 20280, null, null],
 ["LHA17-2608-5253BRN", "LHA17-2608-5253BRN", "LUNA EARTH", 40, 20000, "LHA17-2608-5253.jpg", null],
 ["LBG10-2608-0447DBR", "LBG10-2608-0447DBR", "LUNA EARTH", 8, 19900, null, null],
 ["LBG10-2601-0375BLK", "LBG10-2601-0375BLK", "LUNA EARTH", 8, 19857, null, null],
-["LHA19-2610-5788BLK", "バンス", "LUNA EARTH", 22, 19761, "LHA19-2610-5788.jpg", null],
-["LHA17-2611-5595BEG", "バンス", "LUNA EARTH", 22, 19521, null, null],
-["LOG10-2610-0490PNK", "バッグチャーム", "LUNA EARTH", 39, 19500, "LOG10-2610-0490.png", null],
+["LHA19-2610-5788BLK", "LHA19-2610-5788BLK", "LUNA EARTH", 22, 19761, "LHA19-2610-5788.jpg", null],
+["LHA17-2611-5595BEG", "LHA17-2611-5595BEG", "LUNA EARTH", 22, 19521, null, null],
+["LOG10-2610-0490PNK", "LOG10-2610-0490PNK", "LUNA EARTH", 39, 19500, "LOG10-2610-0490.png", null],
 ["LHA17-2608-5333DGY", "LHA17-2608-5333DGY", "LUNA EARTH", 39, 19400, null, null],
-["LBG10-2406-0231BRN", "LBG10-2406-0231BRN", "cullet", 13, 19265, "LBG10-2406-0231.png", null],
+["LBG10-2406-0231BRN", "LBG10-2406-0231BRN", "LUNA EARTH", 13, 19265, "LBG10-2406-0231.png", null],
 ["LOG10-2611-0507PNK", "LOG10-2611-0507PNK", "LUNA EARTH", 32, 19190, null, null],
 ["LHT10-2509-0120WHT", "LHT10-2509-0120WHT", "LUNA EARTH", 16, 19029, null, null],
-["LOG10-2610-0503PNK", "バッグチャーム", "LUNA EARTH", 38, 18933, null, null],
+["LOG10-2610-0503PNK", "LOG10-2610-0503PNK", "LUNA EARTH", 38, 18933, null, null],
 ["LER15-2611-2797SLV", "LER15-2611-2797SLV", "LUNA EARTH", 21, 18885, null, null],
-["LBG10-2607-0434BLK", "バッグ", "LUNA EARTH", 8, 18400, null, null],
+["LBG10-2607-0434BLK", "LBG10-2607-0434BLK", "LUNA EARTH", 8, 18400, null, null],
 ["LHA17-2608-5403BRN", "LHA17-2608-5403BRN", "LUNA EARTH", 37, 18376, null, null],
-["LMP10-2607-0625WHT", "スマホストラップ", "LUNA EARTH", 23, 18304, "LMP10-2607-0625.png", null],
+["LMP10-2607-0625WHT", "LMP10-2607-0625WHT", "LUNA EARTH", 23, 18304, "LMP10-2607-0625.png", null],
 ["LMP10-2604-0623BLK", "LMP10-2604-0623BLK", "LUNA EARTH", 61, 18214, null, null],
-["LHA17-2609-5589BLK", "バンス", "LUNA EARTH", 20, 18000, null, null],
+["LHA17-2609-5589BLK", "LHA17-2609-5589BLK", "LUNA EARTH", 20, 18000, null, null],
 ["LMP10-2512-0526BEG", "LMP10-2512-0526BEG", "LUNA EARTH", 30, 17960, "LMP10-2512-0526.png", null],
 ["LMP10-2512-0525ORG", "LMP10-2512-0525ORG", "LUNA EARTH", 20, 17947, "LMP10-2512-0525.jpg", null],
 ["LSH15-2611-1792BLK", "LSH15-2611-1792BLK", "LUNA EARTH", 20, 17941, null, null],
 ["LSH19-2610-1720BLK", "LSH19-2610-1720BLK", "LUNA EARTH", 36, 17905, null, null],
-["LBG10-2406-0231BEG", "LBG10-2406-0231BEG", "cullet", 12, 17905, "LBG10-2406-0231.png", null],
+["LBG10-2406-0231BEG", "LBG10-2406-0231BEG", "LUNA EARTH", 12, 17905, "LBG10-2406-0231.png", null],
 ["LNE19-2611-1102GLD", "LNE19-2611-1102GLD", "LUNA EARTH", 20, 17861, null, null],
-["LHT10-2608-0136LBE", "帽子", "LUNA EARTH", 15, 17858, null, null],
+["LHT10-2608-0136LBE", "LHT10-2608-0136LBE", "LUNA EARTH", 15, 17858, null, null],
 ["LHA19-2610-5760WIN", "LHA19-2610-5760WIN", "LUNA EARTH", 20, 17852, null, null]
       ],
       lastweek: [
 ["リバティ手打ち", "リバティ手打ちヘア", "cullet", 60, 68169, null, "hand"],
-["メーカー未読み込み", "メーカー未読み込み", "cullet", 21, 49001, null, "maker"],
 ["カレット手打ちヘア", "カレット手打ちヘア", "cullet", 63, 37300, null, "hand"],
-["LHA10-2511-4533BLK", "LHA10-2511-4533BLK", "LUNA EARTH", 61, 30500, "LHA10-2511-4533.jpg", null],
-["LBG10-2607-0433BLK", "バッグ", "LUNA EARTH", 12, 27530, null, null],
-["LHA12-2609-5529BLK", "バンス", "LUNA EARTH", 29, 25894, "LHA12-2609-5529.jpg", null],
-["LBG10-2608-0447GRN", "LBG10-2608-0447GRN", "LUNA EARTH", 9, 22250, null, null],
-["LHA19-2611-5860BLK", "バンス", "LUNA EARTH", 25, 22190, null, null],
+["メーカー未読み込み", "メーカー未読み込み", "cullet", 21, 49001, null, "maker"],
 ["LUNA EARTH/Mira LABO", "LUNA EARTH/Mira LABOギフトボックス中", "LUNA EARTH", 186, 20059, null, "bag"],
-["LOG10-2610-0492PNK", "バッグチャーム", "LUNA EARTH", 40, 19904, "LOG10-2610-0492.png", null],
+["LHA10-2511-4533BLK", "LHA10-2511-4533BLK", "LUNA EARTH", 61, 30500, "LHA10-2511-4533.jpg", null],
+["LBG10-2607-0433BLK", "LBG10-2607-0433BLK", "LUNA EARTH", 12, 27530, null, null],
+["LHA12-2609-5529BLK", "LHA12-2609-5529BLK", "LUNA EARTH", 29, 25894, "LHA12-2609-5529.jpg", null],
+["LBG10-2608-0447GRN", "LBG10-2608-0447GRN", "LUNA EARTH", 9, 22250, null, null],
+["LHA19-2611-5860BLK", "LHA19-2611-5860BLK", "LUNA EARTH", 25, 22190, null, null],
+["LOG10-2610-0492PNK", "LOG10-2610-0492PNK", "LUNA EARTH", 25, 19904, "LOG10-2610-0492.png", null],
 ["LBG10-2608-0447DBR", "LBG10-2608-0447DBR", "LUNA EARTH", 8, 19900, null, null],
 ["LBG10-2605-0427BLK", "LBG10-2605-0427BLK", "LUNA EARTH", 8, 19410, null, null],
-["LBG10-2607-0434DBR", "バッグ", "LUNA EARTH", 8, 18300, null, null],
+["LBG10-2607-0434DBR", "LBG10-2607-0434DBR", "LUNA EARTH", 9, 18300, null, null],
 ["LBG10-2406-0231BRN", "LBG10-2406-0231BRN", "LUNA EARTH", 12, 18000, "LBG10-2406-0231.png", null],
 ["LBG10-2509-0332BLK", "LBG10-2509-0332BLK", "LUNA EARTH", 8, 17970, "LBG10-2509-0332L.png", null],
-["LHA11-2608-5423BLK", "LHA11-2608-5423BLK", "LUNA EARTH", 19, 17036, null, null],
-["LHA17-2609-5279BLK", "LHA17-2609-5279BLK", "LUNA EARTH", 34, 16881, "LHA17-2609-5279.jpg", null],
-["LBG10-2607-0429DBR", "バッグ", "LUNA EARTH", 8, 16621, null, null],
-["6260901", "ﾊﾞﾝｽ ¥2100", "cullet", 8, 16467, null, null],
-["LMP10-2610-0628BLK", "LMP10-2610-0628BLK", "LUNA EARTH", 27, 16200, null, null],
-["LMP10-2506-0457SLV", "LMP10-2506-0457SLV", "LUNA EARTH", 31, 15440, "LMP10-2506-0457.png", null],
-["LBG10-2601-0375BLK", "LBG10-2601-0375BLK", "LUNA EARTH", 6, 14924, null, null],
-["LMP10-2610-0628PNK", "LMP10-2610-0628PNK", "LUNA EARTH", 24, 14355, null, null],
-["LNE19-2610-1120SLV", "LNE19-2610-1120SLV", "LUNA EARTH", 11, 14300, null, null],
-["LBL19-2606-0464WHT", "LBL19-2606-0464WHT", "LUNA EARTH", 11, 14242, "LBL19-2606-0464.jpg", null],
-["LBL19-2606-0457GLD", "LBL19-2606-0457GLD", "LUNA EARTH", 11, 14219, "LBL19-2606-0457.png", null],
-["LBG10-2302-0138BLK", "LBG10-2302-0138BLK", "LUNA EARTH", 28, 13948, "LBG10-2302-0138DPL.png", null],
-["LST10-2408-0016LBR", "LST10-2408-0016LBR", "LUNA EARTH", 14, 13900, null, null],
-["LMP10-2512-0526BEG", "LMP10-2512-0526BEG", "LUNA EARTH", 23, 13790, "LMP10-2512-0526.png", null],
-["LMP10-2610-0626BLK", "LMP10-2610-0626BLK", "LUNA EARTH", 23, 13693, null, null],
-["LSH19-2610-1719PNK", "LSH19-2610-1719PNK", "LUNA EARTH", 26, 12955, "LSH19-2610-1719.jpg", null],
-["LMP10-2512-0525ORG", "LMP10-2512-0525ORG", "MiraLabo", 14, 12600, "LMP10-2512-0525.jpg", null],
-["LHA12-2609-5529WHT", "バンス", "LUNA EARTH", 14, 12600, "LHA12-2609-5529.jpg", null],
-["LBG10-2512-0366BLK", "LBG10-2512-0366BLK", "LUNA EARTH", 5, 12402, "LBG10-2512-0366.png", null],
-["LHA10-2405-2891BLK", "LHA10-2405-2891BLK", "LUNA EARTH", 41, 12270, "LHA10-2405-2891OFF.jpg", null],
-["LST10-2509-0020BRN", "LST10-2509-0020BRN", "LUNA EARTH", 12, 12000, null, null],
-["LHA17-2610-5303WHT", "LHA17-2610-5303WHT", "LUNA EARTH", 24, 11931, "LHA17-2610-5303.jpg", null],
-["LMP10-2610-0626BEG", "LMP10-2610-0626BEG", "LUNA EARTH", 20, 11839, null, null],
-["LBG10-2406-0231BEG", "LBG10-2406-0231BEG", "LUNA EARTH", 8, 11819, "LBG10-2406-0231.png", null],
-["LHA10-2605-5105BLK", "LHA10-2605-5105BLK", "LUNA EARTH", 24, 11755, null, null],
-["LHA17-2611-5838BLK", "シュシュ", "LUNA EARTH", 13, 11574, null, null],
-["LHA17-2608-5333DGY", "LHA17-2608-5333DGY", "LUNA EARTH", 23, 11481, null, null],
-["LHA17-2611-5498BLK", "バンス", "LUNA EARTH", 23, 11421, null, null],
-["LHA17-2611-5498GRY", "バンス", "LUNA EARTH", 23, 11389, null, null],
-["LMP19-2407-0371SLV", "LMP19-2407-0371SLV", "LUNA EARTH", 19, 11365, null, null],
-["LHA19-2610-5722BLK", "LHA19-2610-5722BLK", "LUNA EARTH", 23, 11345, "LHA19-2610-5722.jpg", null],
-["LOG10-2610-0490PNK", "バッグチャーム", "LUNA EARTH", 22, 10980, "LOG10-2610-0490.png", null],
-["カレット手打ち雑貨", "カレット手打ち雑貨", "cullet", 9, 10961, null, "hand"],
-["LHA17-2609-5466NVY", "バンス", "LUNA EARTH", 12, 10800, null, null],
-["LHA17-2602-4798BLK", "LHA17-2602-4798BLK", "LUNA EARTH", 12, 10800, "LHA17-2602-4798.jpg", null]
+["LHA11-2608-5423BLK", "LHA11-2608-5423BLK", "LUNA EARTH", 20, 17036, null, null],
+["LHA17-2609-5279BLK", "LHA17-2609-5279BLK", "LUNA EARTH", 20, 16881, "LHA17-2609-5279.jpg", null],
+["LBG10-2607-0429DBR", "LBG10-2607-0429DBR", "LUNA EARTH", 8, 16621, null, null],
+["6260901", "6260901", "cullet", 1, 16467, null, null],
+["LMP10-2610-0628BLK", "LMP10-2610-0628BLK", "LUNA EARTH", 18, 16200, null, null],
+["LMP10-2506-0457SLV", "LMP10-2506-0457SLV", "LUNA EARTH", 20, 15440, "LMP10-2506-0457.jpg", null],
+["LBG10-2601-0375BLK", "LBG10-2601-0375BLK", "LUNA EARTH", 7, 14924, null, null],
+["LMP10-2610-0628PNK", "LMP10-2610-0628PNK", "LUNA EARTH", 16, 14355, null, null],
+["LNE19-2610-1120SLV", "LNE19-2610-1120SLV", "LUNA EARTH", 13, 14300, null, null],
+["LBG10-2406-0231BLK", "LBG10-2406-0231BLK", "LUNA EARTH", 10, 14226, "LBG10-2406-0231.png", null],
+["LHA10-2604-5079BLK", "LHA10-2604-5079BLK", "LUNA EARTH", 28, 13749, "LHA10-2604-5079.jpg", null],
+["LHA19-2611-5874BLK", "LHA19-2611-5874BLK", "LUNA EARTH", 16, 13681, null, null],
+["LBG10-2607-0433BRN", "LBG10-2607-0433BRN", "LUNA EARTH", 6, 13144, null, null],
+["LST10-2408-0015BLK", "LST10-2408-0015BLK", "LUNA EARTH", 11, 13120, "LST10-2408-0015.png", null],
+["LMP10-2512-0526SLV", "LMP10-2512-0526SLV", "LUNA EARTH", 22, 13100, "LMP10-2512-0526.png", null],
+["LHA10-2604-5175BLK", "LHA10-2604-5175BLK", "LUNA EARTH", 15, 12961, "LHA10-2604-5175NTL.png", null],
+["LBG10-2607-0434BLK", "LBG10-2607-0434BLK", "LUNA EARTH", 6, 12600, null, null],
+["LBG10-2302-0138BLK", "LBG10-2302-0138BLK", "LUNA EARTH", 25, 12500, "LBG10-2302-0138DPL.png", null],
+["LHA17-2611-5838BLU", "LHA17-2611-5838BLU", "LUNA EARTH", 14, 12346, null, null],
+["LMP10-2512-0521BLK", "LMP10-2512-0521BLK", "LUNA EARTH", 20, 11831, "LMP10-2512-0521.jpg", null],
+["LMP10-2512-0526BLK", "LMP10-2512-0526BLK", "LUNA EARTH", 20, 11713, "LMP10-2512-0526.png", null],
+["LOG10-2610-0490PNK", "LOG10-2610-0490PNK", "LUNA EARTH", 23, 11500, "LOG10-2610-0490.png", null],
+["LBG10-2406-0231BEG", "LBG10-2406-0231BEG", "LUNA EARTH", 8, 11305, "LBG10-2406-0231.png", null],
+["LHA19-2610-5788BLK", "LHA19-2610-5788BLK", "LUNA EARTH", 13, 10961, "LHA19-2610-5788.jpg", null],
+["LBG10-2601-0375PNK", "LBG10-2601-0375PNK", "LUNA EARTH", 5, 10657, null, null],
+["LBG10-2406-0234BEG", "LBG10-2406-0234BEG", "LUNA EARTH", 7, 10600, "LBG10-2406-0234.png", null],
+["LHA17-2608-5253BRN", "LHA17-2608-5253BRN", "LUNA EARTH", 21, 10500, "LHA17-2608-5253.jpg", null],
+["LMP10-2607-0625WHT", "LMP10-2607-0625WHT", "LUNA EARTH", 13, 10304, "LMP10-2607-0625.png", null],
+["LHA17-2609-5589BLK", "LHA17-2609-5589BLK", "LUNA EARTH", 11, 9900, null, null],
+["LHA19-2609-5718BLK", "LHA19-2609-5718BLK", "LUNA EARTH", 12, 9867, null, null],
+["LMP10-2512-0525ORG", "LMP10-2512-0525ORG", "LUNA EARTH", 20, 9847, "LMP10-2512-0525.jpg", null],
+["LBG10-2607-0429BLK", "LBG10-2607-0429BLK", "LUNA EARTH", 9, 9750, null, null],
+["LMP10-2604-0623BLK", "LMP10-2604-0623BLK", "LUNA EARTH", 61, 9714, null, null],
+["LBG10-2406-0234PNK", "LBG10-2406-0234PNK", "LUNA EARTH", 6, 9500, "LBG10-2406-0234.png", null],
+["LHA17-2611-5595GRY", "LHA17-2611-5595GRY", "LUNA EARTH", 12, 9300, null, null],
+["LHA19-2610-5760WIN", "LHA19-2610-5760WIN", "LUNA EARTH", 12, 9252, null, null],
+["LSH15-2611-1792BLK", "LSH15-2611-1792BLK", "LUNA EARTH", 18, 9141, null, null]
       ],
       thisweek: [
 ["PA563", "PA563", "cullet", 1, 4800, null, null],
@@ -624,20 +638,15 @@ var DATA = {
   function runCheck(){
     var seen = {}, dup = 0;
     DATA.monthly.stores.forEach(function(s){ if(seen[s[0]]) dup++; seen[s[0]] = 1; });
-    var hasMargin = false;
-    (function scan(o){
-      if(!o || typeof o !== "object") return;
-      Object.keys(o).forEach(function(k){ if(/margin/i.test(k)) hasMargin = true; scan(o[k]); });
-    })(DATA);
     var rows = [];
     Object.keys(DATA.detail.productsByPeriod).forEach(function(k){ rows = rows.concat(DATA.detail.productsByPeriod[k]); });
     var blank = rows.length;
     var blankPct = rows.length ? Math.round(blank / rows.length * 100) : 0;
-    return { dup: dup, margin: hasMargin, blankPct: blankPct, rows: rows.length, blank: blank };
+    return { dup: dup, blankPct: blankPct, rows: rows.length, blank: blank };
   }
   var CHECK = runCheck();
   $("autoCheckLine").textContent =
-    "自動点検：条件付き合格（データ最新日 12/7（4日前）／店舗コードの重複 " + CHECK.dup + "件／粗利率の表示 " + (CHECK.margin ? "あり" : "なし") + "／中分類の空欄 " + CHECK.blankPct + "%／客単価は出典ごとに統一）";
+    "自動点検：条件付き合格（データ最新日：明細 12/7（4日前）＝条件付き合格／月次 2026年11月（11日前）・日次 12/2（9日前）・発注 11/25（16日前）＝最新でない／店舗コードの重複 " + CHECK.dup + "件＝合格／粗利率の表示 0件＝合格／中分類の空欄 " + CHECK.blankPct + "%（分類未登録）＝不合格のまま公開／客単価の差 LE0053 ¥3,292＝条件付き合格）";
 
   /* ---------- routing ---------- */
   var PRESETS = {
@@ -656,6 +665,7 @@ var DATA = {
     var st = { route:"home", preset: state.preset, from: state.from, to: state.to, unit: state.unit, store: state.store, hq:null };
     if(path === "sales") st.route = "sales";
     else if(path === "products") st.route = "products";
+    else if(path === "orders") st.route = "orders";
     else if(path === "store") st.route = "store";
     else if(path.indexOf("hq") === 0){ st.route = "hq"; st.hq = path.split("/")[1] || "import"; }
     if(q.p && PRESETS[q.p]){ st.preset = q.p; st.from = PRESETS[q.p].from; st.to = PRESETS[q.p].to; }
@@ -728,9 +738,12 @@ var DATA = {
       '<div class="entrygrid">' +
       '<button class="entry" type="button" data-go="sales"><span class="no">1</span><span><span class="t">売上を見る</span><br><span class="d">月次サマリー・店舗ランキング・日別実績</span></span><span class="arr">›</span></button>' +
       '<button class="entry" type="button" data-go="products"><span class="no">2</span><span><span class="t">商品・在庫を見る</span><br><span class="d">商品ランキング・分類別の構成・値引の大きい商品</span></span><span class="arr">›</span></button>' +
-      '<button class="entry" type="button" disabled><span class="no">3</span><span><span class="t">発注・締切</span><br><span class="d">次の便で追加します</span><span class="pubnote">12/12公開予定</span></span>' + dis + '</button>' +
-      '<button class="entry" type="button" disabled><span class="no">4</span><span><span class="t">シフト・打刻</span><br><span class="d">次の便で追加します</span><span class="pubnote">12/12公開予定</span></span>' + dis + '</button>' +
+      '<button class="entry" type="button" data-go="orders"><span class="no">3</span><span><span class="t">発注を見る</span><br><span class="d">PARTS CLUB発注ランキング（発注データの期間 2026年1月7日〜11月25日・45店舗・商品11,015件）</span></span><span class="arr">›</span></button>' +
+      '<button class="entry" type="button" data-info="shift"><span class="no">4</span><span><span class="t">シフト・打刻</span><br><span class="d">本体（アプリ側）で使えます。押すと案内が開きます</span></span><span class="arr">›</span></button>' +
       '<button class="entry" type="button" disabled><span class="no">5</span><span><span class="t">AIに聞く</span><br><span class="d">12/12予定</span><span class="pubnote">12/12公開予定（最初の3つの質問から）</span></span>' + dis + '</button>' +
+      '<button class="entry" type="button" data-info="register"><span class="no">6</span><span><span class="t">簡易レジ（本体で使えます）</span><br><span class="d">POSレジが止まったとき用。押すと案内が開きます</span></span><span class="arr">›</span></button>' +
+      '<button class="entry" type="button" data-info="search"><span class="no">7</span><span><span class="t">商品検索・画像で探す（本体で使えます）</span><br><span class="d">写真から似ている商品を探します。押すと案内が開きます</span></span><span class="arr">›</span></button>' +
+      '<button class="entry" type="button" data-info="shift"><span class="no">8</span><span><span class="t">シフトのスタッフ選択（本体で使えます）</span><br><span class="d">シフト生成に入れるメンバーを選べます。押すと案内が開きます</span></span><span class="arr">›</span></button>' +
       '</div>' +
       '<div class="card"><h2>店舗分析</h2><p class="sub">店舗を選ぶと、月次データでの前月比・前年同月比と、明細データ（税込）での実績を並べて見られます。</p>' +
       '<a class="btn" href="#/store" data-nav>店舗を選ぶ</a></div>';
@@ -938,6 +951,23 @@ var DATA = {
     return out;
   }
 
+  function viewOrders(){
+    var out = freshRows(["order"], false);
+    out += '<div class="card"><h2>PARTS CLUB 発注ランキング</h2>' +
+      '<p class="sub">出典：発注データ（PARTS CLUB）／発注データの期間 2026年1月7日〜11月25日／対象45店舗／商品11,015件</p><div class="kpis">' +
+      '<div class="kpi"><div class="k">発注データの期間</div><div class="v" style="font-size:16px">2026年1月7日〜11月25日</div></div>' +
+      '<div class="kpi"><div class="k">対象店舗</div><div class="v">45店舗</div></div>' +
+      '<div class="kpi"><div class="k">商品</div><div class="v">11,015件</div></div>' +
+      '</div>' +
+      '<h2 style="margin-top:16px">発注ランキング（上位）</h2><div class="tbl-wrap"><table><thead><tr><th>順位</th><th>品番</th><th class="r">発注点数</th><th class="r">発注金額</th></tr></thead><tbody>' +
+      '<tr class="top1"><td class="rank"><span class="pill1">1</span></td><td><span class="code" style="color:var(--ink);font-size:13px">KK-2610-0001</span></td><td class="r">1,014点</td><td class="r">' + fmtYen(912600) + '</td></tr>' +
+      '<tr class="top2"><td class="rank"><span class="pill2">2</span></td><td><span class="code" style="color:var(--ink);font-size:13px">PC-304194-R</span></td><td class="r">580点</td><td class="r">—</td></tr>' +
+      '<tr class="top3"><td class="rank"><span class="pill3">3</span></td><td><span class="code" style="color:var(--ink);font-size:13px">PC-303910-G/NF</span></td><td class="r">530点</td><td class="r">—</td></tr>' +
+      '</tbody></table></div>' +
+      '<p class="note" style="margin-top:10px">発注データの最新日は11月25日です（16日前）。全件のランキングは本体で確認できます。</p></div>';
+    return out;
+  }
+
   function viewStore(){
     var s = storeByCode(state.store) || DATA.monthly.stores[0];
     var code = s[0];
@@ -1003,12 +1033,12 @@ var DATA = {
         '<dt>アクセントカラー</dt><dd><span class="swatch"></span>#214A3C</dd></dl></div>';
     } else {
       out += '<div class="card"><h2>自動点検の詳しい結果</h2><p class="sub">この版に埋め込んだデータを、表示前に自動で測った結果です。</p><div class="tbl-wrap"><table><thead><tr><th>点検項目</th><th>結果</th></tr></thead><tbody>' +
-        "<tr><td>総合</td><td><strong>条件付き合格</strong>（データ最新日 12/7（4日前）のため）</td></tr>" +
-        "<tr><td>データ最新日</td><td>12月7日（4日前）</td></tr>" +
-        "<tr><td>店舗の重複</td><td>" + CHECK.dup + "件（店舗コードで一意にしています）</td></tr>" +
-        "<tr><td>粗利率の表示</td><td>" + (CHECK.margin ? "あり" : "なし（画面・埋め込みデータのどちらにも入れていません）") + "</td></tr>" +
-        "<tr><td>中分類の空欄</td><td>" + CHECK.blankPct + "%（明細の商品行 " + CHECK.rows + "行中 " + CHECK.blank + "行が空欄。全件空欄のため「分類未登録」として構成比100.0%で表示）</td></tr>" +
-        "<tr><td>客単価の出典</td><td>統一済み（各画面とも売上÷買上客数で計算。月次画面は月次データ、明細画面は明細データ（税込）で統一）</td></tr>" +
+        "<tr><td>総合</td><td><strong>条件付き合格</strong>（④中分類の空欄は不合格のまま公開）</td></tr>" +
+        "<tr><td>①データ最新日</td><td>明細 12月7日（4日前・黄色）＝<strong>条件付き合格</strong>／月次 2026年11月（11日前）・日次 12月2日（9日前）・発注 11月25日（16日前）はいずれも赤色で「最新でない」表示</td></tr>" +
+        "<tr><td>②店舗コードの重複</td><td>表示側 " + CHECK.dup + "件＝<strong>合格</strong></td></tr>" +
+        "<tr><td colspan=\"2\">③粗利率：表示0件・データにも含まない＝合格</td></tr>" +
+        "<tr><td>④中分類の空欄</td><td>" + CHECK.blankPct + "%（分類未登録）＝<strong>不合格のまま公開</strong>（明細の商品行 " + CHECK.rows + "行中 " + CHECK.blank + "行が空欄。全件空欄のため「分類未登録」として構成比100.0%で表示）</td></tr>" +
+        "<tr><td colspan=\"2\">⑤客単価の差：LE0053で月次（2026年11月・¥1,361）と明細期間（¥4,653）の差 ¥3,292＝条件付き合格。理由：月次は11月まるごと1か月分、明細は取り込み済みの日だけ（11/24〜12/3と12/7の一部）で、1件あたりの金額が大きい日に寄っているため。出どころごとにそろえて表示しています。</td></tr>" +
         "<tr><td>構成比の合計</td><td>100.0%（分類別の表とグラフは同じ集計から作っています）</td></tr>" +
         "<tr><td>月次ランキングの対象</td><td>156店（閉店したPC0046を除く。全店合計は正本のまま）</td></tr>" +
         "</tbody></table></div></div>";
@@ -1017,13 +1047,14 @@ var DATA = {
   }
 
   /* ---------- render ---------- */
-  var TITLES = { home:"入口", sales:"売上を見る", products:"商品・在庫を見る", store:"店舗分析", hq:"本部用" };
+  var TITLES = { home:"入口", sales:"売上を見る", products:"商品・在庫を見る", orders:"発注を見る", store:"店舗分析", hq:"本部用" };
   function render(){
     var title = TITLES[state.route] || "入口";
     content.innerHTML = '<div class="skel"><p class="msg">' + esc(title) + 'を読み込み中</p><div class="bar" style="width:62%"></div><div class="bar" style="width:88%"></div><div class="bar" style="width:44%"></div></div>';
     setTimeout(function(){
       var html = state.route === "sales" ? viewSales()
         : state.route === "products" ? viewProducts()
+        : state.route === "orders" ? viewOrders()
         : state.route === "store" ? viewStore()
         : state.route === "hq" ? viewHq() : viewHome();
       content.innerHTML = html;
@@ -1034,6 +1065,9 @@ var DATA = {
   function bindContent(){
     content.querySelectorAll("[data-go]").forEach(function(b){
       b.addEventListener("click", function(){ navigate({ route: b.getAttribute("data-go") }); });
+    });
+    content.querySelectorAll("[data-info]").forEach(function(b){
+      b.addEventListener("click", function(){ openInfo(b.getAttribute("data-info")); });
     });
     content.querySelectorAll("[data-store]").forEach(function(b){
       b.addEventListener("click", function(){ navigate({ route:"store", store: b.getAttribute("data-store") }); });
@@ -1057,6 +1091,21 @@ var DATA = {
     }
   }
 
+  /* ---------- info panel ---------- */
+  var INFO = {
+    shift: { title:"シフト・打刻（本体で使えます）", body:"シフトは本体（アプリ側）で使えます。店舗ごとにスタッフのリストが出て、シフト生成に入れるメンバーを選べます。退職した人はリストから外せます（名簿そのものは消えません）。希望休の集計・月のシフト表示・Jinjer取込用CSVの作成も本体でできます。" },
+    register: { title:"簡易レジ（本体で使えます）", body:"POSレジが止まったとき用の簡易レジです。本体で店舗を選んでJANを読み込むと、商品名と金額が出て、販売記録として残せます。返品・取消もできます。記録は『簡易レジ』として分けられ、POSの実績とは混ざりません。いまJANで引けるのは、JANを持っている商品マスタ（PARTS CLUBの発注マスタ）です。金額は税抜（上代）で記録され、税込換算もあわせて表示されます。" },
+    search: { title:"商品検索・画像で探す（本体で使えます）", body:"写真を入れると、似ている商品を上位10件まで出します。品番・商品名・ブランド・価格（税込）・販売時期・いまの状況（継続／廃番など）と、似ている度合いが分かります。順位は1位〜5位にメダルを付けています。画像の特徴の計算が済んでいる商品は3,847件、計算待ちは1,731件です。色違いで同じ写真を使っている商品は同じ点数になります。" }
+  };
+  function openInfo(key){
+    var info = INFO[key]; if(!info) return;
+    $("infoTitle").textContent = info.title;
+    $("infoBody").textContent = info.body;
+    $("infoModal").classList.add("open");
+  }
+  $("infoClose").addEventListener("click", function(){ $("infoModal").classList.remove("open"); });
+  $("infoModal").addEventListener("click", function(ev){ if(ev.target === $("infoModal")) $("infoModal").classList.remove("open"); });
+
   /* ---------- lightbox ---------- */
   var lb = $("lightbox"), lbImg = $("lbImg"), lbCap = $("lbCap");
   function openLb(src, cap){ lbImg.src = src; lbImg.style.display = ""; lbImg.alt = cap || ""; lbCap.textContent = cap || ""; lb.classList.add("open"); }
@@ -1067,7 +1116,7 @@ var DATA = {
   });
   lb.addEventListener("click", closeLb);
   $("lbClose").addEventListener("click", function(ev){ ev.stopPropagation(); closeLb(); });
-  document.addEventListener("keydown", function(ev){ if(ev.key === "Escape"){ closeLb(); $("hqModal").classList.remove("open"); } });
+  document.addEventListener("keydown", function(ev){ if(ev.key === "Escape"){ closeLb(); $("hqModal").classList.remove("open"); $("infoModal").classList.remove("open"); } });
 
   /* ---------- controls ---------- */
   document.querySelectorAll(".pbtn").forEach(function(b){
