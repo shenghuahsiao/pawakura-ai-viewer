@@ -522,6 +522,23 @@
     .condbar #condText{white-space:normal;overflow-wrap:anywhere;font-size:12.5px;line-height:1.45}
     .b11fresh{white-space:normal;overflow-wrap:anywhere;font-size:11.5px;line-height:1.45}
   }
+
+  /* ---------- B-20261212-01 ---------- */
+  .b12a-notice{max-width:1180px;margin:10px auto 0;padding:0 12px;width:100%;box-sizing:border-box}
+  .b12a-head{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:8px 12px;background:#FFF3CD;border:1px solid #E3C565;border-radius:8px;color:#6B5518;font-weight:800;font-size:13.5px;cursor:pointer;text-align:left;box-sizing:border-box}
+  .b12a-notice.open .b12a-head{border-radius:8px 8px 0 0}
+  .b12a-headtxt{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .b12a-arrow{flex:none}
+  .b12a-body{background:#FFF8E1;border:1px solid #E3C565;border-top:none;border-radius:0 0 8px 8px;padding:10px 12px;color:#4A3F14;font-size:13.5px;line-height:1.7}
+  .b12a-body .b12a-item{margin:0 0 6px}
+  .b12a-body .b12a-item:last-child{margin-bottom:0}
+  .b12a-body ul{margin:4px 0 0;padding-left:20px}
+  html[data-theme="dark"] .b12a-head{background:#3D3625;color:#E8CF8F;border-color:#6B5E2E}
+  html[data-theme="dark"] .b12a-body{background:#2E2A1C;color:#E8CF8F;border-color:#6B5E2E}
+  @media(max-width:480px){
+    .b12a-head{font-size:12.5px}
+    .b12a-body{font-size:12.5px}
+  }
 </style>
 </head>
 <body>
@@ -594,6 +611,10 @@
       </nav>
       <div class="maincol">
 
+    <div class="b12a-notice" id="b12aNotice" style="display:none">
+      <button class="b12a-head" type="button" id="b12aHead" aria-expanded="false"><span class="b12a-headtxt" id="b12aHeadTxt">注意があります</span><span class="b12a-arrow" id="b12aArrow">▼</span></button>
+      <div class="b12a-body" id="b12aBody" style="display:none"></div>
+    </div>
     <div class="periodbar" id="periodBar">
       <span class="lab">期間</span>
       <button class="pbtn" type="button" data-preset="all">全期間</button>
@@ -625,9 +646,9 @@
     <main class="content" id="content" aria-live="polite"><div class="card b12-skel" aria-hidden="true"><h2>読み込み中</h2><div class="b11-nums"><div class="b11-num"><div class="k">期間の売上</div><div class="v">…</div></div><div class="b11-num"><div class="k">前の期間との差</div><div class="v">…</div></div><div class="b11-num"><div class="k">客数</div><div class="v">…</div></div></div><div class="skbar"></div><div class="skbar" style="width:72%"></div><p class="note">まず画面の枠を出し、数字が入っても形が組み直されないようにしています。</p></div></main>
 
     <footer class="build">
-      <div>ビルド番号 B-20261211-19・公開 12月11日 22:22</div>
+      <div>ビルド番号 B-20261212-01・公開 12月12日 04:35</div>
       <div id="dataLine">データ更新：<span id="dataStamp">読み込み中</span>・データ最新日 12月10日（明細） <span class="note">（データ側の更新時刻です。ビルド番号とは別に表示しています）</span></div>
-      <details class="chk"><summary>自動点検の結果（タップで開く）</summary><div id="autoCheckLine">自動点検：条件付き合格（データ最新日：明細 12/10（1日前）＝条件付き合格／月次 2026年11月（11日前）・日次 12/2（9日前）・発注 11/25（16日前）＝最新でない／店舗コードの重複 0件＝合格／粗利率の表示 0件＝合格／中分類の空欄の割合は自動点検の結果を表示／客単価の差 LE0053 ¥8,688＝条件付き合格）</div></details>
+      <details class="chk"><summary>自動点検の結果（タップで開く）</summary><div id="autoCheckLine">自動点検：条件付き合格（データ最新日：明細 12/10（1日前）＝条件付き合格／月次 2026年11月（11日前）・日次 12/2（9日前）・発注 11/25（16日前）＝最新でない／店舗コードの重複 0件＝合格／粗利率の表示 0件＝合格／中分類の空欄の割合は自動点検の結果を表示／客単価の差 LE0053 ¥6,812＝条件付き合格）</div></details>
     </footer>
       </div>
     </div>
@@ -892,7 +913,7 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
   }
   var CHECK = runCheck();
   $("autoCheckLine").textContent =
-    "自動点検：条件付き合格（データ最新日：明細 12/10（1日前）＝条件付き合格／月次 2026年11月（11日前）・日次 12/2（9日前）・発注 11/25（16日前）＝最新でない／店舗コードの重複 " + CHECK.dup + "件＝合格／粗利率の表示 0件＝合格／中分類の空欄 " + CHECK.blankPct + "%（正式・推定のどちらも付いていない割合）＝" + (CHECK.blankPct < 10 ? "合格" : "不合格のまま公開") + "／客単価の差 LE0053 ¥8,688＝条件付き合格）";
+    "自動点検：条件付き合格（データ最新日：明細 12/10（1日前）＝条件付き合格／月次 2026年11月（11日前）・日次 12/2（9日前）・発注 11/25（16日前）＝最新でない／店舗コードの重複 " + CHECK.dup + "件＝合格／粗利率の表示 0件＝合格／中分類の空欄 " + CHECK.blankPct + "%（正式・推定のどちらも付いていない割合）＝" + (CHECK.blankPct < 10 ? "合格" : "不合格のまま公開") + "／客単価の差 LE0053 ¥6,812＝条件付き合格）";
   /* データ側の更新時刻（ビルド番号とは別に出す。2時間以上更新がなければ黄色で知らせる） */
   (function(){
     var el = $("dataStamp");
@@ -2844,7 +2865,7 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
 
   /* ================= B-20261211-09 追加機能 ================= */
   var B09 = (DATA && DATA.b09) || { diffs: [], stockout: {}, stockoutNote: "", weekdays: {} };
-  var B09_BUILD = "B-20261211-19";
+  var B09_BUILD = "B-20261212-01";
   var B09_CMPKEYS = ["m26", "m25", "dall", "dlm", "dlw", "dtw"];
 
   function b09md(iso) { var p = String(iso).split("-"); return Number(p[1]) + "/" + Number(p[2]); }
@@ -5918,6 +5939,96 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
   }
   var __b19OrigMorning = b08MorningHtml;
   b08MorningHtml = function () { return b19NewsHtml() + __b19OrigMorning(); };
+
+  /* ---------- B-20261212-01 注意表示（1行まとめ＋タップで展開） ----------
+     並び順：数字に影響する注意（12/5入れ直し中・データの新しさ）を先に、情報としての注意（中分類の空欄・客単価の差）を後に。
+     畳んだ1行には「注意が○件あります（最も重要な注意の短い見出し）」を出し、件数と見出しは出ている注意から毎回組み立てる。 */
+  var B12A_BUILD = "B-20261212-01";
+  /* 12/5の明細の状態の判定：data.js に日ごとの明細行数が入るようになったら、その印（detail.partial 等）を優先する。
+     現行の data.js（生成 2026-12-11 22:06）にはその印が無いため、本体側の実測（2026-12-12 04:01：12/5は伝票539件・明細6,612行の部分状態）を
+     この data.js の生成時刻に結びつけて持つ。data.js が新しい生成に差し替われば、この実測は使われなくなり、注意は自動で消える。 */
+  var B12A_DATA_GEN = "2026-12-11T22:06:06+09:00";
+  var B12A_PARTIAL_DAYS = { "2026-12-05": true };
+  function b12aDayIncomplete(ds){
+    if(typeof DATA === "undefined") return false;
+    if(DATA.detail && DATA.detail.partial && DATA.detail.partial[ds]) return true;
+    if(DATA.dayState && DATA.dayState[ds] === "partial") return true;
+    if(DATA.meta && DATA.meta.updatedAt === B12A_DATA_GEN && B12A_PARTIAL_DAYS[ds]) return true;
+    return false;
+  }
+  function b12aNextDay(ds){ var d = parseD(ds); d.setDate(d.getDate() + 1); return dstr(d); }
+  function b12aMd(ds){ var p = String(ds).split("-"); return Number(p[1]) + "/" + Number(p[2]); }
+  function b12aBlankTop5(){
+    /* 中分類が入っていない品の金額を、品番の頭（ブランド＋アイテム区分）ごとに集める。材料は画面に埋め込まれた品番別データ（全店舗・全期間分）。 */
+    var spp = (typeof DATA !== "undefined" && DATA.b11 && DATA.b11.storePeriodProducts && DATA.b11.storePeriodProducts.all) || null;
+    if(!spp) return [];
+    var bySku = {};
+    Object.keys(spp).forEach(function(store){
+      (spp[store] || []).forEach(function(r){ bySku[r[0]] = (bySku[r[0]] || 0) + (Number(r[2]) || 0); });
+    });
+    var groups = {}, blankTotal = 0;
+    Object.keys(bySku).forEach(function(sku){
+      if(b10FormalCat(sku) || b10EstCat(sku)) return;
+      var head = /^[A-Za-z]/.test(sku) ? sku.slice(0, 3).toUpperCase() : "数字・その他";
+      groups[head] = (groups[head] || 0) + bySku[sku];
+      blankTotal += bySku[sku];
+    });
+    return Object.keys(groups).map(function(h){ return { head: h, share: blankTotal ? groups[h] / blankTotal * 100 : 0 }; })
+      .sort(function(a, b){ return b.share - a.share; }).slice(0, 5);
+  }
+  function b12aItemLabel(head){
+    var m = /^([A-Z])([A-Z]{2})$/.exec(head);
+    if(m && typeof ITEM_CAT !== "undefined" && ITEM_CAT[m[2]]) return head + "（" + ITEM_CAT[m[2]] + "）";
+    return head;
+  }
+  function b12aNotices(){
+    var list = [];
+    /* 1) 12/5入れ直し中（選んだ期間に 2026-12-05 が含まれ、明細がそろっていない間だけ） */
+    if(state.from <= "2026-12-05" && "2026-12-05" <= state.to && b12aDayIncomplete("2026-12-05")){
+      list.push({ head: "12/5入れ直し中", html: "12/5のデータを入れ直し中です。この期間の数字は参考値です。" });
+    }
+    /* 2) データの新しさ（明細の最新日が 2026-12-10 で、12/11分がまだ明細に入っていない間だけ。日付はデータから組み立てる） */
+    var latest = (typeof DATA !== "undefined" && DATA.meta && DATA.meta.detailLatest) || "";
+    var days = (typeof DATA !== "undefined" && DATA.detail && DATA.detail.days) || [];
+    if(latest && latest <= "2026-12-10" && days.indexOf("2026-12-11") < 0){
+      list.push({ head: "データは" + b12aMd(latest) + "分まで", html: "データは" + b12aMd(latest) + "分までです。" + b12aMd(b12aNextDay(latest)) + "分は取込に向けた準備中です。" });
+    }
+    /* 3) 中分類の空欄（金額ベースの実測値＋空欄が集中している品番の頭の上位5つ） */
+    var top5 = b12aBlankTop5();
+    var topHtml = "";
+    if(top5.length){
+      topHtml = "<ul>" + top5.map(function(g, i){
+        return "<li>" + (i + 1) + ". " + esc(b12aItemLabel(g.head)) + "：空欄分の " + g.share.toFixed(1) + "%</li>";
+      }).join("") + "</ul>";
+    }
+    list.push({ head: "中分類の空欄 23.6%", html: "注意：中分類の空欄 23.6%（金額ベース・2026-12-12 04:01実測）。空欄が集中している品番の頭は次のとおりです。" + topHtml });
+    /* 4) 月次と明細の客単価の差（実測値） */
+    list.push({ head: "客単価に差あり", html: "注意：月次と明細で客単価に差があります（LE0053で差¥6,812。表示は明細の数字です）" });
+    return list;
+  }
+  var b12aOpen = false;
+  function b12aUpdateNotice(){
+    var box = $("b12aNotice"); if(!box) return;
+    var list = b12aNotices();
+    if(!list.length){ box.style.display = "none"; return; }
+    box.style.display = "";
+    $("b12aHeadTxt").textContent = "注意が" + list.length + "件あります（" + list[0].head + "）";
+    $("b12aArrow").textContent = b12aOpen ? "▲" : "▼";
+    $("b12aHead").setAttribute("aria-expanded", b12aOpen ? "true" : "false");
+    box.classList.toggle("open", b12aOpen);
+    var body = $("b12aBody");
+    body.style.display = b12aOpen ? "" : "none";
+    if(b12aOpen){
+      body.innerHTML = list.map(function(n){ return '<p class="b12a-item">' + n.html + "</p>"; }).join("");
+    }
+  }
+  (function(){
+    var head = $("b12aHead");
+    if(head) head.addEventListener("click", function(){ b12aOpen = !b12aOpen; b12aUpdateNotice(); });
+  })();
+  var __b12aOrigRender = render;
+  render = function(){ var r = __b12aOrigRender.apply(null, arguments); b12aUpdateNotice(); return r; };
+  b12aUpdateNotice();
 
  var started = false;
   window.__startApp = function(){
