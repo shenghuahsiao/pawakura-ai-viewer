@@ -397,6 +397,23 @@
   #b10LastNote .btn{margin-left:6px}
 
   /* ---------- B-20261211-11 ---------- */
+  /* ---------- B-20261211-13 ---------- */
+  .b12-rankrow .btn:disabled{opacity:.45;cursor:not-allowed}
+  .b13-fold{margin-top:10px;border-top:1px solid var(--border)}
+  .b13-fold>summary{cursor:pointer;padding:12px 16px;font-weight:700;font-size:13px;color:var(--dim)}
+  html[data-font="small"] body{font-size:13.5px}
+  html[data-font="small"] td{font-size:12.5px}
+  html[data-font="small"] th{font-size:11.5px}
+  html[data-font="small"] .note,html[data-font="small"] .sub{font-size:11.5px}
+  html[data-font="small"] .btn,html[data-font="small"] .pbtn,html[data-font="small"] .tbtn{font-size:12.5px}
+  html[data-font="small"] input,html[data-font="small"] select{font-size:14px}
+  html[data-font="small"] .sidebar a{font-size:13px}
+  html[data-font="small"] .card>h2{font-size:14px}
+  html[data-font="big"] .tbl-wrap{overflow-x:auto}
+  html[data-font="big"] td.r{white-space:nowrap}
+  html[data-font="big"] .code{white-space:nowrap}
+  html[data-font="big"] .b11-psku{white-space:nowrap}
+
   /* ---------- B-20261211-12 ---------- */
   .b12-catmini{font-size:11px;color:var(--dim)}
   .b12-rankrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
@@ -467,9 +484,9 @@
         <button type="button" id="unitSen">千円</button>
       </div>
       <div class="seg" role="group" aria-label="文字の大きさ">
-        <button type="button" id="fontStd" class="on">標準</button>
+        <button type="button" id="fontSmall">小</button>
+        <button type="button" id="fontStd" class="on">中</button>
         <button type="button" id="fontBig">大</button>
-        <button type="button" id="fontXbig">特大</button>
       </div>
       <button class="tbtn" id="newsBtn" type="button" aria-label="お知らせ（更新履歴）を開く">お知らせ<span id="newsBadge" class="newsbadge" style="display:none">新着</span></button><span id="b11FreshLine" class="b11fresh"></span><button class="tbtn" id="b11StatusBtn" type="button">データの状況</button><button class="tbtn" id="helpBtn" type="button" aria-label="使い方ガイドを開く">？</button>
       <button class="tbtn" id="menuBtn" type="button" aria-expanded="false">≡ メニュー</button>
@@ -540,7 +557,7 @@
     <main class="content" id="content" aria-live="polite"><div class="card b12-skel" aria-hidden="true"><h2>読み込み中</h2><div class="b11-nums"><div class="b11-num"><div class="k">期間の売上</div><div class="v">…</div></div><div class="b11-num"><div class="k">前の期間との差</div><div class="v">…</div></div><div class="b11-num"><div class="k">客数</div><div class="v">…</div></div></div><div class="skbar"></div><div class="skbar" style="width:72%"></div><p class="note">まず画面の枠を出し、数字が入っても形が組み直されないようにしています。</p></div></main>
 
     <footer class="build">
-      <div>ビルド番号 B-20261211-12・公開 12月11日 17:53</div>
+      <div>ビルド番号 B-20261211-13・公開 12月11日 18:49</div>
       <div id="dataLine">データ更新：<span id="dataStamp">読み込み中</span>・データ最新日 12月10日（明細） <span class="note">（データ側の更新時刻です。ビルド番号とは別に表示しています）</span></div>
       <details class="chk"><summary>自動点検の結果（タップで開く）</summary><div id="autoCheckLine">自動点検：条件付き合格（データ最新日：明細 12/10（1日前）＝条件付き合格／月次 2026年11月（11日前）・日次 12/2（9日前）・発注 11/25（16日前）＝最新でない／店舗コードの重複 0件＝合格／粗利率の表示 0件＝合格／中分類の空欄の割合は自動点検の結果を表示／客単価の差 LE0053 ¥8,688＝条件付き合格）</div></details>
     </footer>
@@ -620,6 +637,7 @@
   <div class="modal" id="newsModal" role="dialog" aria-modal="true" aria-label="お知らせ">
     <div class="modal-card" style="max-width:520px">
       <h2>お知らせ（更新履歴）</h2>
+      <div class="bubble"><strong>B-20261211-13（12月11日）</strong><br>ランキングの表示件数は、用意がある件数だけ押せるようになりました（用意が7品のときは10・20・50件は押せません）。<br>「AIに聞く」は「売場で何を前に出せばいい？」のような質問にも答えるようになりました。範囲外の質問には「この内容は用意がありません」と出し、案内先の一覧へのボタンを付けます。<br>品名が分類名だけ・品番だけの品は、見出しを「品番＋色＋中分類」の形にそろえました。売価が未取込の品は「本体へ取込中（参考：平均単価）」と1行で出します。<br>金額の差は、全画面で「↓¥○○（−○.○%）」の書き方にそろえました。<br>スタッフの役割では、準備中・本体のみの画面をメニュー一番下の「準備中」にまとめました。最初の画面には使える画面だけが並びます。<br>文字の大きさは「小・中・大」の3段階になりました（選んだ大きさは、その端末に保存されます）。<br>（この便は画面の直しのみで、データはB-20261211-11のままです）</div>
       <div class="bubble"><strong>B-20261211-12（12月11日）</strong><br>前週の区切りを12月1日〜7日にそろえ、「前週」と比べるときは直前の月曜〜日曜と比べるようにしました。<br>ランキングは表示件数を10件・20件・50件に切り替えられます。品名が分類名だけの品は、品番を大きく出すようにしました。<br>スタッフの最初の画面は、用件のボタンを先に出します。<br>商品のページに、ブランド・中分類・売価・いまの状況と、選んだ店舗と期間の実績を足しました。上の検索窓で品番・品名の一部から探せます。</div>
       <div class="bubble"><strong>B-20261211-11（12月11日）</strong><br>数字は、店舗かブランドを選んだ分だけ出す形にそろえました。<br>最初の画面は大きな数字3つと売れ筋の画像カードにし、店舗分析の最初に今月の目標・達成率・1日あたり必要額を出します。<br>明細は12月10日分まで（全17日）そろい、0円の日は「未取込」として扱います。</div>
       <div class="bubble"><strong>B-20261211-10（12月11日）</strong><br>期間の決め方が全部の画面でそろいました（条件バーで入れた期間が、期間の比較にも効きます）。<br>明細のある日の数え方を1つに統一し、AIの答えの数字もそろえました。<br>中分類に「推定」が付き、店舗分析に自店の曜日別の売れ方が出ます。</div>
@@ -1183,7 +1201,7 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
       tc += cur || 0; if(prev != null){ tp += prev; hasP = true; }
       var diff = (cur != null && prev != null) ? cur - prev : null;
       var rate = (cur != null && prev) ? (cur / prev - 1) * 100 : null;
-      out += "<tr><td>" + m.replace("-", "年") + '月</td><td class="r">' + (cur == null ? "—" : fmtYen(cur)) + '</td><td class="r">' + (prev == null ? "—" : fmtYen(prev)) + '</td><td class="r">' + (diff == null ? "—" : (diff >= 0 ? "+" : "−") + fmtYen(Math.abs(diff))) + '</td><td class="r">' + (rate == null ? "—" : fmtPct(rate)) + "</td></tr>";
+      out += "<tr><td>" + m.replace("-", "年") + '月</td><td class="r">' + (cur == null ? "—" : fmtYen(cur)) + '</td><td class="r">' + (prev == null ? "—" : fmtYen(prev)) + '</td><td class="r">' + (diff == null ? "—" : b13DiffText(cur, prev, fmtYen)) + '</td><td class="r">' + (rate == null ? "—" : fmtPct(rate)) + "</td></tr>";
     });
     var tdiff = hasP ? tc - tp : null, trate = (hasP && tp) ? (tc / tp - 1) * 100 : null;
     out += '<tr><td><strong>12か月合計</strong></td><td class="r"><strong>' + fmtYen(tc) + '</strong></td><td class="r"><strong>' + (hasP ? fmtYen(tp) : "—") + '</strong></td><td class="r"><strong>' + (tdiff == null ? "—" : (tdiff >= 0 ? "+" : "−") + fmtYen(Math.abs(tdiff))) + '</strong></td><td class="r"><strong>' + (trate == null ? "—" : fmtPct(trate)) + "</strong></td></tr>";
@@ -1760,7 +1778,7 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
         var dT = "—", rT = "—";
         if (lw && lm) {
           var a = lw.row[pair[1]], b = lm.row[pair[1]];
-          dT = pair[1] === 3 ? ((a - b > 0 ? "+" : "") + num(a - b) + "点") : fmtYen(a - b);
+          dT = b13DiffText(a, b, fmt);
           rT = b ? fmtPct((a / b - 1) * 100) : "—（比較データなし）";
         }
         out += '<tr><td><span class="clab">項目</span>' + pair[0] + '</td><td class="r"><span class="clab">前週</span>' + aT + '</td><td class="r"><span class="clab">その前</span>' + bT + '</td><td class="r"><span class="clab">差</span>' + dT + '</td><td class="r"><span class="clab">比率</span>' + rT + "</td></tr>";
@@ -1789,7 +1807,7 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
   };
   function cmpRow(label, a, b, fmt) {
     var fa = a == null ? "データなし" : fmt(a), fb = b == null ? "データなし" : fmt(b);
-    var diff = (a == null || b == null) ? "—" : fmt(a - b);
+    var diff = (a == null || b == null) ? "—" : b13DiffText(a, b, fmt);
     var ratio = (a == null || b == null || !b) ? "—" : fmtPct((a / b - 1) * 100);
     return "<tr><td>" + label + '</td><td class="r">' + fa + '</td><td class="r">' + fb + '</td><td class="r">' + diff + '</td><td class="r">' + ratio + "</td></tr>";
   }
@@ -1816,7 +1834,7 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
       out += '<div class="card"><h2>店舗ランキングの比較（2026年11月 vs 2025年11月・上位30店）</h2><div class="tbl-wrap"><table class="cardify"><thead><tr><th>店舗</th><th class="r">2026年11月</th><th class="r">2025年11月</th><th class="r">差</th><th class="r">前年比</th></tr></thead><tbody>';
       rows.slice(0, 30).forEach(function (s) {
         var prev = DATA.monthly.prevYearStores[s[0]];
-        out += '<tr><td><span class="clab">店舗</span>' + esc(displayName(s[0])) + ' <span class="code">' + s[0] + '</span></td><td class="r"><span class="clab">2026年11月</span>' + fmtYen(s[2]) + '</td><td class="r"><span class="clab">2025年11月</span>' + fmtYen(prev) + '</td><td class="r"><span class="clab">差</span>' + fmtYen(s[2] - prev) + '</td><td class="r"><span class="clab">前年比</span>' + fmtPct(pctCalc(s[2], prev)) + "</td></tr>";
+        out += '<tr><td><span class="clab">店舗</span>' + esc(displayName(s[0])) + ' <span class="code">' + s[0] + '</span></td><td class="r"><span class="clab">2026年11月</span>' + fmtYen(s[2]) + '</td><td class="r"><span class="clab">2025年11月</span>' + fmtYen(prev) + '</td><td class="r"><span class="clab">差</span>' + b13DiffText(s[2], prev, fmtYen) + '</td><td class="r"><span class="clab">前年比</span>' + fmtPct(pctCalc(s[2], prev)) + "</td></tr>";
       });
       out += "</tbody></table></div></div>";
     }
@@ -1864,7 +1882,7 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
       "■2026年11月（月次）：売上 " + fmtYen(s[2]) + "・買上客数 " + (s[3] == null ? "—" : num(s[3]) + "人") + "・客単価 " + (s[3] ? "¥" + num(Math.round(s[2] / s[3])) : "—") + yoyTxt];
     var d = detailStore(code);
     if (d) lines.push("■明細（2026年11月24日〜12月7日・税込）：売上 " + fmtYen(d[2]) + "・買上客数 " + num(d[3]) + "人・客単価 ¥" + num(d[4]));
-    lines.push("根拠：月次データ（2026年11月）・明細データ（税込）／データ最新日 2026年12月7日（明細）／エンディシステム B-20261211-12");
+    lines.push("根拠：月次データ（2026年11月）・明細データ（税込）／データ最新日 2026年12月7日（明細）／エンディシステム B-20261211-13");
     return lines.join("\n");
   }
 
@@ -2512,7 +2530,7 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
     var t = state.route === "panel" ? (PANELS[state.panel] ? PANELS[state.panel].title : "案内") : (TITLES[state.route] || "トップ（用件から選ぶ）");
     var head = '<div class="pp-head"><div class="pp-title">エンディシステム ' + esc(t) + "</div>" +
       "<div>店舗：" + esc(displayName(state.store)) + "（" + state.store + "）／期間：" + jpDate(state.from) + "〜" + jpDate(state.to) + "</div>" +
-      "<div>明細の最新日：2026年12月10日／月次データ：2026年11月分／ビルド番号 B-20261211-12</div></div>";
+      "<div>明細の最新日：2026年12月10日／月次データ：2026年11月分／ビルド番号 B-20261211-13</div></div>";
     pp.innerHTML = head + content.innerHTML;
     pp.style.zoom = "";
     var h = pp.scrollHeight || 0, target = 1020, sc = 1;
@@ -2743,7 +2761,7 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
 
   /* ================= B-20261211-09 追加機能 ================= */
   var B09 = (DATA && DATA.b09) || { diffs: [], stockout: {}, stockoutNote: "", weekdays: {} };
-  var B09_BUILD = "B-20261211-12";
+  var B09_BUILD = "B-20261211-13";
   var B09_CMPKEYS = ["m26", "m25", "dall", "dlm", "dlw", "dtw"];
 
   function b09md(iso) { var p = String(iso).split("-"); return Number(p[1]) + "/" + Number(p[2]); }
@@ -3522,8 +3540,9 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
     var log = b10AiLog();
     log.push({ store: state.store, q: qtext, at: new Date().toISOString() });
     try { localStorage.setItem("pawakura_ai_unanswered", JSON.stringify(log.slice(-200))); } catch (e) {}
-    box.innerHTML = '<p style="margin-top:8px"><strong>この質問には用意済みの答えがありません。</strong></p>' +
-      (m ? '<p class="note">近い用意済みの質問「Q' + m.q + "：" + esc(m.title) + '」とは時期の言葉が違うため、その答えは出していません。用意済みの質問は下の3つだけです。</p>' : '<p class="note">用意済みの質問は下の3つだけです。この質問は、用意済みの答えに無い質問として記録しました（この端末の中に、店舗コードと質問文だけを保存しています）。</p>');
+    box.innerHTML = (m
+      ? '<p style="margin-top:8px"><strong>この質問には用意済みの答えがありません。</strong></p><p class="note">近い用意済みの質問「Q' + m.q + "：" + esc(m.title) + '」とは時期の言葉が違うため、その答えは出していません。用意済みの質問は下の3つだけです。</p>'
+      : '<p style="margin-top:8px"><strong>この内容は用意がありません。</strong></p><p class="note">用意済みの質問は下の3つだけです。この質問は、用意済みの答えに無い質問として記録しました（この端末の中に、店舗コードと質問文だけを保存しています）。システムで扱わない相談は、案内先の一覧を見てください。</p><div style="margin-top:8px"><a class="btn" href="#/guide" data-nav>案内先の一覧</a></div>');
   }
   function b10AiLogCard() {
     var n = b10AiLog().length;
@@ -3777,7 +3796,7 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
     var cls = diff > 0 ? "b11up" : diff < 0 ? "b11down" : "";
     return '<div class="b11-nums"' + (tappable ? ' data-b11go="store" role="button" tabindex="0" aria-label="内訳を開く"' : "") + ">" +
       '<div class="b11-num"><div class="k">期間の売上</div><div class="v">' + fmtYen(cur.sales) + "</div></div>" +
-      '<div class="b11-num"><div class="k">前の期間との差</div><div class="v ' + cls + '">' + arrow + " " + fmtYen(Math.abs(diff)) + "</div></div>" +
+      '<div class="b11-num"><div class="k">前の期間との差</div><div class="v ' + cls + '">' + b13DiffText(cur.sales, prev.sales, fmtYen) + "</div></div>" +
       '<div class="b11-num"><div class="k">客数</div><div class="v">' + num(cur.cust) + "人</div></div></div>";
   }
   function b11TopRows(sel, key, n) {
@@ -4576,6 +4595,184 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
     } catch (e) {}
     return out;
   };
+
+  /* ================= B-20261211-13（B-12c・画面の直し第2弾） =================
+     GENDY 18:30テストの改善指示5件＋18:25合意の文字サイズ3段階。
+     画面側だけの直しで、データ（data.js）は差し替えていない。 */
+
+  /* ---- 4. 金額の差の書き方（全画面で「↓¥121,657（−2.1%）」の形に統一） ---- */
+  function b13DiffText(a, b, fmt) {
+    if (a == null || b == null) return "—";
+    var d = a - b;
+    var arrow = d > 0 ? "↑" : (d < 0 ? "↓" : "→");
+    var s = arrow + fmt(Math.abs(d));
+    if (b) {
+      var pct = Math.abs(d) / Math.abs(b) * 100;
+      s += "（" + (d > 0 ? "＋" : (d < 0 ? "−" : "")) + pct.toFixed(1) + "%）";
+    }
+    return s;
+  }
+
+  /* ---- 1. ランキングの件数切り替え（用意がある件数より多いボタンは無効表示。印は押した件数へ動く） ---- */
+  b12RankSwitchHtml = function (total) {
+    var cur = window.__b12RankN || 20;
+    var btns = [10, 20, 50].map(function (n) {
+      var dis = n > total;
+      return '<button class="btn' + (n === cur ? " solid" : "") + '" type="button" data-b12rank="' + n + '"' + (dis ? " disabled" : "") + ">" + n + "件</button>";
+    }).join("");
+    return '<div class="b12-rankrow"><span>表示件数：</span>' + btns + '<span class="note">用意があるのは' + total + "品までです</span></div>";
+  };
+  document.addEventListener("click", function (ev) {
+    var t = ev.target;
+    if (t && t.getAttribute && t.getAttribute("data-b12rank") && (t.disabled || t.getAttribute("disabled") != null)) {
+      ev.stopPropagation();
+      ev.preventDefault();
+    }
+  }, true);
+
+  /* ---- 2. AIの振り分け（売場・前に出す・おすすめ・売れ筋などはQ2へ。「今週末」は時期の衝突にしない） ---- */
+  B10_AI_PRESETS.forEach(function (p) {
+    if (p.q === 2) ["売場", "前に出", "おすすめ", "売れ筋", "目立たせ", "前に置"].forEach(function (k) { if (p.keys.indexOf(k) < 0) p.keys.push(k); });
+  });
+  var __b13OrigConflict = b12AiConflict;
+  b12AiConflict = function (text, m) {
+    return __b13OrigConflict(String(text == null ? "" : text).split("今週末").join(""), m);
+  };
+
+  /* ---- 3. 品名の見出し（分類名だけ・品番だけの品は「品番＋色＋中分類」で全画面そろえる） ---- */
+  var B13_COLORS = { BLK: "ブラック", WHT: "ホワイト", OWH: "オフホワイト", PNK: "ピンク", LPK: "ライトピンク", BLU: "ブルー", LBL: "ライトブルー", NVY: "ネイビー", SAX: "サックス", BRN: "ブラウン", BEG: "ベージュ", IVO: "アイボリー", GRY: "グレー", CHA: "チャコール", GRN: "グリーン", MNT: "ミント", RED: "レッド", WIN: "ワイン", YEL: "イエロー", ORG: "オレンジ", PUR: "パープル", LAV: "ラベンダー", GLD: "ゴールド", SLV: "シルバー", CLR: "クリア", CLA: "クリア", MIX: "ミックス", KHK: "カーキ", CAM: "キャメル", NAT: "ナチュラル", DEN: "デニム" };
+  function b13ColorOf(sku) {
+    var m = /([A-Z]{3})$/.exec(String(sku || ""));
+    if (!m) return "";
+    return B13_COLORS[m[1]] || m[1];
+  }
+  function b13CatName(sku) {
+    var f = null, e = null;
+    try { f = b10FormalCat(sku); } catch (x) {}
+    if (f) return f;
+    try { e = b10EstCat(sku); } catch (x) {}
+    if (e) return e;
+    return provCategory(sku) || "";
+  }
+  function b13IsGeneric(sku) {
+    return productName(sku) === sku || b12GenericName(sku);
+  }
+  function b13Parts(sku) {
+    var parts = [];
+    var c = b13ColorOf(sku); if (c) parts.push(c);
+    var cat = b13CatName(sku); if (cat) parts.push(cat);
+    return parts;
+  }
+  function b13HeadName(sku) {
+    if (!b13IsGeneric(sku)) return productName(sku);
+    var parts = b13Parts(sku);
+    return parts.length ? sku + "（" + parts.join("・") + "）" : sku;
+  }
+  b12MainName = function (sku) { return b13HeadName(sku); };
+  b12NameText = function (sku, qty) {
+    if (!b13IsGeneric(sku)) return esc(productName(sku)) + "（" + num(qty) + "点）";
+    var parts = b13Parts(sku);
+    parts.push(num(qty) + "点");
+    return esc(sku) + "（" + parts.join("・") + "）";
+  };
+  b12SubNameHtml = function (sku) {
+    if (!b13IsGeneric(sku)) return esc(productName(sku));
+    var parts = b13Parts(sku);
+    return parts.length ? '<span class="b12-catmini">' + esc(parts.join("・")) + "</span>" : "";
+  };
+  /* 売価：B-12aの取得順（発注データの単価→品名に含まれる価格）はそのまま残し、
+     どちらも無い品だけを「本体へ取込中（参考：平均単価）」の1行にそろえる */
+  b12SkuPrice = function (sku) {
+    var ord = (typeof orderRowOf === "function") ? orderRowOf(sku) : null;
+    if (ord && ord[4]) return fmtYen(ord[4]) + "（発注データの単価）";
+    var nm = productName(sku) || "";
+    var m = /\\([0-9][0-9,]*)/.exec(nm);
+    if (m) return "¥" + m[1];
+    var row = ((DATA.detail.productsByPeriod || {}).all || []).filter(function (r) { return r[0] === sku; })[0];
+    if (row && row[3]) return "本体へ取込中（参考：平均単価 " + fmtYen(Math.round(row[4] / row[3])) + "）";
+    return "本体へ取込中";
+  };
+
+  /* ---- 5. スタッフのメニュー（準備中・本体のみの画面は一番下の「準備中」の折りたたみへ） ---- */
+  function b13MenuApply() {
+    try {
+      var nav = document.getElementById("menuPanel");
+      if (!nav || !nav.querySelectorAll) return;
+      var folds = nav.querySelectorAll(".b13-fold");
+      var fold = folds && folds.length ? folds[0] : null;
+      if (b08Role() === "staff") {
+        if (fold) return;
+        var links = nav.querySelectorAll("a");
+        var soon = [];
+        for (var i = 0; i < links.length; i++) {
+          var a = links[i];
+          var st = a.querySelector ? a.querySelector(".st") : null;
+          if (st || (a.innerHTML && a.innerHTML.indexOf('class="st') >= 0)) soon.push(a);
+        }
+        if (!soon.length) return;
+        fold = document.createElement("details");
+        fold.className = "b13-fold";
+        var sum = document.createElement("summary");
+        sum.textContent = "準備中・本体のみの画面（" + soon.length + "件）";
+        fold.appendChild(sum);
+        soon.forEach(function (a) {
+          a.__b13home = { next: a.nextSibling };
+          fold.appendChild(a);
+        });
+        nav.appendChild(fold);
+        var kids = nav.children;
+        for (var j = 0; j < kids.length; j++) {
+          var k = kids[j];
+          if (k.classList && k.classList.contains("grp")) {
+            var has = false;
+            for (var t = j + 1; t < kids.length; t++) {
+              var nx = kids[t];
+              if (nx.classList && nx.classList.contains("grp")) break;
+              if (nx.tagName === "A") { has = true; break; }
+            }
+            if (!has) k.style.display = "none";
+          }
+        }
+      } else if (fold) {
+        var moved = fold.querySelectorAll("a");
+        for (var m = moved.length - 1; m >= 0; m--) {
+          var a2 = moved[m];
+          var nx2 = a2.__b13home && a2.__b13home.next;
+          if (nx2 && nx2.parentNode === nav) nav.insertBefore(a2, nx2);
+          else nav.insertBefore(a2, fold);
+        }
+        if (fold.parentNode) fold.parentNode.removeChild(fold);
+        var grps = nav.querySelectorAll(".grp");
+        for (var g = 0; g < grps.length; g++) grps[g].style.display = "";
+      }
+    } catch (e) {}
+  }
+  var __b13OrigAfterRender = __b08AfterRender;
+  __b08AfterRender = function () { __b13OrigAfterRender(); b13MenuApply(); };
+
+  /* ---- 6. 文字の大きさ（小・中・大の3段階。選んだ大きさは端末に保存する） ---- */
+  function b13FontApply(v) {
+    if (v === "xbig") v = "big";
+    if (v !== "small" && v !== "big") v = "std";
+    var root = document.documentElement;
+    if (v === "std") root.removeAttribute("data-font");
+    else root.setAttribute("data-font", v);
+    [["fontSmall", "small"], ["fontStd", "std"], ["fontBig", "big"]].forEach(function (p) {
+      var b = document.getElementById(p[0]);
+      if (b && b.classList) b.classList.toggle("on", p[1] === v);
+    });
+    try { localStorage.setItem("pawakura_font", v); } catch (e) {}
+  }
+  function b13FontInit() {
+    var saved = "std";
+    try { saved = localStorage.getItem("pawakura_font") || "std"; } catch (e) {}
+    [["fontSmall", "small"], ["fontStd", "std"], ["fontBig", "big"]].forEach(function (p) {
+      var b = document.getElementById(p[0]);
+      if (b && b.addEventListener) b.addEventListener("click", function () { b13FontApply(p[1]); });
+    });
+    b13FontApply(saved);
+  }
+  b13FontInit();
 
   var started = false;
   window.__startApp = function(){
