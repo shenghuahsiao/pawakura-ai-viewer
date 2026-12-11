@@ -397,6 +397,11 @@
   #b10LastNote .btn{margin-left:6px}
 
   /* ---------- B-20261211-11 ---------- */
+  /* ---------- B-20261211-15 ---------- */
+  .b14-budget{margin:10px 0 0;font-weight:700;font-size:14.5px}
+  .b14-warn{border:1px solid var(--gold);background:#FDF6E0;color:#5c4a08;border-radius:8px;padding:10px 12px;font-weight:700;margin:12px 0 0}
+  .b14-aiex{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0 4px}
+  .b14-aiex-label{font-size:12.5px;color:var(--sub);font-weight:700}
   /* ---------- B-20261211-14 ---------- */
   .b13-empty{border:1px solid var(--border);border-radius:12px;padding:16px;margin:12px 0;background:var(--card)}
   .b13-etitle{font-weight:800;font-size:15px;margin-bottom:6px}
@@ -563,7 +568,7 @@
     <main class="content" id="content" aria-live="polite"><div class="card b12-skel" aria-hidden="true"><h2>読み込み中</h2><div class="b11-nums"><div class="b11-num"><div class="k">期間の売上</div><div class="v">…</div></div><div class="b11-num"><div class="k">前の期間との差</div><div class="v">…</div></div><div class="b11-num"><div class="k">客数</div><div class="v">…</div></div></div><div class="skbar"></div><div class="skbar" style="width:72%"></div><p class="note">まず画面の枠を出し、数字が入っても形が組み直されないようにしています。</p></div></main>
 
     <footer class="build">
-      <div>ビルド番号 B-20261211-14・公開 12月11日 18:52</div>
+      <div>ビルド番号 B-20261211-15・公開 12月11日 19:12</div>
       <div id="dataLine">データ更新：<span id="dataStamp">読み込み中</span>・データ最新日 12月10日（明細） <span class="note">（データ側の更新時刻です。ビルド番号とは別に表示しています）</span></div>
       <details class="chk"><summary>自動点検の結果（タップで開く）</summary><div id="autoCheckLine">自動点検：条件付き合格（データ最新日：明細 12/10（1日前）＝条件付き合格／月次 2026年11月（11日前）・日次 12/2（9日前）・発注 11/25（16日前）＝最新でない／店舗コードの重複 0件＝合格／粗利率の表示 0件＝合格／中分類の空欄の割合は自動点検の結果を表示／客単価の差 LE0053 ¥8,688＝条件付き合格）</div></details>
     </footer>
@@ -643,6 +648,7 @@
   <div class="modal" id="newsModal" role="dialog" aria-modal="true" aria-label="お知らせ">
     <div class="modal-card" style="max-width:520px">
       <h2>お知らせ（更新履歴）</h2>
+      <div class="bubble"><strong>B-20261211-15（12月11日）</strong><br>AIに聞くでは、天気・雨・売場・陳列などの主題の言葉を日付の言葉より優先して振り分け、1つに決められないときは候補のボタンから選べるようにしました。入力欄の下に質問例のボタンも置きました（押すと入力欄に入るだけで、送る前に直せます）。<br>予算は店舗分析・朝の1枚・トップで同じ数字にそろえ、トップにも「今月の目標と達成率」を出します。<br>期間比較では、明細がそろっていない期間に注意の帯と1日平均の行を出し、重なっていた比率の列をなくしました。条件表示は店舗名・ブランド名で出します。<br>（この便も画面の直しのみで、データはB-20261211-11のままです）</div>
       <div class="bubble"><strong>B-20261211-14（12月11日）</strong><br>絞り込みや期間指定で該当がないときの表示を、全画面で共通の枠にそろえました。枠の中には、理由（この期間は明細がありません／この店舗は未取込です、など）、データがある最新の日付、「期間を前週に戻す」「全期間で見る」「店舗・ブランドを選び直す」のボタンを出します。空の表のままにはしません。<br>（この便も画面の直しのみで、データはB-20261211-11のままです）</div>
       <div class="bubble"><strong>B-20261211-13（12月11日）</strong><br>ランキングの表示件数は、用意がある件数だけ押せるようになりました（用意が7品のときは10・20・50件は押せません）。<br>「AIに聞く」は「売場で何を前に出せばいい？」のような質問にも答えるようになりました。範囲外の質問には「この内容は用意がありません」と出し、案内先の一覧へのボタンを付けます。<br>品名が分類名だけ・品番だけの品は、見出しを「品番＋色＋中分類」の形にそろえました。売価が未取込の品は「本体へ取込中（参考：平均単価）」と1行で出します。<br>金額の差は、全画面で「↓¥○○（−○.○%）」の書き方にそろえました。<br>スタッフの役割では、準備中・本体のみの画面をメニュー一番下の「準備中」にまとめました。最初の画面には使える画面だけが並びます。<br>文字の大きさは「小・中・大」の3段階になりました（選んだ大きさは、その端末に保存されます）。<br>（この便は画面の直しのみで、データはB-20261211-11のままです）</div>
       <div class="bubble"><strong>B-20261211-12（12月11日）</strong><br>前週の区切りを12月1日〜7日にそろえ、「前週」と比べるときは直前の月曜〜日曜と比べるようにしました。<br>ランキングは表示件数を10件・20件・50件に切り替えられます。品名が分類名だけの品は、品番を大きく出すようにしました。<br>スタッフの最初の画面は、用件のボタンを先に出します。<br>商品のページに、ブランド・中分類・売価・いまの状況と、選んだ店舗と期間の実績を足しました。上の検索窓で品番・品名の一部から探せます。</div>
@@ -1815,8 +1821,7 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
   function cmpRow(label, a, b, fmt) {
     var fa = a == null ? "データなし" : fmt(a), fb = b == null ? "データなし" : fmt(b);
     var diff = (a == null || b == null) ? "—" : b13DiffText(a, b, fmt);
-    var ratio = (a == null || b == null || !b) ? "—" : fmtPct((a / b - 1) * 100);
-    return "<tr><td>" + label + '</td><td class="r">' + fa + '</td><td class="r">' + fb + '</td><td class="r">' + diff + '</td><td class="r">' + ratio + "</td></tr>";
+    return "<tr><td>" + label + '</td><td class="r">' + fa + '</td><td class="r">' + fb + '</td><td class="r">' + diff + "</td></tr>";
   }
   function viewCompare() {
     var A = CMPSRC[CMP2.a], B = CMPSRC[CMP2.b];
@@ -1828,7 +1833,7 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
       '</select></label><label>期間B <select id="cmp2B" aria-label="期間B">' +
       Object.keys(CMPSRC).map(function (k) { return '<option value="' + k + '"' + (CMP2.b === k ? " selected" : "") + ">" + CMPSRC[k].label + "</option>"; }).join("") +
       "</select></label></div>" +
-      '<div class="tbl-wrap" style="margin-top:12px"><table class="cardify"><thead><tr><th>項目</th><th class="r">期間A</th><th class="r">期間B</th><th class="r">差（A−B）</th><th class="r">比率（A÷B）</th></tr></thead><tbody>' +
+      '<div class="tbl-wrap" style="margin-top:12px"><table class="cardify"><thead><tr><th>項目</th><th class="r">期間A</th><th class="r">期間B</th><th class="r">差（A−B）</th></tr></thead><tbody>' +
       cmpRow("売上", A.sales, B.sales, fmtYen) +
       cmpRow("買上客数", A.cust, B.cust, function (v) { return num(v) + "人"; }) +
       cmpRow("客単価", (A.cust ? Math.round(A.sales / A.cust) : null), (B.cust ? Math.round(B.sales / B.cust) : null), function (v) { return "¥" + num(v); }) +
@@ -1869,7 +1874,7 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
         '<p class="note" style="margin:0 0 6px">日付の欄は、入力し終わって欄の外を押したときに表へ反映されます（入力の途中では画面を作り直しません）。</p>' +
         '<p class="note" id="cmpWarn" role="alert" style="display:none;color:#8F1D22;font-weight:700;margin:0 0 10px"></p>' +
         b09BasisButtonsHtml() +
-        '<div class="tbl-wrap"><table class="cardify"><thead><tr><th>項目</th><th class="r">期間A</th><th class="r">期間B</th><th class="r">差（A−B）</th><th class="r">比率（A÷B）</th></tr></thead><tbody>' +
+        '<div class="tbl-wrap"><table class="cardify"><thead><tr><th>項目</th><th class="r">期間A</th><th class="r">期間B</th><th class="r">差（A−B）</th></tr></thead><tbody>' +
         cmpRow("売上（税込）", A.days.length ? A.sales : null, B.days.length ? B.sales : null, fmtYen) +
         cmpRow("買上客数", A.days.length ? A.cust : null, B.days.length ? B.cust : null, function (v) { return num(v) + "人"; }) +
         cmpRow("客単価（税込）", (A.days.length && A.cust) ? Math.round(A.sales / A.cust) : null, (B.days.length && B.cust) ? Math.round(B.sales / B.cust) : null, function (v) { return "¥" + num(v); }) + b12MatchedRows(bs) +
@@ -1889,7 +1894,7 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
       "■2026年11月（月次）：売上 " + fmtYen(s[2]) + "・買上客数 " + (s[3] == null ? "—" : num(s[3]) + "人") + "・客単価 " + (s[3] ? "¥" + num(Math.round(s[2] / s[3])) : "—") + yoyTxt];
     var d = detailStore(code);
     if (d) lines.push("■明細（2026年11月24日〜12月7日・税込）：売上 " + fmtYen(d[2]) + "・買上客数 " + num(d[3]) + "人・客単価 ¥" + num(d[4]));
-    lines.push("根拠：月次データ（2026年11月）・明細データ（税込）／データ最新日 2026年12月7日（明細）／エンディシステム B-20261211-14");
+    lines.push("根拠：月次データ（2026年11月）・明細データ（税込）／データ最新日 2026年12月7日（明細）／エンディシステム B-20261211-15");
     return lines.join("\n");
   }
 
@@ -1935,6 +1940,13 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
     });
     out += '<div class="card"><h2>自由な質問</h2><p class="sub">自由な質問への回答は準備中です。</p>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap"><input type="text" id="aiFree" placeholder="聞きたいことを入力" style="flex:1;min-width:220px;border:1px solid var(--border);border-radius:8px;padding:10px;min-height:44px"><button class="btn solid" type="button" data-aifree="1">聞く</button></div>' +
+      '<div class="b14-aiex"><span class="b14-aiex-label">質問例（押すと入力欄に入ります）</span>' +
+      '<button class="btn" type="button" data-b14aiex="先週の売れ筋TOP10は？">先週の売れ筋TOP10は？</button>' +
+      '<button class="btn" type="button" data-b14aiex="今月と先月の売上を比べて">今月と先月の売上を比べて</button>' +
+      '<button class="btn" type="button" data-b14aiex="明日の売場で前に出す商品は？">明日の売場で前に出す商品は？</button>' +
+      '<button class="btn" type="button" data-b14aiex="発注の締切はいつ？">発注の締切はいつ？</button>' +
+      '<button class="btn" type="button" data-b14aiex="在庫が少ない売れ筋は？">在庫が少ない売れ筋は？</button>' +
+      '</div>' +
       '<div id="aiFreeOut" style="margin-top:10px"></div></div>';
     out += b10AiLogCard();
     out += '<div class="card"><h2>解決しないとき</h2><p class="sub">システムで扱わない相談は、案内先の一覧を見てください。</p><a class="btn" href="#/guide" data-nav>案内先の一覧を見る</a></div>';
@@ -2537,7 +2549,7 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
     var t = state.route === "panel" ? (PANELS[state.panel] ? PANELS[state.panel].title : "案内") : (TITLES[state.route] || "トップ（用件から選ぶ）");
     var head = '<div class="pp-head"><div class="pp-title">エンディシステム ' + esc(t) + "</div>" +
       "<div>店舗：" + esc(displayName(state.store)) + "（" + state.store + "）／期間：" + jpDate(state.from) + "〜" + jpDate(state.to) + "</div>" +
-      "<div>明細の最新日：2026年12月10日／月次データ：2026年11月分／ビルド番号 B-20261211-14</div></div>";
+      "<div>明細の最新日：2026年12月10日／月次データ：2026年11月分／ビルド番号 B-20261211-15</div></div>";
     pp.innerHTML = head + content.innerHTML;
     pp.style.zoom = "";
     var h = pp.scrollHeight || 0, target = 1020, sc = 1;
@@ -2768,7 +2780,7 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
 
   /* ================= B-20261211-09 追加機能 ================= */
   var B09 = (DATA && DATA.b09) || { diffs: [], stockout: {}, stockoutNote: "", weekdays: {} };
-  var B09_BUILD = "B-20261211-14";
+  var B09_BUILD = "B-20261211-15";
   var B09_CMPKEYS = ["m26", "m25", "dall", "dlm", "dlw", "dtw"];
 
   function b09md(iso) { var p = String(iso).split("-"); return Number(p[1]) + "/" + Number(p[2]); }
@@ -3049,7 +3061,7 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
     var da = b09CmpDays(CMP2.a), db = b09CmpDays(CMP2.b);
     if (da == null || db == null) return "";
     if (da === db) return '<p class="note">比べた日数：期間A ' + da + '日／期間B ' + db + '日（同じ日数です）</p>';
-    var out = '<div class="tbl-wrap" style="margin-top:12px"><table class="cardify"><thead><tr><th>1日平均</th><th class="r">期間A</th><th class="r">期間B</th><th class="r">差（A−B）</th><th class="r">比率（A÷B）</th></tr></thead><tbody>';
+    var out = '<div class="tbl-wrap" style="margin-top:12px"><table class="cardify"><thead><tr><th>1日平均</th><th class="r">期間A</th><th class="r">期間B</th><th class="r">差（A−B）</th></tr></thead><tbody>';
     out += cmpRow("売上（1日平均）", Math.round(A.sales / da), Math.round(B.sales / db), fmtYen);
     if (A.cust != null && B.cust != null) out += cmpRow("買上客数（1日平均）", Math.round(A.cust / da), Math.round(B.cust / db), function (v) { return num(v) + "人"; });
     if (A.qty != null && B.qty != null) out += cmpRow("販売点数（1日平均）", Math.round(A.qty / da), Math.round(B.qty / db), function (v) { return num(v) + "点"; });
@@ -3064,7 +3076,7 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
     var da = A.days.length, db = B.days.length;
     if (!da || !db) return '<p class="note">1日平均の比較：明細のある日が無い期間があるため、比較なし</p>';
     if (da === db) return '<p class="note">比べた日数：期間A ' + da + '日／期間B ' + db + '日（同じ日数です）</p>';
-    var out = '<div class="tbl-wrap" style="margin-top:10px"><table class="cardify"><thead><tr><th>1日平均（この店）</th><th class="r">期間A</th><th class="r">期間B</th><th class="r">差（A−B）</th><th class="r">比率（A÷B）</th></tr></thead><tbody>';
+    var out = '<div class="tbl-wrap" style="margin-top:10px"><table class="cardify"><thead><tr><th>1日平均（この店）</th><th class="r">期間A</th><th class="r">期間B</th><th class="r">差（A−B）</th></tr></thead><tbody>';
     out += cmpRow("売上（1日平均）", Math.round(A.sales / da), Math.round(B.sales / db), fmtYen);
     out += cmpRow("買上客数（1日平均）", Math.round(A.cust / da), Math.round(B.cust / db), function (v) { return num(v) + "人"; });
     out += "</tbody></table></div>";
@@ -3825,7 +3837,7 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
     if (!rows.length) return "";
     var cards = rows.map(function (r) {
       var img = (b11Data().imgMap || {})[r.sku];
-      var pic = img ? '<img src="' + IMG_BASE + img + '" alt="" loading="lazy">' : '<span class="b11-noimg">' + esc(r.sku) + "</span>";
+      var pic = img ? '<img src="' + IMG_BASE + img + '" alt="" loading="lazy">' : '<span class="b11-noimg">' + (b13IsGeneric(r.sku) ? "" : esc(r.sku)) + "</span>";
       return '<button class="b11-pcard" type="button" data-b11sku="' + esc(r.sku) + '">' + pic + '<span class="b11-psku">' + esc(r.sku) + '</span><span class="b11-pqty">' + num(r.qty) + "点</span></button>";
     }).join("");
     return '<h3 class="b11-h3">売れ筋 上位6品</h3><div class="b11-top6">' + cards + "</div>";
@@ -4140,7 +4152,7 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
     out += '<div class="tbl-wrap"><table class="cardify"><thead><tr><th>順位</th><th>商品</th><th class="r">点数</th><th class="r">売上（税込）</th></tr></thead><tbody>';
     rows.forEach(function (r, i) {
       var img = (b11Data().imgMap || {})[r.sku];
-      var pic = img ? '<img class="b11-thumb" src="' + IMG_BASE + img + '" alt="" loading="lazy">' : '<span class="b11-noimg sm">' + esc(r.sku) + "</span>";
+      var pic = img ? '<img class="b11-thumb" src="' + IMG_BASE + img + '" alt="" loading="lazy">' : '<span class="b11-noimg sm">' + (b13IsGeneric(r.sku) ? "" : esc(r.sku)) + "</span>";
       out += "<tr" + (i < 3 ? ' class="top' + (i + 1) + '"' : "") + '><td class="rank">' + (i < 3 ? '<span class="pill' + (i + 1) + '">' + (i + 1) + "</span>" : (i + 1)) + '</td><td><div class="b11-prow">' + pic + '<span><button class="storelink" type="button" data-b11sku="' + esc(r.sku) + '">' + esc(r.sku) + "</button><br>" + b12SubNameHtml(r.sku) + '</span></div></td><td class="r">' + num(r.qty) + '点</td><td class="r">' + fmtYen(r.amount) + "</td></tr>";
     });
     out += "</tbody></table></div>";
@@ -4170,7 +4182,7 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
       var Am = b11StoreSum(bs, CMP.af, CMP.at, wdSet), Bm = b11StoreSum(bs, CMP.bf, CMP.bt, wdSet);
       var names = ["日", "月", "火", "水", "木", "金", "土"];
       var ordered = [1, 2, 3, 4, 5, 6, 0].filter(function (w) { return wdSet[w]; });
-      var out = '<div class="tbl-wrap" style="margin-top:12px"><table class="cardify"><thead><tr><th>曜日をそろえた合計</th><th class="r">期間A</th><th class="r">期間B</th><th class="r">差（A−B）</th><th class="r">比率（A÷B）</th></tr></thead><tbody>';
+      var out = '<div class="tbl-wrap" style="margin-top:12px"><table class="cardify"><thead><tr><th>曜日をそろえた合計</th><th class="r">期間A</th><th class="r">期間B</th><th class="r">差（A−B）</th></tr></thead><tbody>';
       out += cmpRow("売上", Am.sales, Bm.sales, fmtYen);
       out += cmpRow("買上客数", Am.cust, Bm.cust, function (v) { return num(v) + "人"; });
       out += "</tbody></table></div>";
@@ -4178,7 +4190,7 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
       return out;
     }
     if (da === db) return '<p class="note">比べた日数：期間A ' + da + "日／期間B " + db + "日（同じ日数です）</p>";
-    var out2 = '<div class="tbl-wrap" style="margin-top:12px"><table class="cardify"><thead><tr><th>1日平均</th><th class="r">期間A</th><th class="r">期間B</th><th class="r">差（A−B）</th><th class="r">比率（A÷B）</th></tr></thead><tbody>';
+    var out2 = '<div class="tbl-wrap" style="margin-top:12px"><table class="cardify"><thead><tr><th>1日平均</th><th class="r">期間A</th><th class="r">期間B</th><th class="r">差（A−B）</th></tr></thead><tbody>';
     out2 += cmpRow("売上（1日平均）", Math.round(A.sales / da), Math.round(B.sales / db), fmtYen);
     out2 += cmpRow("買上客数（1日平均）", Math.round(A.cust / da), Math.round(B.cust / db), function (v) { return num(v) + "人"; });
     out2 += "</tbody></table></div>";
@@ -4209,7 +4221,7 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
       '<label>期間B <input type="date" id="b11CBFrom" value="' + CMP.bf + '"> 〜 <input type="date" id="b11CBTo" value="' + CMP.bt + '"></label>' +
       '<button class="btn solid" type="button" data-b11cmpapply="1">この期間で比べる</button></div>' +
       b09BasisButtonsHtml() +
-      '<div class="tbl-wrap" style="margin-top:12px"><table class="cardify"><thead><tr><th>項目</th><th class="r">期間A</th><th class="r">期間B</th><th class="r">差（A−B）</th><th class="r">比率（A÷B）</th></tr></thead><tbody>' +
+      '<div class="tbl-wrap" style="margin-top:12px"><table class="cardify"><thead><tr><th>項目</th><th class="r">期間A</th><th class="r">期間B</th><th class="r">差（A−B）</th></tr></thead><tbody>' +
       cmpRow("売上", A.sales, B.sales, fmtYen) +
       cmpRow("買上客数", A.cust, B.cust, function (v) { return num(v) + "人"; }) +
       cmpRow("客単価", A.cust ? Math.round(A.sales / A.cust) : null, B.cust ? Math.round(B.sales / B.cust) : null, function (v) { return "¥" + num(v); }) +
@@ -4264,7 +4276,7 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
     var img = (b11Data().imgMap || {})[sku];
     var out = freshRows(["detail"], true);
     out += '<div class="card"><h2>' + esc(b12MainName(sku)) + '</h2><p class="sub"><span class="code">' + esc(sku) + "</span>" + (row ? "・" + esc(row[2]) : "") + (b12GenericName(sku) ? "・" + esc(productName(sku)) : "") + "</p>" +
-      (img ? '<img class="b11-pimg" src="' + IMG_BASE + img + '" alt="">' : '<div class="b11-noimg big">' + esc(sku) + "</div>") + "</div>";
+      (img ? '<img class="b11-pimg" src="' + IMG_BASE + img + '" alt="">' : '<div class="b11-noimg big">' + (b13IsGeneric(sku) ? "" : esc(sku)) + "</div>") + "</div>";
     var keys = [["lastweek", "前週"], ["thisweek", "今週"], ["lastmonth", "先月"], ["all", "全期間"]];
     var rowsHtml = keys.map(function (kv) {
       var found = null;
@@ -4865,6 +4877,227 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
       }
     } catch (e) {}
   };
+
+  /* ---------- B-20261211-15 (B-12d): AI routing priority, budget unification,
+     compare coverage warning, store zero-card hide, condition names ---------- */
+
+  /* item 2: one shared budget computation (same sources as the store card) */
+  function b14BudgetInfo(code) {
+    var B = (b11Data().budgets || {})[code];
+    var manual = null;
+    try { var mv = localStorage.getItem("pawakura_budget_" + code); if (mv) manual = parseInt(mv, 10); } catch (e) {}
+    if (!B && manual == null) return null;
+    var target = manual != null ? manual : B[0];
+    var bs = b07Store(code);
+    var latest = (DATA.meta && DATA.meta.detailLatest) || "2026-12-10";
+    var act = b11StoreSum(bs, "2026-12-01", latest);
+    var rate = target ? Math.round(act.sales / target * 1000) / 10 : null;
+    return { target: target, act: act, rate: rate, manual: manual != null, latest: latest };
+  }
+  function b14RateText(info) { return info.rate == null ? "—" : info.rate + "%"; }
+
+  /* item 2: home gets the one-line budget summary for the selected store */
+  var __b14OrigHome = viewHome;
+  viewHome = function () {
+    var out = __b14OrigHome();
+    var sel = b11Sel();
+    if (sel && sel.type === "store") {
+      var info = b14BudgetInfo(sel.code);
+      if (info) {
+        var line = '<p class="b14-budget">今月の目標 ' + fmtYen(info.target) + "・達成率 " + b14RateText(info) + "（実績 " + fmtYen(info.act.sales) + "・12月1日〜" + b09md(info.latest) + "の明細）</p>";
+        var i = out.indexOf('<div class="b11-nums"');
+        if (i >= 0) out = out.slice(0, i) + line + out.slice(i);
+      }
+    }
+    return out;
+  };
+
+  /* items 2+4: morning sheet reads the same budget; MoM diff in the unified form */
+  var __b14OrigMorning = b08MorningHtml;
+  b08MorningHtml = function () {
+    var out = __b14OrigMorning();
+    var code = state.store;
+    if (code) {
+      var info = b14BudgetInfo(code);
+      if (info) {
+        var note = '<p class="note" style="margin-top:10px">予算：予算データ未取込（売上日報の予算を取り込んだら、ここに進捗を出します）</p>';
+        if (out.indexOf(note) >= 0) {
+          out = out.replace(note, '<p class="note" style="margin-top:10px">予算：12月の目標 ' + fmtYen(info.target) + "・実績 " + fmtYen(info.act.sales) + "（明細・12月1日〜" + b09md(info.latest) + "）・達成率 " + b14RateText(info) + "</p>");
+        }
+      }
+      var s = storeByCode(code);
+      if (s) {
+        var prevY = (DATA.monthly.prevYearStores || {})[code];
+        var oldSeg = "前月比 " + fmtPct(s[4]) + (prevY != null ? "／前年同月比 " + fmtPct(pctCalc(s[2], prevY)) : "");
+        var yt = (DATA.yearTrend || {})[code];
+        var mi = YEAR_MONTHS.indexOf((DATA.monthly && DATA.monthly.ym) || "");
+        var prevSales = (yt && mi > 0 && yt[mi - 1]) ? yt[mi - 1][0] : null;
+        if (prevSales != null && out.indexOf(oldSeg) >= 0) {
+          out = out.replace(oldSeg, "前月比 " + b13DiffText(s[2], prevSales, fmtYen) + (prevY != null ? "／前年同月比 " + fmtPct(pctCalc(s[2], prevY)) : ""));
+        }
+      }
+    }
+    return out;
+  };
+
+  /* item 3: compare coverage warning band + daily-average rows first */
+  function b14Cov(f, t) {
+    return { cal: b11RangeDays(f, t).length, det: b10DetailDays(f, t).length };
+  }
+  function b14StripAvgRows(html) {
+    html = html.replace(/<tr><td>売上（1日平均）<\/td>[\s\S]*?<\/tr>/, "");
+    html = html.replace(/<tr><td>買上客数（1日平均）<\/td>[\s\S]*?<\/tr>/, "");
+    return html;
+  }
+  var __b14OrigCompare = viewCompare;
+  viewCompare = function () {
+    var out = __b14OrigCompare();
+    if (!b11Sel()) return out;
+    var parts = [];
+    [["期間A", CMP.af, CMP.at], ["期間B", CMP.bf, CMP.bt]].forEach(function (p) {
+      var c = b14Cov(p[1], p[2]);
+      if (c.det < c.cal) parts.push(p[0] + "（" + jpDate(p[1]) + "〜" + jpDate(p[2]) + "）は明細が" + c.det + "日分／" + c.cal + "日分だけです");
+    });
+    if (!parts.length) return out;
+    var theadIdx = out.indexOf('<th>項目</th><th class="r">期間A</th>');
+    if (theadIdx < 0) return out;
+    var wrapIdx = out.lastIndexOf('<div class="tbl-wrap"', theadIdx);
+    var band = '<p class="b14-warn" role="alert">この期間は明細がそろっていません。' + parts.join("。") + "。合計は明細のある日だけの合計です。1日平均の行を上に置きました。</p>";
+    if (wrapIdx >= 0) out = out.slice(0, wrapIdx) + band + out.slice(wrapIdx);
+    var bs = b11SelBs();
+    if (bs) {
+      var A = b11StoreSum(bs, CMP.af, CMP.at), B = b11StoreSum(bs, CMP.bf, CMP.bt);
+      if (A.days.length && B.days.length) {
+        out = b14StripAvgRows(out);
+        var avgRows = cmpRow("売上（1日平均）", Math.round(A.sales / A.days.length), Math.round(B.sales / B.days.length), fmtYen) +
+          cmpRow("買上客数（1日平均）", Math.round(A.cust / A.days.length), Math.round(B.cust / B.days.length), function (v) { return num(v) + "人"; });
+        theadIdx = out.indexOf('<th>項目</th><th class="r">期間A</th>');
+        var tb = out.indexOf("<tbody>", theadIdx);
+        if (tb >= 0) out = out.slice(0, tb + "<tbody>".length) + avgRows + out.slice(tb + "<tbody>".length);
+      }
+    }
+    return out;
+  };
+
+  /* item 4: hide the zero-yen period card on the store screen when the period is empty */
+  function b14StripCard(html, marker) {
+    var i = html.indexOf(marker);
+    if (i < 0) return html;
+    var start = html.lastIndexOf('<div class="card">', i);
+    if (start < 0) return html;
+    var depth = 0, j = start;
+    while (j < html.length) {
+      var open = html.indexOf("<div", j), close = html.indexOf("</div>", j);
+      if (close < 0) return html;
+      if (open >= 0 && open < close) { depth++; j = open + 4; }
+      else { depth--; j = close + 6; if (depth === 0) return html.slice(0, start) + html.slice(j); }
+    }
+    return html;
+  }
+  var __b14OrigStore = viewStore;
+  viewStore = function () {
+    var out = __b14OrigStore();
+    if (b11Sel() && b13PeriodEmpty()) {
+      out = b14StripCard(out, "<h2>選んだ期間の実績（明細）</h2>");
+    }
+    return out;
+  };
+
+  /* item 5: condition bar shows store name / brand name */
+  b08CondUpdate = function () {
+    var el = document.getElementById("condText");
+    if (!el) return;
+    var sel = b11Sel();
+    var who;
+    if (sel && sel.type === "store") who = sel.code + " " + displayName(sel.code);
+    else if (sel && sel.type === "brand") who = "ブランド：" + brandOf(sel.brand + "00");
+    else who = "店舗・ブランド未選択";
+    var cat = "分類：指定なし";
+    if (state.route === "products") {
+      var cf = document.getElementById("catFilter");
+      if (cf && cf.value) {
+        var o = cf.options ? cf.options[cf.selectedIndex] : null;
+        cat = "分類：" + (o ? String(o.textContent).replace("（仮分類）", "") : cf.value);
+      } else cat = "分類：すべて";
+    }
+    el.textContent = who + "／" + md(state.from) + "〜" + md(state.to) + "／" + cat;
+  };
+
+  /* item 1: AI routing — topic words outrank date words; low confidence -> candidates */
+  var B14_AI_TOPICS = {
+    1: ["売れ筋", "売れた", "人気", "理由", "よく売れ"],
+    2: ["売場", "売り場", "陳列", "前に出", "おすすめ", "売れ筋", "目立たせ", "前に置", "品揃え", "発注", "候補", "並べ", "出す"],
+    3: ["落ちた", "カテゴリ", "分類", "減った"]
+  };
+  var B14_AI_WEATHER = ["天気", "雨", "晴れ", "雪", "台風", "暑い", "寒い", "気温"];
+  function b14AiRoute(text) {
+    var scores = { 1: 0, 2: 0, 3: 0 };
+    [1, 2, 3].forEach(function (q) {
+      B14_AI_TOPICS[q].forEach(function (k) { if (text.indexOf(k) >= 0) scores[q]++; });
+    });
+    var weather = B14_AI_WEATHER.some(function (k) { return text.indexOf(k) >= 0; });
+    var order = [1, 2, 3].sort(function (a, b) { return scores[b] - scores[a]; });
+    var top = scores[order[0]];
+    if (!top) return { type: "none" };
+    var cand = order.filter(function (q) { return scores[q] > 0; })
+      .concat(order.filter(function (q) { return scores[q] === 0; })).slice(0, 3);
+    if (weather) return { type: "candidates", list: cand };
+    var leaders = order.filter(function (q) { return scores[q] === top; });
+    if (leaders.length > 1) return { type: "candidates", list: cand };
+    var preset = null;
+    B10_AI_PRESETS.forEach(function (p) { if (p.q === leaders[0]) preset = p; });
+    if (preset && b12AiConflict(text, preset)) return { type: "candidates", list: cand };
+    return { type: "answer", preset: preset };
+  }
+  function b14AiAnswerHtml(q, noteText) {
+    var p = null;
+    B10_AI_PRESETS.forEach(function (x) { if (x.q === q) p = x; });
+    var a = aiAnswer(state.store, q);
+    return '<h3 class="b12-aiq">Q' + q + "：" + esc(p.title) + '</h3><p class="note" style="margin:0 0 8px">' + noteText + "</p>" + a.body + '<p class="basis" style="margin-top:8px">' + esc(a.src) + "</p>";
+  }
+  function b14AiCandidatesHtml(list) {
+    var btns = list.map(function (q) {
+      var p = null;
+      B10_AI_PRESETS.forEach(function (x) { if (x.q === q) p = x; });
+      return '<button class="btn" type="button" data-b14aiq="' + q + '">Q' + q + "：" + esc(p.title) + "</button>";
+    }).join("");
+    return '<p style="margin-top:8px"><strong>近い答えの候補です。</strong></p>' +
+      '<p class="note">質問の言葉からは1つに決められなかったため、答えはまだ出していません。当てはまるものを選んでください。</p>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">' + btns + "</div>" +
+      '<div style="margin-top:8px"><a class="btn" href="#/guide" data-nav>案内先の一覧</a></div>';
+  }
+  b10AiFree = function () {
+    var inp = document.getElementById("aiFree"), box = document.getElementById("aiFreeOut");
+    if (!box) return;
+    var qtext = ((inp && inp.value) || "").trim();
+    if (!qtext) return;
+    var r = b14AiRoute(qtext);
+    if (r.type === "answer" && r.preset) {
+      box.innerHTML = b14AiAnswerHtml(r.preset.q, "入力した質問には、用意済みの答え「Q" + r.preset.q + "：" + esc(r.preset.title) + "」が当てはまるため、その答えを表示しています。");
+      return;
+    }
+    var log = b10AiLog();
+    log.push({ store: state.store, q: qtext, at: new Date().toISOString() });
+    try { localStorage.setItem("pawakura_ai_unanswered", JSON.stringify(log.slice(-200))); } catch (e) {}
+    if (r.type === "candidates") { box.innerHTML = b14AiCandidatesHtml(r.list); return; }
+    box.innerHTML = '<p style="margin-top:8px"><strong>この内容は用意がありません。</strong></p><p class="note">用意済みの質問は下の3つだけです。この質問は、用意済みの答えに無い質問として記録しました（この端末の中に、店舗コードと質問文だけを保存しています）。システムで扱わない相談は、案内先の一覧を見てください。</p><div style="margin-top:8px"><a class="btn" href="#/guide" data-nav>案内先の一覧</a></div>';
+  };
+  document.addEventListener("click", function (ev) {
+    var t = ev.target;
+    if (!t || typeof t.getAttribute !== "function") return;
+    var q = t.getAttribute("data-b14aiq");
+    if (q) {
+      var box = document.getElementById("aiFreeOut");
+      if (box) box.innerHTML = b14AiAnswerHtml(parseInt(q, 10), "選んだ候補の答えを表示しています。");
+      return;
+    }
+    /* item 6: example buttons only fill the input, never submit */
+    var ex = t.getAttribute("data-b14aiex");
+    if (ex) {
+      var inp = document.getElementById("aiFree");
+      if (inp) inp.value = ex;
+    }
+  });
 
   var started = false;
   window.__startApp = function(){
