@@ -397,6 +397,18 @@
   #b10LastNote .btn{margin-left:6px}
 
   /* ---------- B-20261211-11 ---------- */
+  /* ---------- B-20261211-16 ---------- */
+  .down{color:#D97706}
+  html[data-theme="dark"] .down{color:#F2A93B}
+  .b11up{color:var(--blue) !important}
+  .b11down{color:#D97706 !important}
+  html[data-theme="dark"] .b11down{color:#F2A93B !important}
+  .mvup{color:var(--blue)}
+  .mvdn{color:#D97706}
+  html[data-theme="dark"] .mvdn{color:#F2A93B}
+  .b15-catblank{font-weight:700;margin:10px 0 0}
+  .yrline-cur{stroke:var(--blue);stroke-width:2.4;fill:none}
+  .yrline-prev{stroke:#D97706;stroke-width:2.4;fill:none;stroke-dasharray:6 5}
   /* ---------- B-20261211-15 ---------- */
   .b14-budget{margin:10px 0 0;font-weight:700;font-size:14.5px}
   .b14-warn{border:1px solid var(--gold);background:#FDF6E0;color:#5c4a08;border-radius:8px;padding:10px 12px;font-weight:700;margin:12px 0 0}
@@ -568,7 +580,7 @@
     <main class="content" id="content" aria-live="polite"><div class="card b12-skel" aria-hidden="true"><h2>読み込み中</h2><div class="b11-nums"><div class="b11-num"><div class="k">期間の売上</div><div class="v">…</div></div><div class="b11-num"><div class="k">前の期間との差</div><div class="v">…</div></div><div class="b11-num"><div class="k">客数</div><div class="v">…</div></div></div><div class="skbar"></div><div class="skbar" style="width:72%"></div><p class="note">まず画面の枠を出し、数字が入っても形が組み直されないようにしています。</p></div></main>
 
     <footer class="build">
-      <div>ビルド番号 B-20261211-15・公開 12月11日 19:12</div>
+      <div>ビルド番号 B-20261211-16・公開 12月11日 19:42</div>
       <div id="dataLine">データ更新：<span id="dataStamp">読み込み中</span>・データ最新日 12月10日（明細） <span class="note">（データ側の更新時刻です。ビルド番号とは別に表示しています）</span></div>
       <details class="chk"><summary>自動点検の結果（タップで開く）</summary><div id="autoCheckLine">自動点検：条件付き合格（データ最新日：明細 12/10（1日前）＝条件付き合格／月次 2026年11月（11日前）・日次 12/2（9日前）・発注 11/25（16日前）＝最新でない／店舗コードの重複 0件＝合格／粗利率の表示 0件＝合格／中分類の空欄の割合は自動点検の結果を表示／客単価の差 LE0053 ¥8,688＝条件付き合格）</div></details>
     </footer>
@@ -648,6 +660,7 @@
   <div class="modal" id="newsModal" role="dialog" aria-modal="true" aria-label="お知らせ">
     <div class="modal-card" style="max-width:520px">
       <h2>お知らせ（更新履歴）</h2>
+      <div class="bubble"><strong>B-20261211-16（12月11日）</strong><br>ランキングでは、選んだ期間の明細がそろっていないときに注意の帯と1日平均を出し、中分類が入っていない品の割合を画面の上に出すようにしました。<br>AIに聞くでは、雨・天気・売場の言葉を含む質問で「売場のアドバイス」を候補の先頭に置きます（用意できていないときは、候補を出さず「売場の案内は準備中」と出します）。<br>朝の1枚の「12月の明細分」は、予算と同じ期間（12月1日〜データ最新日）にそろえました。条件表示は店舗名とブランド名の両方を出します。<br>増減の書き方は、数字の前に「＋」「−」を付け、色は青（増えた）とオレンジ（減った）に全画面でそろえました。<br>（この便も画面の直しのみで、データはB-20261211-11のままです）</div>
       <div class="bubble"><strong>B-20261211-15（12月11日）</strong><br>AIに聞くでは、天気・雨・売場・陳列などの主題の言葉を日付の言葉より優先して振り分け、1つに決められないときは候補のボタンから選べるようにしました。入力欄の下に質問例のボタンも置きました（押すと入力欄に入るだけで、送る前に直せます）。<br>予算は店舗分析・朝の1枚・トップで同じ数字にそろえ、トップにも「今月の目標と達成率」を出します。<br>期間比較では、明細がそろっていない期間に注意の帯と1日平均の行を出し、重なっていた比率の列をなくしました。条件表示は店舗名・ブランド名で出します。<br>（この便も画面の直しのみで、データはB-20261211-11のままです）</div>
       <div class="bubble"><strong>B-20261211-14（12月11日）</strong><br>絞り込みや期間指定で該当がないときの表示を、全画面で共通の枠にそろえました。枠の中には、理由（この期間は明細がありません／この店舗は未取込です、など）、データがある最新の日付、「期間を前週に戻す」「全期間で見る」「店舗・ブランドを選び直す」のボタンを出します。空の表のままにはしません。<br>（この便も画面の直しのみで、データはB-20261211-11のままです）</div>
       <div class="bubble"><strong>B-20261211-13（12月11日）</strong><br>ランキングの表示件数は、用意がある件数だけ押せるようになりました（用意が7品のときは10・20・50件は押せません）。<br>「AIに聞く」は「売場で何を前に出せばいい？」のような質問にも答えるようになりました。範囲外の質問には「この内容は用意がありません」と出し、案内先の一覧へのボタンを付けます。<br>品名が分類名だけ・品番だけの品は、見出しを「品番＋色＋中分類」の形にそろえました。売価が未取込の品は「本体へ取込中（参考：平均単価）」と1行で出します。<br>金額の差は、全画面で「↓¥○○（−○.○%）」の書き方にそろえました。<br>スタッフの役割では、準備中・本体のみの画面をメニュー一番下の「準備中」にまとめました。最初の画面には使える画面だけが並びます。<br>文字の大きさは「小・中・大」の3段階になりました（選んだ大きさは、その端末に保存されます）。<br>（この便は画面の直しのみで、データはB-20261211-11のままです）</div>
@@ -1217,7 +1230,7 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
       out += "<tr><td>" + m.replace("-", "年") + '月</td><td class="r">' + (cur == null ? "—" : fmtYen(cur)) + '</td><td class="r">' + (prev == null ? "—" : fmtYen(prev)) + '</td><td class="r">' + (diff == null ? "—" : b13DiffText(cur, prev, fmtYen)) + '</td><td class="r">' + (rate == null ? "—" : fmtPct(rate)) + "</td></tr>";
     });
     var tdiff = hasP ? tc - tp : null, trate = (hasP && tp) ? (tc / tp - 1) * 100 : null;
-    out += '<tr><td><strong>12か月合計</strong></td><td class="r"><strong>' + fmtYen(tc) + '</strong></td><td class="r"><strong>' + (hasP ? fmtYen(tp) : "—") + '</strong></td><td class="r"><strong>' + (tdiff == null ? "—" : (tdiff >= 0 ? "+" : "−") + fmtYen(Math.abs(tdiff))) + '</strong></td><td class="r"><strong>' + (trate == null ? "—" : fmtPct(trate)) + "</strong></td></tr>";
+    out += '<tr><td><strong>12か月合計</strong></td><td class="r"><strong>' + fmtYen(tc) + '</strong></td><td class="r"><strong>' + (hasP ? fmtYen(tp) : "—") + '</strong></td><td class="r"><strong>' + (tdiff == null ? "—" : (tdiff >= 0 ? "＋" : "−") + fmtYen(Math.abs(tdiff))) + '</strong></td><td class="r"><strong>' + (trate == null ? "—" : fmtPct(trate)) + "</strong></td></tr>";
     out += "</tbody></table></div></div>";
     return out;
   }
@@ -1261,7 +1274,7 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
   var BRAND_COLORS = { "LUNA EARTH":"#214A3C", "PARTS CLUB":"#8A6D1F", "cullet":"#5B4A8A", "MiraLabo":"#2E6E8E", "ruinas":"#8C4A2F" };
   function phHtml(sku, brand){
     var c = BRAND_COLORS[brand] || "#5F6F66";
-    return '<span class="thumb ph" style="background:' + c + '" aria-label="' + esc(sku) + ' の画像は検索中"><span class="sku">' + esc(sku) + '</span><span class="lbl">検索中</span></span>';
+    return '<span class="thumb ph" style="background:' + c + '" aria-label="' + esc(sku) + ' の画像は検索中">' + (b13IsGeneric(sku) ? "" : '<span class="sku">' + esc(sku) + '</span>') + '<span class="lbl">検索中</span></span>';
   }
   function thumbHtml(row){
     if(row[5]){
@@ -1894,7 +1907,7 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
       "■2026年11月（月次）：売上 " + fmtYen(s[2]) + "・買上客数 " + (s[3] == null ? "—" : num(s[3]) + "人") + "・客単価 " + (s[3] ? "¥" + num(Math.round(s[2] / s[3])) : "—") + yoyTxt];
     var d = detailStore(code);
     if (d) lines.push("■明細（2026年11月24日〜12月7日・税込）：売上 " + fmtYen(d[2]) + "・買上客数 " + num(d[3]) + "人・客単価 ¥" + num(d[4]));
-    lines.push("根拠：月次データ（2026年11月）・明細データ（税込）／データ最新日 2026年12月7日（明細）／エンディシステム B-20261211-15");
+    lines.push("根拠：月次データ（2026年11月）・明細データ（税込）／データ最新日 2026年12月7日（明細）／エンディシステム B-20261211-16");
     return lines.join("\n");
   }
 
@@ -2549,7 +2562,7 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
     var t = state.route === "panel" ? (PANELS[state.panel] ? PANELS[state.panel].title : "案内") : (TITLES[state.route] || "トップ（用件から選ぶ）");
     var head = '<div class="pp-head"><div class="pp-title">エンディシステム ' + esc(t) + "</div>" +
       "<div>店舗：" + esc(displayName(state.store)) + "（" + state.store + "）／期間：" + jpDate(state.from) + "〜" + jpDate(state.to) + "</div>" +
-      "<div>明細の最新日：2026年12月10日／月次データ：2026年11月分／ビルド番号 B-20261211-15</div></div>";
+      "<div>明細の最新日：2026年12月10日／月次データ：2026年11月分／ビルド番号 B-20261211-16</div></div>";
     pp.innerHTML = head + content.innerHTML;
     pp.style.zoom = "";
     var h = pp.scrollHeight || 0, target = 1020, sc = 1;
@@ -2780,7 +2793,7 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
 
   /* ================= B-20261211-09 追加機能 ================= */
   var B09 = (DATA && DATA.b09) || { diffs: [], stockout: {}, stockoutNote: "", weekdays: {} };
-  var B09_BUILD = "B-20261211-15";
+  var B09_BUILD = "B-20261211-16";
   var B09_CMPKEYS = ["m26", "m25", "dall", "dlm", "dlw", "dtw"];
 
   function b09md(iso) { var p = String(iso).split("-"); return Number(p[1]) + "/" + Number(p[2]); }
@@ -2990,8 +3003,8 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
     var prev = b09RankMap(pk)[sku];
     if (prev == null) return '<span class="mvnew">NEW</span>';
     var d = prev - rank;
-    if (d > 0) return '<span class="mvup">↑' + d + '</span>';
-    if (d < 0) return '<span class="mvdn">↓' + (-d) + '</span>';
+    if (d > 0) return '<span class="mvup">↑＋' + d + '</span>';
+    if (d < 0) return '<span class="mvdn">↓−' + (-d) + '</span>';
     return '<span class="note">→</span>';
   }
   function b09MoversHtml(rows) {
@@ -3011,7 +3024,7 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
     var out = '<div class="movers"><h3>急上昇</h3><p class="note" style="margin:0 0 6px">比べた期間：' + B09_PREVNAME[pk] + 'の順位との差です。</p>';
     risers.forEach(function (x) {
       var nm = productName(x.sku);
-      out += '<div class="mvrow"><span class="' + (x.prev == null ? "mvnew" : "mvup") + '">' + (x.prev == null ? "NEW" : "↑" + x.gain) + '</span> ' + esc(nm !== "名称未登録" ? nm : x.sku) + '（' + esc(x.sku) + '） 現在' + x.rank + '位' + (x.prev != null ? "（前は" + x.prev + "位）" : "") + '</div>';
+      out += '<div class="mvrow"><span class="' + (x.prev == null ? "mvnew" : "mvup") + '">' + (x.prev == null ? "NEW" : "↑＋" + x.gain) + '</span> ' + esc(nm !== "名称未登録" ? nm : x.sku) + '（' + esc(x.sku) + '） 現在' + x.rank + '位' + (x.prev != null ? "（前は" + x.prev + "位）" : "") + '</div>';
     });
     return out + "</div>";
   }
@@ -4148,8 +4161,8 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
     var allRows = b11TopRows(sel, sppKey, 50);
     var rows = allRows.slice(0, window.__b12RankN || 20);
     var withImg = rows.filter(function (r) { return (b11Data().imgMap || {})[r.sku]; }).length;
-    out += '<div class="card"><h2>売れ筋ランキング（' + esc(b11SelName()) + '）</h2><p class="sub">' + jpDate(sumFrom) + "〜" + jpDate(sumTo) + "（明細・税込）／売上 " + fmtYen(cur.sales) + "・買上客数 " + num(cur.cust) + "人</p>" + fallbackNote + b12RankSwitchHtml(allRows.length);
-    out += '<div class="tbl-wrap"><table class="cardify"><thead><tr><th>順位</th><th>商品</th><th class="r">点数</th><th class="r">売上（税込）</th></tr></thead><tbody>';
+    out += '<div class="card"><h2>売れ筋ランキング（' + esc(b11SelName()) + '）</h2><p class="sub">' + jpDate(sumFrom) + "〜" + jpDate(sumTo) + "（明細・税込）／売上 " + fmtYen(cur.sales) + "・買上客数 " + num(cur.cust) + "人</p>" + fallbackNote + b12RankSwitchHtml(allRows.length) + b15CatBlankHtml(rows);
+    out += b15RankCoverageHtml(sumFrom, sumTo, cur) + '<div class="tbl-wrap"><table class="cardify"><thead><tr><th>順位</th><th>商品</th><th class="r">点数</th><th class="r">売上（税込）</th></tr></thead><tbody>';
     rows.forEach(function (r, i) {
       var img = (b11Data().imgMap || {})[r.sku];
       var pic = img ? '<img class="b11-thumb" src="' + IMG_BASE + img + '" alt="" loading="lazy">' : '<span class="b11-noimg sm">' + (b13IsGeneric(r.sku) ? "" : esc(r.sku)) + "</span>";
@@ -5096,6 +5109,152 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
     if (ex) {
       var inp = document.getElementById("aiFree");
       if (inp) inp.value = ex;
+    }
+  });
+
+  /* ---------- B-20261211-16 (B-12e): ranking coverage band + daily average,
+     AI floor-first routing, morning progress period alignment, condition
+     store+brand names, catM blank ratio, unified diff signs/colors ---------- */
+
+  /* item 6: diff text — always a sign before the number; increase = blue (.up),
+     decrease = orange (.down, recolored in this flight's CSS). All screens share
+     this one formatter through b13DiffText. */
+  function b15DiffText(a, b, fmt) {
+    if (a == null || b == null) return "—";
+    var d = a - b;
+    var s = (d > 0 ? "＋" : (d < 0 ? "−" : "")) + fmt(Math.abs(d));
+    if (b) {
+      var pct = Math.abs(d) / Math.abs(b) * 100;
+      s += "（" + (d > 0 ? "＋" : (d < 0 ? "−" : "")) + pct.toFixed(1) + "%）";
+    }
+    if (d > 0) return '<span class="up">' + s + "</span>";
+    if (d < 0) return '<span class="down">' + s + "</span>";
+    return s;
+  }
+  b13DiffText = b15DiffText;
+
+  /* item 5: share of displayed ranking products with no mid-category yet.
+     Counted over the rows actually shown on the ranking screen. */
+  function b15CatBlankHtml(rows) {
+    if (!rows || !rows.length) return "";
+    var blank = 0;
+    rows.forEach(function (r) { if (!b10FormalCat(r.sku) && !b10EstCat(r.sku)) blank++; });
+    var pct = Math.round(blank / rows.length * 100);
+    return '<p class="b15-catblank">中分類が入っていない品が' + pct + '%あります（表示中の' + rows.length + "品中" + blank + "品です。中分類そのものをそろえる作業は、データの便で進めています）</p>";
+  }
+
+  /* item 1: ranking coverage warning band + daily-average rows, same wording
+     family as the compare screen's band (B-12d). */
+  function b15RankCoverageHtml(from, to, cur) {
+    var cal = b11RangeDays(from, to).length;
+    var det = b10DetailDays(from, to).length;
+    if (!cal || det >= cal) return "";
+    var band = '<p class="b14-warn" role="alert">この期間は明細がそろっていません（明細は' + det + "日分／" + cal + "日分だけです）。合計は明細のある日だけの合計です。1日平均の行を下に置きました。</p>";
+    if (!det || !cur) return band;
+    var avg = '<div class="tbl-wrap"><table class="cardify"><thead><tr><th>1日平均（明細のある' + det + '日分で計算）</th><th class="r">金額・人数</th></tr></thead><tbody>' +
+      '<tr><td>売上（1日平均）</td><td class="r">' + fmtYen(Math.round(cur.sales / det)) + "</td></tr>" +
+      '<tr><td>買上客数（1日平均）</td><td class="r">' + num(Math.round(cur.cust / det)) + "人</td></tr>" +
+      "</tbody></table></div>";
+    return band + avg;
+  }
+
+  /* item 3: the morning sheet's December progress reads the SAME period and
+     figures as the budget row (b14BudgetInfo = 12/1..detail latest), instead of
+     the old partial day list from the B-07 daily arrays. */
+  var __b15OrigMorning = b08MorningHtml;
+  b08MorningHtml = function () {
+    var out = __b15OrigMorning();
+    var code = state.store;
+    if (!code) return out;
+    var info = b14BudgetInfo(code);
+    if (!info) return out;
+    var kpi = '<div class="kpi"><div class="k">12月の明細分（12月1日〜' + b09md(info.latest) + '）</div><div class="v">' + b09KpiYen(info.act.sales) + '</div><div class="d">買上客数 ' + num(info.act.cust) + "人（明細のある日だけ・予算と同じ期間）</div></div>";
+    out = out.replace(/<div class="kpi"><div class="k">12月の明細分（[^<]*<\/div><div class="v">[^<]*<\/div><div class="d">買上客数 [^<]*<\/div><\/div>/, kpi);
+    return out;
+  };
+
+  /* item 4: condition bar shows the store name AND its brand name
+     (e.g. LE0053 渋谷109店／LUNA EARTH). */
+  b08CondUpdate = function () {
+    var el = document.getElementById("condText");
+    if (!el) return;
+    var sel = b11Sel();
+    var who;
+    if (sel && sel.type === "store") who = sel.code + " " + displayName(sel.code) + "／" + brandOf(sel.code);
+    else if (sel && sel.type === "brand") who = "ブランド：" + brandOf(sel.brand + "00");
+    else who = "店舗・ブランド未選択";
+    var cat = "分類：指定なし";
+    if (state.route === "products") {
+      var cf = document.getElementById("catFilter");
+      if (cf && cf.value) {
+        var o = cf.options ? cf.options[cf.selectedIndex] : null;
+        cat = "分類：" + (o ? String(o.textContent).replace("（仮分類）", "") : cf.value);
+      } else cat = "分類：すべて";
+    }
+    el.textContent = who + "／" + md(state.from) + "〜" + md(state.to) + "／" + cat;
+  };
+
+  /* item 2: questions about the sales floor (esp. with weather words) get the
+     floor-advice candidate FIRST. When no floor answer can be prepared for the
+     current selection, no candidates are shown — only 「売場の案内は準備中」. */
+  var B15_AI_FLOOR = ["売場", "売り場", "陳列", "前に出", "前に置", "目立たせ", "並べ"];
+  function b15AiFloorIntent(text) {
+    for (var i = 0; i < B15_AI_FLOOR.length; i++) if (text.indexOf(B15_AI_FLOOR[i]) >= 0) return true;
+    var weather = B14_AI_WEATHER.some(function (k) { return text.indexOf(k) >= 0; });
+    if (weather && (text.indexOf("出す") >= 0 || text.indexOf("おすすめ") >= 0)) return true;
+    return false;
+  }
+  function b15FloorAvailable() {
+    var sel = b11Sel();
+    if (!sel) return false;
+    try { return b11TopNames(sel, "lastweek", 5).length > 0; } catch (e) { return false; }
+  }
+  function b15FloorAnswerHtml() {
+    var a = aiAnswer(state.store, 2);
+    return '<h3 class="b12-aiq">売場のアドバイス（前に出す商品）</h3><p class="note" style="margin:0 0 8px">選んだ候補の答えを表示しています。</p>' + a.body + '<p class="basis" style="margin-top:8px">' + esc(a.src) + "</p>";
+  }
+  function b15FloorCandidatesHtml(list) {
+    var btns = '<button class="btn" type="button" data-b15aifloor="1">売場のアドバイス（前に出す商品）</button>';
+    btns += list.map(function (q) {
+      var p = null;
+      B10_AI_PRESETS.forEach(function (x) { if (x.q === q) p = x; });
+      return '<button class="btn" type="button" data-b14aiq="' + q + '">Q' + q + "：" + esc(p.title) + "</button>";
+    }).join("");
+    return '<p style="margin-top:8px"><strong>近い答えの候補です。</strong></p>' +
+      '<p class="note">売場の質問として受け取りました。いちばん近い「売場のアドバイス」を先頭に置いています。当てはまるものを選んでください。</p>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">' + btns + "</div>" +
+      '<div style="margin-top:8px"><a class="btn" href="#/guide" data-nav>案内先の一覧</a></div>';
+  }
+  function b15AiLogQ(qtext) {
+    var log = b10AiLog();
+    log.push({ store: state.store, q: qtext, at: new Date().toISOString() });
+    try { localStorage.setItem("pawakura_ai_unanswered", JSON.stringify(log.slice(-200))); } catch (e) {}
+  }
+  var __b15OrigAiFree = b10AiFree;
+  b10AiFree = function () {
+    var inp = document.getElementById("aiFree"), box = document.getElementById("aiFreeOut");
+    if (!box) return;
+    var qtext = ((inp && inp.value) || "").trim();
+    if (!qtext || !b15AiFloorIntent(qtext)) { __b15OrigAiFree(); return; }
+    if (!b15FloorAvailable()) {
+      b15AiLogQ(qtext);
+      box.innerHTML = '<p style="margin-top:8px"><strong>売場の案内は準備中です。</strong></p><p class="note">売場のアドバイスは、選んだ店舗・ブランドの前週の売れ筋が用意できているときにだけ出します。いまはその用意ができていないため、候補は出しません。この質問は、用意済みの答えに無い質問として記録しました。</p><div style="margin-top:8px"><a class="btn" href="#/guide" data-nav>案内先の一覧</a></div>';
+      return;
+    }
+    var r = b14AiRoute(qtext);
+    var list;
+    if (r.type === "candidates") list = r.list.slice(0, 3);
+    else if (r.type === "answer" && r.preset) list = [r.preset.q].concat([1, 2, 3].filter(function (q) { return q !== r.preset.q; }));
+    else list = [2, 1, 3];
+    b15AiLogQ(qtext);
+    box.innerHTML = b15FloorCandidatesHtml(list);
+  };
+  document.addEventListener("click", function (ev) {
+    var t = ev.target;
+    if (!t || typeof t.getAttribute !== "function") return;
+    if (t.getAttribute("data-b15aifloor")) {
+      var box = document.getElementById("aiFreeOut");
+      if (box) box.innerHTML = b15FloorAnswerHtml();
     }
   });
 
