@@ -397,6 +397,12 @@
   #b10LastNote .btn{margin-left:6px}
 
   /* ---------- B-20261211-11 ---------- */
+  /* ---------- B-20261211-14 ---------- */
+  .b13-empty{border:1px solid var(--border);border-radius:12px;padding:16px;margin:12px 0;background:var(--card)}
+  .b13-etitle{font-weight:800;font-size:15px;margin-bottom:6px}
+  .b13-ereason{margin:0 0 6px;font-weight:700}
+  .b13-ebtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+
   /* ---------- B-20261211-13 ---------- */
   .b12-rankrow .btn:disabled{opacity:.45;cursor:not-allowed}
   .b13-fold{margin-top:10px;border-top:1px solid var(--border)}
@@ -557,7 +563,7 @@
     <main class="content" id="content" aria-live="polite"><div class="card b12-skel" aria-hidden="true"><h2>読み込み中</h2><div class="b11-nums"><div class="b11-num"><div class="k">期間の売上</div><div class="v">…</div></div><div class="b11-num"><div class="k">前の期間との差</div><div class="v">…</div></div><div class="b11-num"><div class="k">客数</div><div class="v">…</div></div></div><div class="skbar"></div><div class="skbar" style="width:72%"></div><p class="note">まず画面の枠を出し、数字が入っても形が組み直されないようにしています。</p></div></main>
 
     <footer class="build">
-      <div>ビルド番号 B-20261211-13・公開 12月11日 18:49</div>
+      <div>ビルド番号 B-20261211-14・公開 12月11日 18:52</div>
       <div id="dataLine">データ更新：<span id="dataStamp">読み込み中</span>・データ最新日 12月10日（明細） <span class="note">（データ側の更新時刻です。ビルド番号とは別に表示しています）</span></div>
       <details class="chk"><summary>自動点検の結果（タップで開く）</summary><div id="autoCheckLine">自動点検：条件付き合格（データ最新日：明細 12/10（1日前）＝条件付き合格／月次 2026年11月（11日前）・日次 12/2（9日前）・発注 11/25（16日前）＝最新でない／店舗コードの重複 0件＝合格／粗利率の表示 0件＝合格／中分類の空欄の割合は自動点検の結果を表示／客単価の差 LE0053 ¥8,688＝条件付き合格）</div></details>
     </footer>
@@ -637,6 +643,7 @@
   <div class="modal" id="newsModal" role="dialog" aria-modal="true" aria-label="お知らせ">
     <div class="modal-card" style="max-width:520px">
       <h2>お知らせ（更新履歴）</h2>
+      <div class="bubble"><strong>B-20261211-14（12月11日）</strong><br>絞り込みや期間指定で該当がないときの表示を、全画面で共通の枠にそろえました。枠の中には、理由（この期間は明細がありません／この店舗は未取込です、など）、データがある最新の日付、「期間を前週に戻す」「全期間で見る」「店舗・ブランドを選び直す」のボタンを出します。空の表のままにはしません。<br>（この便も画面の直しのみで、データはB-20261211-11のままです）</div>
       <div class="bubble"><strong>B-20261211-13（12月11日）</strong><br>ランキングの表示件数は、用意がある件数だけ押せるようになりました（用意が7品のときは10・20・50件は押せません）。<br>「AIに聞く」は「売場で何を前に出せばいい？」のような質問にも答えるようになりました。範囲外の質問には「この内容は用意がありません」と出し、案内先の一覧へのボタンを付けます。<br>品名が分類名だけ・品番だけの品は、見出しを「品番＋色＋中分類」の形にそろえました。売価が未取込の品は「本体へ取込中（参考：平均単価）」と1行で出します。<br>金額の差は、全画面で「↓¥○○（−○.○%）」の書き方にそろえました。<br>スタッフの役割では、準備中・本体のみの画面をメニュー一番下の「準備中」にまとめました。最初の画面には使える画面だけが並びます。<br>文字の大きさは「小・中・大」の3段階になりました（選んだ大きさは、その端末に保存されます）。<br>（この便は画面の直しのみで、データはB-20261211-11のままです）</div>
       <div class="bubble"><strong>B-20261211-12（12月11日）</strong><br>前週の区切りを12月1日〜7日にそろえ、「前週」と比べるときは直前の月曜〜日曜と比べるようにしました。<br>ランキングは表示件数を10件・20件・50件に切り替えられます。品名が分類名だけの品は、品番を大きく出すようにしました。<br>スタッフの最初の画面は、用件のボタンを先に出します。<br>商品のページに、ブランド・中分類・売価・いまの状況と、選んだ店舗と期間の実績を足しました。上の検索窓で品番・品名の一部から探せます。</div>
       <div class="bubble"><strong>B-20261211-11（12月11日）</strong><br>数字は、店舗かブランドを選んだ分だけ出す形にそろえました。<br>最初の画面は大きな数字3つと売れ筋の画像カードにし、店舗分析の最初に今月の目標・達成率・1日あたり必要額を出します。<br>明細は12月10日分まで（全17日）そろい、0円の日は「未取込」として扱います。</div>
@@ -1882,7 +1889,7 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
       "■2026年11月（月次）：売上 " + fmtYen(s[2]) + "・買上客数 " + (s[3] == null ? "—" : num(s[3]) + "人") + "・客単価 " + (s[3] ? "¥" + num(Math.round(s[2] / s[3])) : "—") + yoyTxt];
     var d = detailStore(code);
     if (d) lines.push("■明細（2026年11月24日〜12月7日・税込）：売上 " + fmtYen(d[2]) + "・買上客数 " + num(d[3]) + "人・客単価 ¥" + num(d[4]));
-    lines.push("根拠：月次データ（2026年11月）・明細データ（税込）／データ最新日 2026年12月7日（明細）／エンディシステム B-20261211-13");
+    lines.push("根拠：月次データ（2026年11月）・明細データ（税込）／データ最新日 2026年12月7日（明細）／エンディシステム B-20261211-14");
     return lines.join("\n");
   }
 
@@ -2530,7 +2537,7 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
     var t = state.route === "panel" ? (PANELS[state.panel] ? PANELS[state.panel].title : "案内") : (TITLES[state.route] || "トップ（用件から選ぶ）");
     var head = '<div class="pp-head"><div class="pp-title">エンディシステム ' + esc(t) + "</div>" +
       "<div>店舗：" + esc(displayName(state.store)) + "（" + state.store + "）／期間：" + jpDate(state.from) + "〜" + jpDate(state.to) + "</div>" +
-      "<div>明細の最新日：2026年12月10日／月次データ：2026年11月分／ビルド番号 B-20261211-13</div></div>";
+      "<div>明細の最新日：2026年12月10日／月次データ：2026年11月分／ビルド番号 B-20261211-14</div></div>";
     pp.innerHTML = head + content.innerHTML;
     pp.style.zoom = "";
     var h = pp.scrollHeight || 0, target = 1020, sc = 1;
@@ -2761,7 +2768,7 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
 
   /* ================= B-20261211-09 追加機能 ================= */
   var B09 = (DATA && DATA.b09) || { diffs: [], stockout: {}, stockoutNote: "", weekdays: {} };
-  var B09_BUILD = "B-20261211-13";
+  var B09_BUILD = "B-20261211-14";
   var B09_CMPKEYS = ["m26", "m25", "dall", "dlm", "dlw", "dtw"];
 
   function b09md(iso) { var p = String(iso).split("-"); return Number(p[1]) + "/" + Number(p[2]); }
@@ -4773,6 +4780,91 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
     b13FontApply(saved);
   }
   b13FontInit();
+
+  /* ================= B-20261211-14（B-12c追加・項目7：0件・データなしの共通枠） =================
+     GENDY 18:49の合意。絞り込みや期間指定で該当がないときは、空の表や「取込中」だけにせず、
+     共通の枠の中に「理由／データがある最新の日付／戻れるボタン」を出す。 */
+  function b13LatestDataLine() {
+    var d = (DATA.detail && DATA.detail.rangeTo) || "2026-12-10";
+    var ym = (DATA.monthly && DATA.monthly.ym) || "2026-11";
+    var mp = String(ym).split("-");
+    var mtxt = mp.length === 2 ? mp[0] + "年" + parseInt(mp[1], 10) + "月分" : String(ym);
+    return "データがある最新の日付：明細は" + jpDate(d) + "まで／月次は" + mtxt + "まで";
+  }
+  function b13EmptyReason() {
+    var sel = b11Sel();
+    if (sel && sel.type === "store" && !detailStore(sel.code)) return "この店舗は未取込です（明細データがありません）";
+    if (sel && sel.type === "brand" && (sel.brand === "PC" || sel.brand === "RU")) return "このブランドの明細は未取込です";
+    if (sel) return "この期間は明細がありません";
+    return "条件に合うデータがありません";
+  }
+  function b13EmptyHtml(reason) {
+    return '<div class="b13-empty"><div class="b13-etitle">データがありません</div>' +
+      '<p class="b13-ereason">' + esc(reason || b13EmptyReason()) + "</p>" +
+      '<p class="note">' + esc(b13LatestDataLine()) + "</p>" +
+      '<div class="b13-ebtns"><button class="btn" type="button" data-b11preset="lastweek">期間を前週に戻す</button>' +
+      '<button class="btn" type="button" data-b11preset="all">全期間で見る</button>' +
+      '<button class="btn" type="button" data-b13clear="1">店舗・ブランドを選び直す</button></div></div>';
+  }
+  document.addEventListener("click", function (ev) {
+    var t = ev.target;
+    if (t && t.getAttribute && t.getAttribute("data-b13clear")) {
+      navigate({ route: state.route, store: "", brand: "" });
+    }
+  });
+  function b13PeriodEmpty() {
+    if (!b11Sel()) return false;
+    try {
+      var bs = b11SelBs();
+      if (!bs) return true;
+      return !b11StoreSum(bs, state.from, state.to).days.length;
+    } catch (e) { return false; }
+  }
+  /* 空の表（tbodyが空）を共通枠に置き換える（全画面共通の受け口） */
+  function b13EmptyNet(html) {
+    if (!html || html.indexOf("<tbody></tbody>") < 0) return html;
+    return html.replace(/<div class="tbl-wrap"><table[^>]*>(?:(?!<\/table>)[\s\S])*?<tbody><\/tbody><\/table><\/div>/g, function () {
+      return b13EmptyHtml();
+    });
+  }
+  /* ランキング：該当なしのときは空の表を共通枠にする */
+  var __b13OrigProducts = viewProducts;
+  viewProducts = function () { return b13EmptyNet(__b13OrigProducts()); };
+  /* トップと店舗分析：選んだ期間に明細が無いときは、先頭に共通枠を出す */
+  var __b13OrigHome = viewHome;
+  viewHome = function () {
+    var out = __b13OrigHome();
+    if (b11Sel() && b13PeriodEmpty()) return b13EmptyHtml() + out;
+    return out;
+  };
+  var __b13OrigStoreView = viewStore;
+  viewStore = function () {
+    var out = __b13OrigStoreView();
+    if (b11Sel() && b13PeriodEmpty()) out = b13EmptyHtml() + out;
+    return b13EmptyNet(out);
+  };
+  /* 商品ページの期間実績：集計が無いときは共通枠にする */
+  var __b13OrigPeriodHtml = b12ProductPeriodHtml;
+  b12ProductPeriodHtml = function (sku) {
+    var out = __b13OrigPeriodHtml(sku);
+    if (out.indexOf("この期間の集計はまだありません") >= 0) {
+      var head = out.slice(0, out.indexOf('<p style="margin:0">'));
+      return head + b13EmptyHtml("この期間にこの品番の売上集計がありません") + "</div>";
+    }
+    return out;
+  };
+  /* 残りの画面の受け口：描画後に空の表が残っていたら共通枠に置き換える */
+  var __b14OrigAfterRender = __b08AfterRender;
+  __b08AfterRender = function () {
+    __b14OrigAfterRender();
+    try {
+      var c = document.getElementById("content");
+      if (c && c.innerHTML && c.innerHTML.indexOf("<tbody></tbody>") >= 0) {
+        var fixed = b13EmptyNet(c.innerHTML);
+        if (fixed !== c.innerHTML) c.innerHTML = fixed;
+      }
+    } catch (e) {}
+  };
 
   var started = false;
   window.__startApp = function(){
