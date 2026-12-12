@@ -646,7 +646,7 @@
     <main class="content" id="content" aria-live="polite"><div class="card b12-skel" aria-hidden="true"><h2>読み込み中</h2><div class="b11-nums"><div class="b11-num"><div class="k">期間の売上</div><div class="v">…</div></div><div class="b11-num"><div class="k">前の期間との差</div><div class="v">…</div></div><div class="b11-num"><div class="k">客数</div><div class="v">…</div></div></div><div class="skbar"></div><div class="skbar" style="width:72%"></div><p class="note">まず画面の枠を出し、数字が入っても形が組み直されないようにしています。</p></div></main>
 
     <footer class="build">
-      <div>ビルド番号 B-20261212-02・公開 12月12日 04:53</div>
+      <div>ビルド番号 B-20261212-02a・公開 12月12日 19:05</div>
       <div id="dataLine">データ更新：<span id="dataStamp">読み込み中</span>・データ最新日 12月10日（明細） <span class="note">（データ側の更新時刻です。ビルド番号とは別に表示しています）</span></div>
       <details class="chk"><summary>自動点検の結果（タップで開く）</summary><div id="autoCheckLine">自動点検：条件付き合格（データ最新日：明細 12/10（1日前）＝条件付き合格／月次 2026年11月（11日前）・日次 12/2（9日前）・発注 11/25（16日前）＝最新でない／店舗コードの重複 0件＝合格／粗利率の表示 0件＝合格／中分類の空欄の割合は自動点検の結果を表示／客単価の差 LE0053 ¥6,812＝条件付き合格）</div></details>
     </footer>
@@ -2865,7 +2865,7 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
 
   /* ================= B-20261211-09 追加機能 ================= */
   var B09 = (DATA && DATA.b09) || { diffs: [], stockout: {}, stockoutNote: "", weekdays: {} };
-  var B09_BUILD = "B-20261212-02";
+  var B09_BUILD = "B-20261212-02a";
   var B09_CMPKEYS = ["m26", "m25", "dall", "dlm", "dlw", "dtw"];
 
   function b09md(iso) { var p = String(iso).split("-"); return Number(p[1]) + "/" + Number(p[2]); }
@@ -6042,10 +6042,34 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
     if(typeof fetch !== "function") return;
     try{
       fetch("hold-status.json", { cache: "no-store" }).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
-        if(j && j.held){ window.__b12bHold = j; b12aUpdateNotice(); }
+        if(j && j.held){ window.__b12bHold = j; b12aUpdateNotice(); var fl2 = document.getElementById("b11FreshLine"); if(fl2) fl2.textContent = b11FreshLineText(); }
       }).catch(function(){});
     }catch(e){}
   })();
+
+  /* ---------- B-20261212-02a 鮮度バンド：公開停止中は「次の更新予定」を出さない ----------
+     hold-status.json が held:true の間は、鮮度バンドに予定時刻（次の更新予定○:○○）を出さず、
+     停止中の一文「公開停止中・最新は○/○分」を出す（店舗が新しい数字の出る時刻と受け取らないように）。
+     held でないとき・状態がまだ読めていないときは、今までどおりの表示にする。 */
+  var B12C_BUILD = "B-20261212-02a";
+  var __b12cPrevFresh = b11FreshLineText;
+  b11FreshLineText = function () {
+    if (window.__b12bHold && window.__b12bHold.held) {
+      var info = null;
+      try { info = b18FreshInfo(); } catch (e) {}
+      var latest = (info && info.latest) || (typeof DATA !== "undefined" && DATA.meta && DATA.meta.detailLatest) || "";
+      if (!latest) return __b12cPrevFresh();
+      var md = b09md(latest);
+      var heldTxt = "公開停止中・最新は" + md + "分";
+      if (info && info.time) {
+        var narrow = false;
+        try { narrow = (window.innerWidth || document.documentElement.clientWidth || 999) <= 480; } catch (e) {}
+        return (narrow ? md + "・" + info.time + "・税込・" : "明細" + md + "・更新" + info.time + "・税込・") + heldTxt;
+      }
+      return heldTxt;
+    }
+    return __b12cPrevFresh();
+  };
 
  var started = false;
   window.__startApp = function(){
