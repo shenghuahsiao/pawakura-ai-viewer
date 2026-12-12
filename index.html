@@ -646,7 +646,7 @@
     <main class="content" id="content" aria-live="polite"><div class="card b12-skel" aria-hidden="true"><h2>読み込み中</h2><div class="b11-nums"><div class="b11-num"><div class="k">期間の売上</div><div class="v">…</div></div><div class="b11-num"><div class="k">前の期間との差</div><div class="v">…</div></div><div class="b11-num"><div class="k">客数</div><div class="v">…</div></div></div><div class="skbar"></div><div class="skbar" style="width:72%"></div><p class="note">まず画面の枠を出し、数字が入っても形が組み直されないようにしています。</p></div></main>
 
     <footer class="build">
-      <div>ビルド番号 B-20261212-03b・公開 12月12日 21:26</div>
+      <div>ビルド番号 B-20261212-03c・公開 12月12日 21:52</div>
       <div id="dataLine">データ更新：<span id="dataStamp">読み込み中</span>・データ最新日 12月10日（明細） <span class="note">（データ側の更新時刻です。ビルド番号とは別に表示しています）</span></div>
       <details class="chk"><summary>自動点検の結果（タップで開く）</summary><div id="autoCheckLine">自動点検：条件付き合格（データ最新日：明細 12/10（1日前）＝条件付き合格／月次 2026年11月（11日前）・日次 12/2（9日前）・発注 11/25（16日前）＝最新でない／店舗コードの重複 0件＝合格／粗利率の表示 0件＝合格／中分類の空欄の割合は自動点検の結果を表示／客単価の差 LE0053 ¥6,812＝条件付き合格）</div></details>
     </footer>
@@ -7465,6 +7465,150 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
   b12eInitOnce();
 
 
+
+  /* ---------- B-20261212-03c ランキングとAIの集計そろえ・今週末・#ranking・条件リンク ----------
+     1) 集計バケットの本当の範囲を生成側の定義にそろえる（lastmonth＝明細のある11月分／lastweek＝前週の月曜〜日曜／thisweek＝今週の月曜〜日曜）。
+        -03b までの画面側の範囲表（12/1〜12/7 など）が生成側とずれていたため、ランキングの行・Q1/Q2・自由入力で
+        同じ「先週」でも違うバケットを指し、順位と点数が食い違っていた。範囲は明細の日付から動的に作る。
+     2) b17RankPick（自由入力の売れ筋が使う期間→バケットの対応）を正しい範囲で包み、選んだ期間ちょうどのバケットを返す。
+     3) PROD_PERIODS の見出し・注記（借りた行の出どころ表示）を本当の範囲に直す。
+     4) Q1/Q2 の根拠行：「商品の並びは用意のある集計期間（12/1〜12/7）から」は誤りだったため、同じ期間で集計している文に直す。
+     5) 「今週末」の質問は、先頭行を「対象：○/○（曜）の売場／根拠は○/○〜○/○（今週）の売れ筋／明細は○/○まで」に分けて出す。
+     6) #/ranking をランキング画面の正規のURLにする（buildHash が products の行き先を #/ranking で出す）。
+     7) 版の表記を B-20261212-03c にそろえる（-03b の変更点カード・注意の仕組みをそのまま使う）。 */
+  var B12F_BUILD = "B-20261212-03c";
+  var B12F_CHANGES = [
+    "ランキングとAIの答えの集計期間をそろえました。先週（11/30〜12/6）では、ランキング・用意済みの質問Q1/Q2・自由入力の売れ筋が、同じ店舗別集計から出ます",
+    "「今週末」の質問では、先頭に聞きたい日と根拠の期間を分けて出します",
+    "メニューのランキングは #/ranking のまま開きます。期間と店舗をURLに入れたリンクは、どの画面でもその条件で開きます"
+  ];
+  try { B12E_BUILD = B12F_BUILD; B12E_CHANGES = B12F_CHANGES; } catch (e) {}
+
+  /* 帯の版表記も -03c にそろえる */
+  var __b12fOrigFreshLine = b11FreshLineText;
+  b11FreshLineText = function () {
+    var t = __b12fOrigFreshLine.apply(null, arguments);
+    return String(t == null ? "" : t).replace(/B-20261212-03b/g, B12F_BUILD).replace(/^03b・/, "03c・");
+  };
+
+  /* 1) バケットの本当の範囲（明細の日付から動的に作る） */
+  function b12fBucketRanges() {
+    var days = b12eDays();
+    var latest = days.length ? days[days.length - 1] : b12eLatest();
+    var dow = (parseD(latest).getDay() + 6) % 7;
+    var thisMon = b11AddDays(latest, -dow);
+    var prevEnd = b11AddDays(latest.slice(0, 8) + "01", -1);
+    var prevStart = prevEnd.slice(0, 8) + "01";
+    return {
+      lastmonth: [prevStart, prevEnd],
+      lastweek: [b11AddDays(thisMon, -7), b11AddDays(thisMon, -1)],
+      thisweek: [thisMon, b11AddDays(thisMon, 6)]
+    };
+  }
+  try { B12E_BUCKET_RANGES = b12fBucketRanges(); } catch (e) {}
+
+  /* 2) 期間→バケットの対応を正しい範囲で */
+  var __b12fOrigRankPick = b17RankPick;
+  b17RankPick = function (from, to) {
+    if (!from || !to) return __b12fOrigRankPick(from, to);
+    var days = (typeof DATA !== "undefined" && DATA.detail && DATA.detail.days) || [];
+    var want = days.filter(function (x) { return x >= from && x <= to; });
+    if (!want.length) return __b12fOrigRankPick(from, to);
+    var wset = {};
+    want.forEach(function (x) { wset[x] = 1; });
+    var ranges = b12fBucketRanges();
+    var sets = { all: days.slice() };
+    Object.keys(ranges).forEach(function (k) {
+      sets[k] = days.filter(function (x) { return x >= ranges[k][0] && x <= ranges[k][1]; });
+    });
+    var exactKey = null, bestKey = null, bestOv = -1;
+    Object.keys(sets).forEach(function (k) {
+      var s = sets[k];
+      if (!s.length) return;
+      var ov = 0;
+      s.forEach(function (x) { if (wset[x]) ov++; });
+      if (s.length === want.length && ov === want.length) exactKey = k;
+      if (ov > bestOv) { bestOv = ov; bestKey = k; }
+    });
+    if (exactKey) return { key: exactKey, exact: true };
+    if (bestKey) return { key: bestKey, exact: false };
+    return __b12fOrigRankPick(from, to);
+  };
+
+  /* 3) 借りた行の出どころ（PROD_PERIODS）の見出し・注記を本当の範囲へ */
+  try {
+    var b12fRanges = b12fBucketRanges();
+    var b12fDays = b12eDays();
+    ["lastmonth", "lastweek", "thisweek"].forEach(function (k) {
+      if (!PROD_PERIODS[k]) return;
+      var r = b12fRanges[k];
+      var inD = b12fDays.filter(function (x) { return x >= r[0] && x <= r[1]; });
+      PROD_PERIODS[k].heading = jpDate(r[0]) + "〜" + jpDate(r[1]);
+      PROD_PERIODS[k].note = "明細があるのは " + inD.map(function (x) { return md(x); }).join("・") + " の" + inD.length + "日分のみです";
+    });
+  } catch (e) {}
+
+  /* 4) Q1/Q2 の根拠行を正しい文に */
+  var __b12fOrigAiAnswer = aiAnswer;
+  aiAnswer = function (code, qn) {
+    var r = __b12fOrigAiAnswer(code, qn);
+    try {
+      if ((qn === 1 || qn === 2) && r && r.src) {
+        var lw = b12eLastWeek();
+        r.src = r.src.replace(/商品の並びは用意のある集計期間（[^）]*）から出しています/, "商品の並びも同じ期間（" + lw.from + "〜" + lw.to + "）で集計しています");
+      }
+    } catch (e) {}
+    return r;
+  };
+
+  /* 5) 「今週末」の質問：先頭行を分けて出す */
+  function b12fThisMon() {
+    var t = b12eToday();
+    var dow = (parseD(t).getDay() + 6) % 7;
+    return b11AddDays(t, -dow);
+  }
+  function b12fWeekendDate(q) {
+    var m = /(\d{1,2})月(\d{1,2})日/.exec(q) || /(\d{1,2})\/(\d{1,2})/.exec(q);
+    var today = b12eToday();
+    if (m) {
+      var y = Number(today.slice(0, 4));
+      var ds = y + "-" + ("0" + Number(m[1])).slice(-2) + "-" + ("0" + Number(m[2])).slice(-2);
+      if (ds < b11AddDays(today, -30)) ds = (y + 1) + ds.slice(4);
+      return ds;
+    }
+    return b11AddDays(b12fThisMon(), 6);
+  }
+  var __b12fOrigAiFree = b10AiFree;
+  b10AiFree = function () {
+    var inp = document.getElementById("aiFree"), box = document.getElementById("aiFreeOut");
+    if (!inp || !box) return __b12fOrigAiFree();
+    var q = (inp.value || "").trim();
+    var isWeekend = !!q && q.indexOf("先週末") < 0 && q.indexOf("週末") >= 0 && /売場|前に出|並べ|売れ筋|目玉|何を/.test(q);
+    if (!isWeekend) return __b12fOrigAiFree();
+    var mon = b12fThisMon();
+    var saved = { from: state.from, to: state.to, preset: state.preset };
+    state.from = mon;
+    state.to = b11AddDays(mon, 6);
+    try { __b12fOrigAiFree(); } catch (e) {}
+    state.from = saved.from; state.to = saved.to; state.preset = saved.preset;
+    try {
+      var wk = b12fWeekendDate(q);
+      var dow = ["日", "月", "火", "水", "木", "金", "土"][parseD(wk).getDay()];
+      var latest = b12eLatest();
+      var head = '<p style="margin:0 0 8px"><strong>対象：' + md(wk) + "（" + dow + "）の売場／根拠は" + md(mon) + "〜" + md(latest) + "（今週）の売れ筋／明細は" + md(latest) + "まで</strong></p>";
+      var html = box.innerHTML || "";
+      var replaced = html.replace(/^<p[^>]*><strong>対象：[\s\S]*?<\/strong><\/p>/, head);
+      if (replaced !== html) box.innerHTML = replaced;
+    } catch (e) {}
+  };
+
+  /* 6) #/ranking を正規のURLにする */
+  var __b12fOrigBuildHash = buildHash;
+  buildHash = function (st) {
+    var h = __b12fOrigBuildHash(st);
+    if (st && st.route === "products") h = h.replace(/^#\/products(?=\?|$)/, "#/ranking");
+    return h;
+  };
  var started = false;
   window.__startApp = function(){
     if(started) return; started = true;
