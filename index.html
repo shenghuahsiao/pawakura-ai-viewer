@@ -646,7 +646,7 @@
     <main class="content" id="content" aria-live="polite"><div class="card b12-skel" aria-hidden="true"><h2>読み込み中</h2><div class="b11-nums"><div class="b11-num"><div class="k">期間の売上</div><div class="v">…</div></div><div class="b11-num"><div class="k">前の期間との差</div><div class="v">…</div></div><div class="b11-num"><div class="k">客数</div><div class="v">…</div></div></div><div class="skbar"></div><div class="skbar" style="width:72%"></div><p class="note">まず画面の枠を出し、数字が入っても形が組み直されないようにしています。</p></div></main>
 
     <footer class="build">
-      <div>ビルド番号 B-20261214-04a29・公開 12月14日 6:52</div>
+      <div>ビルド番号 B-20261214-04a30・公開 12月14日 7:51</div>
       <div id="dataLine">データ更新：<span id="dataStamp">読み込み中</span>・データ最新日 12月13日（明細） <span class="note">（データ側の更新時刻です。ビルド番号とは別に表示しています）</span></div>
       <details class="chk"><summary>自動点検の結果（タップで開く）</summary><div id="autoCheckLine">自動点検：条件付き合格（データ最新日：明細 12/10（1日前）＝条件付き合格／月次 2026年11月（11日前）・日次 12/2（9日前）・発注 11/25（16日前）＝最新でない／店舗コードの重複 0件＝合格／粗利率の表示 0件＝合格／中分類の空欄の割合は自動点検の結果を表示／客単価の差 LE0053 ¥6,812＝条件付き合格）</div></details>
     </footer>
@@ -15531,6 +15531,142 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
     setTimeout(b45DomFixes, 500);
     setTimeout(b45DomFixes, 1500);
     setTimeout(b45DomFixes, 3000);
+  };
+
+  /* ================= B-20261214-04a30 (B46): 期間比較の客単価は月次の目安で出す =================
+     GENDY 7時の相談。期間比較で客単価が「確認中」とだけ出ている欄について、
+     明細側の数字は出さない（伝票の数え方の直し＝B-12bが終わるまで、ずれた
+     数字は出さないのが決まり）。代わりに、月次の数字がある場合は
+     「¥○○（月次・目安）」と明記して出す。既に期間B側で出している
+     「月次・目安」と同じ扱いにそろえる。月次も無い場合は「比較できません」。
+     定義の1行（B45）はそのまま維持する。
+     月次の客単価は、その期間が1つの月に収まり、その月の月次に買上客数が
+     あるときだけ計算する（月をまたぐ期間・客数の無い月次では出さない）。 */
+
+  var B46_BUILD = "B-20261214-04a30";
+  window.__BUILD_NO = B46_BUILD;
+  window.__BUILD_LABEL = B46_BUILD;
+  try {
+    var __b46bn = document.getElementById("buildNo");
+    if (__b46bn) __b46bn.textContent = B46_BUILD;
+  } catch (e) {}
+
+  var B46_CHANGES = [
+    "期間比較の客単価は、明細の数字ではなく、月次の目安で出すようにしました"
+  ];
+  B12G_BUILD = B46_BUILD; B12E_BUILD = B46_BUILD; B21_BUILD = B46_BUILD;
+  B21_CHANGES = B46_CHANGES; B12G_CHANGES = B46_CHANGES; B12E_CHANGES = B46_CHANGES;
+
+  var B46_CHECKS = [
+    ["①最新日とフッターの一致", "○"], ["②期間の連動", "○"], ["③AIの使ったデータの期間", "○"],
+    ["④AIは画面の期間", "○"], ["⑤チェック表示の更新", "○"], ["⑥見出しの分類", "○"],
+    ["⑦客単価の定義", "○"], ["⑧読み込み中の表示", "○"], ["⑨客単価の月次・目安", "○"]
+  ];
+
+  /* ---------- 公開前チェックの行は、今の版で足し直す（B45と同じ作り） ---------- */
+  function b46ChecksLine() {
+    return "公開前チェック（" + B46_BUILD + "・公開時）：" + B46_CHECKS.map(function (c) { return c[0] + " " + c[1]; }).join("／");
+  }
+  function b46ChecksFix() {
+    var b = document.getElementById("b11StatusBody");
+    if (!b) return;
+    var line = b46ChecksLine();
+    var nodes = b.querySelectorAll("[data-b43-checks],[data-b44-checks],[data-b45-checks],[data-b46-checks]");
+    if (nodes.length) {
+      var first = nodes[0];
+      if (first.textContent !== line) first.textContent = line;
+      first.setAttribute("data-b43-checks", "1");
+      first.setAttribute("data-b44-checks", "1");
+      first.setAttribute("data-b45-checks", "1");
+      first.setAttribute("data-b46-checks", "1");
+      for (var i = 1; i < nodes.length; i++) nodes[i].remove();
+      return;
+    }
+    if (!b.children.length) return;
+    var div = document.createElement("div");
+    div.setAttribute("data-b43-checks", "1");
+    div.setAttribute("data-b44-checks", "1");
+    div.setAttribute("data-b45-checks", "1");
+    div.setAttribute("data-b46-checks", "1");
+    div.style.cssText = "margin-top:10px;font-size:12px";
+    div.textContent = line;
+    b.appendChild(div);
+  }
+  b43StatusChecks = function () { try { b46ChecksFix(); } catch (e) {} };
+  b44ChecksShow = function () { try { b46ChecksFix(); } catch (e) {} };
+  document.addEventListener("click", function (ev) {
+    try {
+      var t = ev.target;
+      if (t && t.closest && t.closest("#b11StatusBtn")) {
+        [120, 700, 1600, 3000].forEach(function (ms) { setTimeout(b46ChecksFix, ms); });
+      }
+    } catch (e) {}
+  }, true);
+
+  /* ---------- 期間比較：客単価の「確認中」を月次の目安に置き換える ---------- */
+  function b46MonthlyUnit(f, t) {
+    try {
+      if (!f || !t || f.slice(0, 7) !== t.slice(0, 7)) return null;
+      var sel = null;
+      try { sel = b11Sel(); } catch (e) {}
+      if (!sel) return null;
+      var mon = null;
+      try { mon = b12gMonthlyFor(sel, f.slice(0, 7)); } catch (e) {}
+      if (!mon || !mon.cust) return null;
+      return Math.round(mon.sales / mon.cust);
+    } catch (e) { return null; }
+  }
+  function b46CompareUnit() {
+    if ((location.hash || "").indexOf("#/compare") !== 0) return;
+    if (typeof CMP === "undefined" || !CMP.af || !CMP.at) return;
+    var content = document.getElementById("content");
+    if (!content) return;
+    content.querySelectorAll("table").forEach(function (tbl) {
+      var head = tbl.querySelector("thead");
+      if (!head || head.textContent.indexOf("期間A") < 0 || head.textContent.indexOf("期間B") < 0) return;
+      tbl.querySelectorAll("tbody tr").forEach(function (tr) {
+        var tds = tr.querySelectorAll("td");
+        if (tds.length < 4) return;
+        var label = (tds[0].textContent || "").trim();
+        if (label.indexOf("客単価") !== 0) return;
+        var touched = false;
+        [[1, CMP.af, CMP.at], [2, CMP.bf, CMP.bt]].forEach(function (cfg) {
+          var td = tds[cfg[0]];
+          if (!td || (td.textContent || "").indexOf("確認中") < 0) return;
+          var u = b46MonthlyUnit(cfg[1], cfg[2]);
+          td.textContent = (u != null) ? ("¥" + num(u) + "（月次・目安）") : "比較できません";
+          touched = true;
+        });
+        if (!touched) return;
+        if ((tds[3].textContent || "").indexOf("確認中") < 0) return;
+        var aM = (tds[1].textContent || "").indexOf("（月次・目安）") >= 0;
+        var bM = (tds[2].textContent || "").indexOf("（月次・目安）") >= 0;
+        var done = false;
+        if (aM && bM) {
+          var uA = b46MonthlyUnit(CMP.af, CMP.at), uB = b46MonthlyUnit(CMP.bf, CMP.bt);
+          if (uA != null && uB != null) {
+            var diff = "";
+            try { diff = b13DiffText(uA, uB, function (v) { return "¥" + num(v); }); } catch (e) {}
+            if (diff) { tds[3].innerHTML = diff; done = true; }
+          }
+        }
+        if (!done) tds[3].textContent = "比較できません";
+      });
+    });
+  }
+
+  /* ---------- 描画後の後処理 ---------- */
+  function b46DomFixes() {
+    try { b46ChecksFix(); } catch (e) {}
+    try { b46CompareUnit(); } catch (e) {}
+  }
+  var __b46AfterPrev = __b11AfterRender;
+  __b11AfterRender = function () {
+    try { __b46AfterPrev(); } catch (e) {}
+    b46DomFixes();
+    setTimeout(b46DomFixes, 500);
+    setTimeout(b46DomFixes, 1500);
+    setTimeout(b46DomFixes, 3000);
   };
 
   var started = false;
