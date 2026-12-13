@@ -646,7 +646,7 @@
     <main class="content" id="content" aria-live="polite"><div class="card b12-skel" aria-hidden="true"><h2>読み込み中</h2><div class="b11-nums"><div class="b11-num"><div class="k">期間の売上</div><div class="v">…</div></div><div class="b11-num"><div class="k">前の期間との差</div><div class="v">…</div></div><div class="b11-num"><div class="k">客数</div><div class="v">…</div></div></div><div class="skbar"></div><div class="skbar" style="width:72%"></div><p class="note">まず画面の枠を出し、数字が入っても形が組み直されないようにしています。</p></div></main>
 
     <footer class="build">
-      <div>ビルド番号 B-20261213-04a6・公開 12月13日 12:11</div>
+      <div>ビルド番号 B-20261213-04a7・公開 12月13日 12:36</div>
       <div id="dataLine">データ更新：<span id="dataStamp">読み込み中</span>・データ最新日 12月12日（明細） <span class="note">（データ側の更新時刻です。ビルド番号とは別に表示しています）</span></div>
       <details class="chk"><summary>自動点検の結果（タップで開く）</summary><div id="autoCheckLine">自動点検：条件付き合格（データ最新日：明細 12/10（1日前）＝条件付き合格／月次 2026年11月（11日前）・日次 12/2（9日前）・発注 11/25（16日前）＝最新でない／店舗コードの重複 0件＝合格／粗利率の表示 0件＝合格／中分類の空欄の割合は自動点検の結果を表示／客単価の差 LE0053 ¥6,812＝条件付き合格）</div></details>
     </footer>
@@ -9685,6 +9685,102 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
     if (__p0.inum) { var m0 = parseInt(__p0.inum, 10); if (m0) window.__b12gItemN = m0; }
     if (__p0.icat) window.__b12gItemCat = __p0.icat;
   } catch (e) {}
+
+  /* ================= B-20261213-04a7（GENDY 12:25回） =================
+     1) 「データの状況」の明細の最新日を、データの最新日
+        （DATA.meta.detailLatest）から出す。data.js の dataStatus に
+        残っている古い日付（2026年12月11日）は使わず、画面の上部・
+        説明文と同じ1か所にそろえる。最後の取込も DATA.meta.updatedAt
+        から出す。
+     2) 「お知らせ（更新履歴）」：版を公開するたびに、その版の変更点が
+        一番上に自動で入るようにする。公開の手順が毎回書き換える
+        build.json（版番号と変更点の要約）を読んで、履歴の先頭が
+        その版でなければ先頭に足す。あわせて、履歴に載っていなかった
+        B-20261212-03b 以後の版の変更点も補って並べる。 */
+  var B23_BUILD = "B-20261213-04a7";
+  var B23_CHANGES = [
+    "「データの状況」の明細の最新日を、画面の上部や説明文と同じデータの最新日から出すようにしました",
+    "「お知らせ（更新履歴）」に最近の版の変更点を載せました。新しい版が出るたびに、その版の変更点が自動で一番上に入ります"
+  ];
+  try { B12G_BUILD = B23_BUILD; B12G_CHANGES = B23_CHANGES; } catch (e) {}
+  try { B12E_BUILD = B23_BUILD; B12E_CHANGES = B23_CHANGES; } catch (e) {}
+  try { B21_BUILD = B23_BUILD; B21_CHANGES = B23_CHANGES; } catch (e) {}
+
+  /* ---------- 1) データの状況：明細の行はデータの最新日から ---------- */
+  (function () {
+    try {
+      var meta = (typeof DATA !== "undefined" && DATA.meta) || {};
+      var rows = (typeof DATA !== "undefined" && DATA.b11 && DATA.b11.dataStatus) || [];
+      if (!meta.detailLatest || !rows.length) return;
+      var upd = "";
+      var um = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(meta.updatedAt || "");
+      if (um) upd = Number(um[1]) + "年" + Number(um[2]) + "月" + Number(um[3]) + "日 " + um[4] + ":" + um[5];
+      rows.forEach(function (r) {
+        if (r && r.kind === "明細") {
+          r.latest = jpDate(meta.detailLatest);
+          if (upd) r.imported = upd;
+        }
+      });
+    } catch (e) {}
+  })();
+
+  /* ---------- 2) お知らせ（更新履歴）：版の変更点を先頭へ ---------- */
+  function b23NewsBubble(build, body) {
+    var d = document.createElement("div");
+    d.className = "bubble";
+    var md = "";
+    var m = /^B-(\d{4})(\d{2})(\d{2})-/.exec(build || "");
+    if (m) md = "（" + Number(m[2]) + "月" + Number(m[3]) + "日）";
+    d.innerHTML = "<strong>" + esc(build) + md + "</strong><br>" + esc(body || "");
+    return d;
+  }
+  function b23NewsCard() {
+    var modal = document.getElementById("newsModal");
+    return modal ? modal.querySelector(".modal-card") : null;
+  }
+  function b23NewsHas(card, build) {
+    var found = false;
+    card.querySelectorAll(".bubble").forEach(function (b) {
+      if ((b.textContent || "").indexOf(build) >= 0) found = true;
+    });
+    return found;
+  }
+  /* 履歴に載っていなかった版の変更点を補う（新しい順） */
+  (function b23NewsSeed() {
+    var card = b23NewsCard();
+    if (!card) return;
+    var anchor = card.querySelector(".bubble");
+    if (!anchor) return;
+    var seed = [
+      ["B-20261213-04a6", "期間比較のリンク（日付入り）で開いたとき、日付がURLから消えないようにし、上の期間バーにも期間Aが出ます。売れ筋は、戻る操作や再読み込みの直後から分類・並び・件数の条件をかけた状態で出し、中分類の内訳は表示中の品で数え直します。商品が0品のときは、除外の案内行を出しません。"],
+      ["B-20261213-04a5", "売れ筋の分類・並び順・表示件数をURLに持たせました。戻る操作や再読み込み、リンクの共有でも同じ画面が開きます。戻ったときのスクロール位置のずれを直し、写真がない商品のプレビューは品番の枠で出します。"],
+      ["B-20261213-04a4", "似た店との比べで、自店の客単価が確認中のときは相手の平均も出さないようにしました。期間比較で明細のある日数が期間ごとに違うときは、合計ではなく1日あたりの平均で比べます。12月の前年比を聞かれたら、案内文と11月の前年比を出します。"],
+      ["B-20261213-04a3", "「← 前の画面」ボタンとスマホの戻る操作で、前の画面（店・期間・スクロール位置・絞り込み）に戻れるようになりました。売れ筋と期間比較の表は、見出しがスクロールしても上に残ります。売れ筋の表の一番下に、表示中の品の合計の行を出しました。行の長押しで、商品の写真・価格・色が小さく出ます。"],
+      ["B-20261213-04a2", "ランキングの商品の行が、期間バーで選んだ期間と合うようになりました。AIの答えの根拠に出る「データ最新日」を、実際の最新日にそろえました。期間比較の日付は、入力が終わってから反映します。分類で絞ったときの件数表示は、絞ったあとの品数に合わせました。"],
+      ["B-20261213-04a", "期間の日付が逆向き・未来の日付でも、自動で直して案内を出すようにしました。「前週」ボタンは、明細の最新日までの直近7日にそろえました。中分類（アイテム）を選ぶと、そのアイテムのランキング（画像付き）が出ます。ランキングの上に、除いた商品の内訳を出すようにしました。AIに聞くのQ1・Q2は、画面の期間で作り直しました。日付入力欄の文字が読めない問題を直しました。"],
+      ["B-20261212-03c", "ランキングとAIの答えの集計期間をそろえました（先週は、ランキング・用意済みの質問・自由入力の売れ筋が、同じ店舗別集計から出ます）。「今週末」の質問では、聞きたい日と根拠の期間を分けて出します。メニューのランキングは #/ranking のまま開きます。"],
+      ["B-20261212-03b", "「先週」の数え方を、月曜〜日曜にそろえました。期間比較で選んだ期間が、ランキングやAIの答えにも引き継がれます。ランキングの見出しが、実際に集計した期間とそろうようになりました。"]
+    ];
+    seed.forEach(function (pair) {
+      if (!b23NewsHas(card, pair[0])) card.insertBefore(b23NewsBubble(pair[0], pair[1]), anchor);
+    });
+  })();
+  /* 公開のたびに build.json が書き換わるので、読んで先頭へ足す */
+  (function b23NewsAutoTop() {
+    if (typeof fetch !== "function") return;
+    try {
+      fetch("build.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        if (!j || !j.build) return;
+        var card = b23NewsCard();
+        if (!card) return;
+        if (b23NewsHas(card, j.build)) return;
+        var first = card.querySelector(".bubble");
+        var b = b23NewsBubble(j.build, j.note || "");
+        if (first) card.insertBefore(b, first); else card.appendChild(b);
+        try { b09NewsUpdate(); } catch (e) {}
+      }).catch(function () {});
+    } catch (e) {}
+  })();
 
   /* ---------- 初期化 ---------- */
   B21.f = b21ParseParams(location.hash);
