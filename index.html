@@ -646,7 +646,7 @@
     <main class="content" id="content" aria-live="polite"><div class="card b12-skel" aria-hidden="true"><h2>読み込み中</h2><div class="b11-nums"><div class="b11-num"><div class="k">期間の売上</div><div class="v">…</div></div><div class="b11-num"><div class="k">前の期間との差</div><div class="v">…</div></div><div class="b11-num"><div class="k">客数</div><div class="v">…</div></div></div><div class="skbar"></div><div class="skbar" style="width:72%"></div><p class="note">まず画面の枠を出し、数字が入っても形が組み直されないようにしています。</p></div></main>
 
     <footer class="build">
-      <div>ビルド番号 B-20261213-04a8・公開 12月13日 12:50</div>
+      <div>ビルド番号 B-20261213-04a9・公開 12月13日 13:28</div>
       <div id="dataLine">データ更新：<span id="dataStamp">読み込み中</span>・データ最新日 12月12日（明細） <span class="note">（データ側の更新時刻です。ビルド番号とは別に表示しています）</span></div>
       <details class="chk"><summary>自動点検の結果（タップで開く）</summary><div id="autoCheckLine">自動点検：条件付き合格（データ最新日：明細 12/10（1日前）＝条件付き合格／月次 2026年11月（11日前）・日次 12/2（9日前）・発注 11/25（16日前）＝最新でない／店舗コードの重複 0件＝合格／粗利率の表示 0件＝合格／中分類の空欄の割合は自動点検の結果を表示／客単価の差 LE0053 ¥6,812＝条件付き合格）</div></details>
     </footer>
@@ -4242,7 +4242,7 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
     var prows = (DATA.detail.productsByPeriod[sppKey] || []);
     if (prows.length) {
       var f = 0, e = 0, bl = 0;
-      prows.forEach(function (r) { if (r[6] === "est") e++; else if (r[6]) bl++; else f++; });
+      prows.forEach(function (r) { if (b10FormalCat(r[0])) f++; else if (b10EstCat(r[0])) e++; else bl++; });
       var tot = prows.length;
       var f2 = 0, e2 = 0, bl2 = 0;
       rows.forEach(function (r) { if (b10FormalCat(r.sku)) f2++; else if (b10EstCat(r.sku)) e2++; else bl2++; });
@@ -9892,6 +9892,159 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
       }
     } catch (e) {}
     return h;
+  };
+
+  /* ================= B-20261213-04a9（GENDY 13:00回：期間比較の前週・AIの自由質問・中分類の内訳） =================
+     1) 期間比較の「前週」が1週ずれていた。原因は b12PrevWeek が2026-12-01を
+        起点に7日ずつのブロックで週を切っていたことで、期間A＝11/30〜12/6 では
+        期間Bが11/17〜11/23（明細0日）になっていた。前週は「期間Aの開始日の
+        7日前〜前日」にそろえる（b12PrevWeek の再定義＋readHash の一番外側の
+        補正。URLが期間Bを固定している場合と、手入力で期間Bを変えた場合は
+        そちらを優先する）。
+     2) AIの自由質問が、質問の店・件数・目的を読めていなかった（決まった
+        全店の答えに落ちていた）。店（コードまたは店名）・件数・目的（前に
+        出す／売場／陳列など）を読む質問は、その店の先週の売れ筋から件数分を
+        理由つきで提案する。理由は実データだけ（先週の点数と順位、今週の
+        売れ行きの勢い、先月からの順位の動き）で作り、在庫は使わない。
+        用意済みQ2も、全店ではなく選択中の店自身の先週の売れ筋から作る。
+     3) 中分類の内訳：「全商品」側だけ元の印（r[6]）で数えていて、表示中側
+        （正式な分類表→推定の基準）と逆になっていた。viewProducts の元の
+        数え方を、表示中と同じ基準にそろえた（このファイル内の原修正）。 */
+  var B25_BUILD = "B-20261213-04a9";
+  var B25_CHANGES = [
+    "期間比較の「前週」が1週ずれていたのを直しました（期間Aの直前の7日間になります）",
+    "AIへの自由な質問で、店と個数を指定すると、その店の売れ筋から理由つきで提案するようになりました",
+    "中分類の内訳の数え方を、表示中の品と全商品で同じ基準にそろえました"
+  ];
+  try { B12G_BUILD = B25_BUILD; B12G_CHANGES = B25_CHANGES; } catch (e) {}
+  try { B12E_BUILD = B25_BUILD; B12E_CHANGES = B25_CHANGES; } catch (e) {}
+  try { B21_BUILD = B25_BUILD; B21_CHANGES = B25_CHANGES; } catch (e) {}
+
+  /* ---------- 1) 前週＝期間Aの開始日の7日前〜前日 ---------- */
+  b12PrevWeek = function (af) {
+    return { from: b11AddDays(af, -7), to: b11AddDays(af, -1) };
+  };
+  var __b25OrigReadHash = readHash;
+  readHash = function () {
+    var st = __b25OrigReadHash();
+    try {
+      var h = (location.hash || "").replace(/^#\/?/, "");
+      var q = {};
+      var parts = h.split("?");
+      if (parts[1]) parts[1].split("&").forEach(function (kv) { var p = kv.split("="); q[decodeURIComponent(p[0])] = decodeURIComponent(p[1] || ""); });
+      var basis = "prevweek";
+      try { basis = b09Basis(); } catch (e) {}
+      if (typeof CMP !== "undefined" && basis === "prevweek" && !(q.cbf && q.cbt) && !window.__b11CmpCustom) {
+        var af = CMP.af || st.from;
+        if (af) { CMP.bf = b11AddDays(af, -7); CMP.bt = b11AddDays(af, -1); }
+      }
+    } catch (e) {}
+    return st;
+  };
+
+  /* ---------- 2) AI：店・件数・目的を読む ---------- */
+  function b25StoreRows(code, key) {
+    var spp = (b11Data().storePeriodProducts || {});
+    return ((spp[key] || {})[code] || []).slice();
+  }
+  function b25SortedByAmount(rows) {
+    return rows.slice().sort(function (a, b) { return b[2] - a[2]; });
+  }
+  function b25RankOf(sorted, sku) {
+    for (var i = 0; i < sorted.length; i++) if (sorted[i][0] === sku) return i + 1;
+    return 0;
+  }
+  function b25RowOf(rows, sku) {
+    for (var i = 0; i < rows.length; i++) if (rows[i][0] === sku) return rows[i];
+    return null;
+  }
+  function b25FrontReasons(code, r, lwSorted, lwDays, twDays) {
+    var sku = r[0], parts = [];
+    var lwRank = b25RankOf(lwSorted, sku);
+    parts.push("先週は" + num(r[1]) + "点・" + fmtYen(r[2]) + "で自店" + lwRank + "位");
+    var tw = b25RowOf(b25StoreRows(code, "thisweek"), sku);
+    if (tw) {
+      var twAvg = tw[1] / twDays, lwAvg = r[1] / lwDays;
+      if (twAvg.toFixed(1) === lwAvg.toFixed(1)) parts.push("今週も1日平均" + twAvg.toFixed(1) + "点と、先週と同じペースで売れています");
+      else if (twAvg > lwAvg) parts.push("今週は1日平均" + twAvg.toFixed(1) + "点と、先週（1日平均" + lwAvg.toFixed(1) + "点）より勢いが増しています");
+      else parts.push("今週は1日平均" + twAvg.toFixed(1) + "点と、先週（1日平均" + lwAvg.toFixed(1) + "点）より少し落ち着いています");
+    } else {
+      parts.push("今週の売れ筋一覧にはまだ入っていません");
+    }
+    var lmSorted = b25SortedByAmount(b25StoreRows(code, "lastmonth"));
+    var lmRank = b25RankOf(lmSorted, sku);
+    if (lmRank && lwRank && lmRank > lwRank) parts.push("先月" + lmRank + "位から先週" + lwRank + "位へ順位が上がっています");
+    else if (lmRank && lmRank === lwRank) parts.push("先月も" + lmRank + "位と安定しています");
+    else if (lmRank) parts.push("先月は" + lmRank + "位でした");
+    else parts.push("先月の上位には無く、先週伸びてきた品です");
+    return parts.join("／");
+  }
+  function b25FrontAnswer(code, n, withReasons) {
+    var lw = b12eLastWeek();
+    var rows = b25SortedByAmount(b25StoreRows(code, "lastweek"));
+    if (!rows.length) return null;
+    var pick = rows.slice(0, Math.max(1, Math.min(n, rows.length)));
+    var lwDays = (b12eBucketDays("lastweek") || []).length || 7;
+    var twDays = (b12eBucketDays("thisweek") || []).length || 1;
+    var head = b12eHead(displayName(code) + "（" + code + "）・" + b12eRangeSubject(lw.from, lw.to, "先週"));
+    var lines = pick.map(function (r, i) {
+      var s = (i + 1) + ". " + b12eNameHtml(r[0]) + " " + num(r[1]) + "点・" + fmtYen(r[2]);
+      if (withReasons) s += "（" + b25FrontReasons(code, r, rows, lwDays, twDays) + "）";
+      return s;
+    });
+    var body = head + '<p style="margin-top:8px"><strong>' + displayName(code) + "の先週（" + b09md(lw.from) + "〜" + b09md(lw.to) + "）の売れ筋から、今週の売場で前に出す候補" + pick.length + "品です。</strong></p><p>" + lines.join("<br>") + "</p>" +
+      '<p class="note">※在庫は12月15日から使えます。理由には在庫を使っていません（先週の売れ数と順位、今週の売れ行き、先月からの順位の動きだけから出しています）。</p>';
+    var src = "根拠：明細データ（税込）／先週＝" + lw.from + "〜" + lw.to + "（月曜〜日曜）で自店（" + code + "）を集計／商品の並びは用意のある集計期間（2026年12月1日〜7日）から出しています／明細は" + b12eLatest() + "まで";
+    return { body: body, src: src };
+  }
+  function b25ParseAiStore(q) {
+    var m = q.match(/(LE|PC|CT|ML|RU)\d{4}/i);
+    if (m) { var c = m[0].toUpperCase(); if (storeByCode(c)) return c; }
+    var best = null;
+    (DATA.monthly.stores || []).forEach(function (s) {
+      var nm = String(s[1] || "").replace(/店$/, "");
+      if (nm.length >= 2 && q.indexOf(nm) >= 0 && (!best || nm.length > best.nm.length)) best = { code: s[0], nm: nm };
+    });
+    return best ? best.code : null;
+  }
+  function b25ParseAiCount(q) {
+    var m = q.match(/(\d+)\s*(つ|品|個|点|件)/);
+    if (m) return parseInt(m[1], 10);
+    var kn = { "一": 1, "二": 2, "三": 3, "四": 4, "五": 5 };
+    var m2 = q.match(/([一二三四五])\s*(つ|品|個)/);
+    if (m2) return kn[m2[1]];
+    return 0;
+  }
+  var B25_PURPOSE = ["前に出す", "前に出", "売場", "陳列", "並べ", "目立た", "前に置"];
+  var __b25OrigAiFree = b10AiFree;
+  b10AiFree = function () {
+    var inp = document.getElementById("aiFree"), box = document.getElementById("aiFreeOut");
+    if (inp && box) {
+      var q = (inp.value || "").trim();
+      var code = q ? b25ParseAiStore(q) : null;
+      var cnt = q ? b25ParseAiCount(q) : 0;
+      var purpose = !!q && B25_PURPOSE.some(function (w) { return q.indexOf(w) >= 0; });
+      if (code && cnt > 0 && purpose) {
+        var a = null;
+        try { a = b25FrontAnswer(code, cnt, true); } catch (e) { a = null; }
+        if (a) {
+          box.innerHTML = a.body + '<p class="basis" style="margin-top:8px">' + esc(a.src) + "</p>";
+          return;
+        }
+      }
+    }
+    return __b25OrigAiFree();
+  };
+  var __b25OrigAiAnswer = aiAnswer;
+  aiAnswer = function (code, qn) {
+    if (qn === 2) {
+      try {
+        var sc = (code && storeByCode(code)) ? code : null;
+        if (!sc) { var sel = (typeof b11Sel === "function") ? b11Sel() : null; if (sel && sel.type === "store") sc = sel.code; }
+        if (sc) { var a2 = b25FrontAnswer(sc, 5, false); if (a2) return a2; }
+      } catch (e) {}
+    }
+    return __b25OrigAiAnswer(code, qn);
   };
 
   /* ---------- 初期化 ---------- */
