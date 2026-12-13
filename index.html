@@ -11872,6 +11872,169 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
     return out;
   };
 
+  /* ================= B-20261213-04a16 (B32): 月次日割りでは客数・客単価を比べない／0品表示は選んだ分類名で／プレビューは行の下に流し込み（スマホはタップ＋閉じる）／AIの全店候補に「全店」の印 ================= */
+  B12G_BUILD = "B-20261213-04a16"; B12E_BUILD = "B-20261213-04a16"; B21_BUILD = "B-20261213-04a16";
+  B21_CHANGES = [
+    "期間比較で月次データの日割りと比べるときは、買上客数と客単価を出さず「月次データのため比較できません」と出すようにしました",
+    "売れ筋の絞り込みで、その期間に無い分類を選んだときは、選んだ分類の名前で「0品です」と出すようにしました",
+    "商品のプレビューを表の行の下に出すようにしました（数字に重なりません）。スマホではタップで開き、閉じるボタンで閉じます",
+    "AIの答えでブランド全店の売れ筋から候補を出すときは、各行に「全店」と付けるようにしました"
+  ];
+  try { B12G_CHANGES = B21_CHANGES; B12E_CHANGES = B21_CHANGES; } catch (e) {}
+
+  /* ---------- 1) 期間比較：月次日割りの表では買上客数・客単価を比べない ---------- */
+  b31ProrateCmp = function (out) {
+    var sel = b11Sel();
+    if (!sel) return out;
+    var bs = null;
+    try { bs = b11SelBs(); } catch (e) {}
+    if (!bs) return out;
+    var pA = b31ProFor(sel, CMP.af, CMP.at), pB = b31ProFor(sel, CMP.bf, CMP.bt);
+    if (!pA && !pB) return out;
+    var A = b11StoreSum(bs, CMP.af, CMP.at), B = b11StoreSum(bs, CMP.bf, CMP.bt);
+    var aS = pA ? pA.sales : A.sales, bS = pB ? pB.sales : B.sales;
+    var rows = cmpRow("売上", aS, bS, fmtYen);
+    rows += '<tr><td>買上客数・客単価</td><td colspan="3">月次データのため比較できません</td></tr>';
+    var notes = [];
+    [["期間A", pA, CMP.af, CMP.at], ["期間B", pB, CMP.bf, CMP.bt]].forEach(function (x) {
+      if (!x[1]) return;
+      var p = x[1];
+      notes.push(x[0] + "（" + jpDate(x[2]) + "〜" + jpDate(x[3]) + "）は明細がないため、" + Number(p.ym.slice(5, 7)) + "月の月次データ（売上 " + fmtYen(p.mon.sales) + "）を" + p.mon.days + "日で割って" + p.cal + "日分にした日割りで出しています。買上客数と客単価は、月次データでは数え方が明細と違うため比べていません。");
+    });
+    var table = '<div class="tbl-wrap" style="margin-top:12px"><table class="cardify"><thead><tr><th>項目</th><th class="r">期間A</th><th class="r">期間B</th><th class="r">差（A−B）</th></tr></thead><tbody>' + rows + "</tbody></table></div>" +
+      '<p class="note">' + notes.join("") + "</p>";
+    var re = /<p class="b14-warn" role="alert">(?:期間A|期間B)には明細のある日がありません[\s\S]*?明細がそろっている同じ日数で比べる<\/button><\/p>/;
+    if (re.test(out)) return out.replace(re, table);
+    return out + '<div class="card"><h2>月次データの日割りでの比較</h2>' + table + "</div>";
+  };
+
+  /* ---------- 2) アイテム別の0品表示：選んだ分類の名前で出す（既存の行も文言を直す） ---------- */
+  b31ApplyItemFilter = function () {
+    var card = document.getElementById("b12gItemCard");
+    if (!card) return;
+    var w = B31.itemWord;
+    var vis = 0;
+    card.querySelectorAll("tbody tr").forEach(function (tr) {
+      if (tr.classList.contains("b31-zero-row")) return;
+      var btn = tr.querySelector("[data-b11sku]");
+      var cat = "";
+      if (btn) { try { cat = b30RowCat(btn.getAttribute("data-b11sku")) || ""; } catch (e) {} }
+      var hit = w ? b30MatchCat(cat, w) : true;
+      tr.style.display = hit ? "" : "none";
+      if (hit) vis++;
+    });
+    var zr = card.querySelector(".b31-zero-row");
+    if (w && vis === 0) {
+      if (!zr) {
+        var tb = card.querySelector("tbody");
+        if (tb) {
+          zr = document.createElement("tr");
+          zr.className = "b31-zero-row";
+          var td = document.createElement("td");
+          td.colSpan = 4;
+          zr.appendChild(td);
+          tb.appendChild(zr);
+        }
+      }
+      if (zr) {
+        var ztd = zr.querySelector("td");
+        if (ztd) ztd.textContent = w + "は、この期間は0品です。";
+        zr.style.display = "";
+      }
+    } else if (zr) {
+      zr.style.display = "none";
+    }
+  };
+
+  /* ---------- 4) AI：ブランド全店の候補の各行に「全店」の印 ---------- */
+  var __b32FbPrev = b30CatFallbackAnswer;
+  b30CatFallbackAnswer = function (q, word) {
+    var a = __b32FbPrev(q, word);
+    try {
+      if (a && a.body && a.body.indexOf("全店の合計です") >= 0) {
+        a.body = a.body.replace(/(<p>|<br>)(\d+)\. /g, '$1$2. <span class="note">（全店）</span> ');
+      }
+    } catch (e) {}
+    return a;
+  };
+
+  /* ---------- 3) プレビュー：表に重ねず、行の下に流し込む。スマホはタップで開いて閉じるボタンで閉じる ---------- */
+  var B32 = { pinned: false };
+  var __b32PvStyle = document.createElement("style");
+  __b32PvStyle.textContent =
+    ".b32-pv-row>td{padding:8px 10px!important}" +
+    ".b32-pv-row #b16Preview{position:static;width:auto;max-width:100%;box-shadow:none;border:none;padding:0}" +
+    ".b32-pv-close{flex:none;align-self:flex-start;margin-left:auto;border:1px solid var(--border);background:var(--surface,#fff);color:var(--ink);border-radius:8px;padding:6px 12px;font-size:12.5px;cursor:pointer;pointer-events:auto}";
+  document.head.appendChild(__b32PvStyle);
+  function b32PvRemoveRow() {
+    var tr = document.querySelector("tr.b32-pv-row");
+    if (!tr) return;
+    var el = document.getElementById("b16Preview");
+    if (el && tr.contains(el)) document.body.appendChild(el);
+    tr.remove();
+  }
+  function b32PvPlace(row) {
+    var el = document.getElementById("b16Preview");
+    if (!el || !row || !row.parentNode) return;
+    b32PvRemoveRow();
+    var tr = document.createElement("tr");
+    tr.className = "b32-pv-row";
+    var td = document.createElement("td");
+    td.colSpan = row.cells && row.cells.length ? row.cells.length : 4;
+    td.appendChild(el);
+    tr.appendChild(td);
+    row.parentNode.insertBefore(tr, row.nextSibling);
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "b32-pv-close";
+    btn.textContent = "閉じる";
+    btn.setAttribute("aria-label", "プレビューを閉じる");
+    btn.addEventListener("click", function (ev) { ev.stopPropagation(); b32PvClose(); });
+    el.appendChild(btn);
+    if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) B32.pinned = true;
+  }
+  var __b32PvPrevShow = b16ShowPreview;
+  b16ShowPreview = function (row) {
+    try { if (typeof b16Pv !== "undefined" && b16Pv && !b16Pv.isConnected) b16Pv = null; } catch (e) {}
+    __b32PvPrevShow(row);
+    try { b32PvPlace(row); } catch (e) {}
+  };
+  var __b32PvPrevHide = b16HidePreview;
+  b16HidePreview = function () {
+    if (B32.pinned) return;
+    __b32PvPrevHide();
+    b32PvRemoveRow();
+  };
+  function b32PvClose() {
+    B32.pinned = false;
+    __b32PvPrevHide();
+    b32PvRemoveRow();
+  }
+  window.addEventListener("hashchange", function () {
+    if (B32.pinned || document.querySelector("tr.b32-pv-row")) b32PvClose();
+  });
+  var B32_TAP = null;
+  document.addEventListener("pointerdown", function (ev) {
+    if (ev.pointerType === "mouse") return;
+    var t = ev.target;
+    if (!t || !t.closest || t.closest("button, a, input, select, textarea, .b32-pv-row")) { B32_TAP = null; return; }
+    var row = null;
+    try { row = b16RowOf(t); } catch (e) {}
+    B32_TAP = row ? { row: row, x: ev.clientX, y: ev.clientY, at: Date.now() } : null;
+  }, true);
+  document.addEventListener("pointerup", function (ev) {
+    if (ev.pointerType === "mouse") return;
+    var tap = B32_TAP; B32_TAP = null;
+    if (!tap) return;
+    if (Date.now() - tap.at > 400) return;
+    if (Math.abs(ev.clientX - tap.x) > 12 || Math.abs(ev.clientY - tap.y) > 12) return;
+    var tr = document.querySelector("tr.b32-pv-row");
+    if (tr && tr.previousSibling === tap.row) { b32PvClose(); return; }
+    B32.pinned = true;
+    try { b16ShowPreview(tap.row); } catch (e) {}
+  }, true);
+
+
   /* ---------- 初期化 ---------- */
   B21.f = b21ParseParams(location.hash);
   b21ScheduleApply();
