@@ -12035,6 +12035,274 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
   }, true);
 
 
+  /* ================= B-20261213-04a17 (B33): 新しい版は開いたままの画面にも自動で届ける／品番ボタンを押しても行の下にカードを開く（商品ページへはカードから）／AIは質問の期間の言葉を読む／画像は品番と完全一致だけ（他は「画像準備中」の枠）／絞り込み後の合計・件数を数え直す／AIの来週アドバイスに来週やることを入れる ================= */
+  B12G_BUILD = "B-20261213-04a17"; B12E_BUILD = "B-20261213-04a17"; B21_BUILD = "B-20261213-04a17";
+  B21_CHANGES = [
+    "新しい版が出たら、開いたままの画面でも自動で新しい版に切り替わるようにしました",
+    "売れ筋の表で商品を押すと、その行の下に商品カードが開くようにしました。カードの中のボタンから商品ページへも進めます",
+    "AIに聞くで「前週の〜」のように期間の言葉を入れると、その期間で答え、根拠にもその期間を出すようにしました",
+    "商品の画像は、品番と完全に一致するものだけを出すようにしました。一致しない品は「画像準備中」の枠になります",
+    "売れ筋を絞り込むと、表の下の合計と画像の件数も、絞り込んだ結果の数字に変わるようにしました",
+    "AIの「来週の売場づくり」のアドバイスに、その店の数字から作った来週やることを2〜3個入れるようにしました"
+  ];
+  try { B12G_CHANGES = B21_CHANGES; B12E_CHANGES = B21_CHANGES; } catch (e) {}
+
+  /* ---------- 1. 新しい版の自動反映（開いたままのタブでも） ---------- */
+  /* 従来の版チェックは「更新する」ボタンの表示だけで、押さないと古い版のままだった。
+     ここでは新しい版を見つけたら、同じ版につき1回だけ自動で読み直す。読み直しが
+     済んでも版が合わないときだけ、従来のお知らせバーを出す。 */
+  function b33CheckVersion() {
+    try {
+      fetch("build.json?ts=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
+        if (!j || !j.build || j.build === B12G_BUILD) return;
+        var done = null;
+        try { done = sessionStorage.getItem("b33upd"); } catch (e) {}
+        if (done === j.build) { try { b12gShowVerBanner(j); } catch (e) {} return; }
+        try { sessionStorage.setItem("b33upd", j.build); } catch (e) {}
+        location.reload();
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  setTimeout(b33CheckVersion, 4000);
+  setInterval(b33CheckVersion, 300000);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) b33CheckVersion(); });
+
+  /* ---------- 2. 品番ボタンを押しても、行の下にカードを開く ---------- */
+  /* 品番ボタンは「商品ページへ」のリンクだったため、タップするとページが移って
+     行の下のカードが開かなかった。表の行の中の品番ボタンは、まずカードを
+     行の下に開く。商品ページへは、カードの中のボタンから進む。 */
+  document.addEventListener("click", function (ev) {
+    var t = ev.target;
+    if (!t || !t.closest) return;
+    if (t.closest(".b32-pv-row")) return; /* 開いたカードの中の操作はそのまま */
+    var btn = t.closest("[data-b11sku]");
+    if (!btn) return;
+    var row = null;
+    try { row = b16RowOf(btn); } catch (e) {}
+    if (!row) return; /* 表の行でない品番ボタン（大きなカード等）は従来どおり商品ページへ */
+    ev.preventDefault();
+    ev.stopPropagation();
+    try { B32.pinned = true; } catch (e) {}
+    try { b16ShowPreview(row); } catch (e) {}
+  }, true);
+  var __b33PvPrevShow = b16ShowPreview;
+  b16ShowPreview = function (row) {
+    __b33PvPrevShow(row);
+    try {
+      var el = document.getElementById("b16Preview");
+      var btn0 = row ? row.querySelector("[data-b11sku]") : null;
+      if (el && btn0 && !el.querySelector("[data-b33-goproduct]")) {
+        var sku = btn0.getAttribute("data-b11sku");
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "b32-pv-close b33-pv-go";
+        b.textContent = "商品ページを開く";
+        b.setAttribute("data-b33-goproduct", sku);
+        b.setAttribute("data-b11sku", sku);
+        el.appendChild(b);
+      }
+    } catch (e) {}
+  };
+
+  /* ---------- 4. 画像は品番と完全に一致するものだけ ---------- */
+  /* 従来は色違い・別バリエーションの型番（色コードを除いた型番）の写真を流用して
+     いたため、別の品番の画像が繰り返し出ていた。色コードまで含めて完全に一致する
+     ファイルがある品だけ画像を出し、それ以外は「画像準備中」の枠にする。
+     完全一致のファイル一覧は、公開時点の assets/img から作った（201品）。 */
+  var B33_IMG_EXACT = {"CBG10-2507-0003PPL":"CBG10-2507-0003PPL.png","CMP10-2512-0002BLK":"CMP10-2512-0002BLK.png","LBG10-2302-0137DPL":"LBG10-2302-0137DPL.png","LBG10-2302-0137PPL":"LBG10-2302-0137PPL.png","LBG10-2302-0138DPL":"LBG10-2302-0138DPL.png","LBG10-2302-0138LGR":"LBG10-2302-0138LGR.png","LHA10-2405-2891OFF":"LHA10-2405-2891OFF.jpg","LHA10-2604-5175NTL":"LHA10-2604-5175NTL.png","LHA10-2605-5176NTL":"LHA10-2605-5176NTL.jpg","LOG10-2610-0490PPL":"LOG10-2610-0490PPL.png","LOG10-2611-0508PPL":"LOG10-2611-0508PPL.png","LOG10-2611-0511PPL":"LOG10-2611-0511PPL.png","LST10-2509-0019PPL":"LST10-2509-0019PPL.png","LWT10-2205-0094DGR":"LWT10-2205-0094DGR.png","LWT10-2607-0214LPL":"LWT10-2607-0214LPL.jpg","PBL15-2605-0301GLD":"PBL15-2605-0301GLD.png","PBL17-2607-0328SLV":"PBL17-2607-0328SLV.jpg","PBL17-2607-0329SLV":"PBL17-2607-0329SLV.jpg","PBL17-2607-0330SLV":"PBL17-2607-0330SLV.jpg","PBL17-2607-0331SLV":"PBL17-2607-0331SLV.jpg","PBL17-2609-0325SLV":"PBL17-2609-0325SLV.jpg","PBL18-2607-0341GLD":"PBL18-2607-0341GLD.jpg","PBL18-2607-0343GLD":"PBL18-2607-0343GLD.jpg","PBL19-2606-0344LBU":"PBL19-2606-0344LBU.jpg","PBL19-2606-0345GLD":"PBL19-2606-0345GLD.png","PBL19-2606-0346BLK":"PBL19-2606-0346BLK.png","PBL19-2606-0348SLV":"PBL19-2606-0348SLV.jpg","PBL19-2606-0349SLV":"PBL19-2606-0349SLV.jpg","PBL19-2606-0350BLK":"PBL19-2606-0350BLK.jpg","PBL19-2606-0350GLD":"PBL19-2606-0350GLD.jpg","PBL19-2606-0351PNK":"PBL19-2606-0351PNK.jpg","PBL19-2606-0352BLU":"PBL19-2606-0352BLU.jpg","PBL19-2606-0352GLD":"PBL19-2606-0352GLD.jpg","PBL19-2606-0352PNK":"PBL19-2606-0352PNK.jpg","PBL19-2606-0353BLK":"PBL19-2606-0353BLK.jpg","PBL19-2608-0354BLK":"PBL19-2608-0354BLK.jpg","PBL19-2608-0355WHT":"PBL19-2608-0355WHT.jpg","PBL19-2608-0356GLD":"PBL19-2608-0356GLD.jpg","PER11-2609-1598GLD":"PER11-2609-1598GLD.jpg","PER11-2609-1601GLD":"PER11-2609-1601GLD.jpg","PER11-2609-1606GLD":"PER11-2609-1606GLD.jpg","PER13-2608-1475GLD":"PER13-2608-1475GLD.jpg","PER13-2608-1476GLD":"PER13-2608-1476GLD.jpg","PER14-2606-1442GLD":"PER14-2606-1442GLD.jpg","PER14-2609-1649GLD":"PER14-2609-1649GLD.jpg","PER14-2609-1684GLD":"PER14-2609-1684GLD.jpg","PER14-2609-1691GLD":"PER14-2609-1691GLD.jpg","PER14-2610-1655BLU":"PER14-2610-1655BLU.jpg","PER15-2604-1350GLD":"PER15-2604-1350GLD.jpg","PER15-2604-1361GLD":"PER15-2604-1361GLD.jpg","PER17-2611-1542SLV":"PER17-2611-1542SLV.jpg","PER18-2607-1523GLD":"PER18-2607-1523GLD.jpg","PER18-2609-1658GLD":"PER18-2609-1658GLD.jpg","PER18-2609-1659GLD":"PER18-2609-1659GLD.jpg","PER18-2609-1662GLD":"PER18-2609-1662GLD.jpg","PER19-2607-1552GLD":"PER19-2607-1552GLD.png","PER19-2607-1553GLD":"PER19-2607-1553GLD.png","PER19-2609-1585GLD":"PER19-2609-1585GLD.jpg","PER19-2610-1593GLD":"PER19-2610-1593GLD.jpg","PER19-2610-1596GLD":"PER19-2610-1596GLD.jpg","PHA10-2405-2021BLK":"PHA10-2405-2021BLK.jpg","PHA10-2511-3121BEG":"PHA10-2511-3121BEG.png","PHA10-2511-3121PNK":"PHA10-2511-3121PNK.jpg","PHA10-2605-3729BLK":"PHA10-2605-3729BLK.jpg","PHA10-2605-3740BLK":"PHA10-2605-3740BLK.jpg","PHA10-2605-3852BLK":"PHA10-2605-3852BLK.jpg","PHA10-2605-3899BLK":"PHA10-2605-3899BLK.jpg","PHA10-2606-3862OFF":"PHA10-2606-3862OFF.png","PHA10-2606-4005NTL":"PHA10-2606-4005NTL.png","PHA11-2605-3703BLK":"PHA11-2605-3703BLK.jpg","PHA11-2609-3833BLU":"PHA11-2609-3833BLU.jpg","PHA12-2609-4010BEG":"PHA12-2609-4010BEG.jpg","PHA12-2609-4012BEG":"PHA12-2609-4012BEG.jpg","PHA12-2609-4012BLK":"PHA12-2609-4012BLK.jpg","PHA12-2609-4012WHT":"PHA12-2609-4012WHT.jpg","PHA12-2609-4013BLK":"PHA12-2609-4013BLK.jpg","PHA12-2609-4013WHT":"PHA12-2609-4013WHT.jpg","PHA13-2608-4056GLD":"PHA13-2608-4056GLD.jpg","PHA14-2609-4140BLK":"PHA14-2609-4140BLK.jpg","PHA14-2610-4300BLK":"PHA14-2610-4300BLK.jpg","PHA14-2611-4328GRY":"PHA14-2611-4328GRY.jpg","PHA16-2608-3993GLD":"PHA16-2608-3993GLD.jpg","PHA16-2608-4052GLD":"PHA16-2608-4052GLD.jpg","PHA16-2608-4102WHT":"PHA16-2608-4102WHT.jpg","PHA17-2606-3856PNK":"PHA17-2606-3856PNK.jpg","PHA17-2607-3891BLK":"PHA17-2607-3891BLK.jpg","PHA17-2607-3927BEG":"PHA17-2607-3927BEG.jpg","PHA17-2607-4075BLK":"PHA17-2607-4075BLK.jpg","PHA17-2608-3815GLD":"PHA17-2608-3815GLD.jpg","PHA17-2608-3936LBE":"PHA17-2608-3936LBE.jpg","PHA17-2608-3940DGY":"PHA17-2608-3940DGY.jpg","PHA17-2608-3989SLV":"PHA17-2608-3989SLV.png","PHA17-2608-3991GLD":"PHA17-2608-3991GLD.jpg","PHA17-2608-3997BLK":"PHA17-2608-3997BLK.jpg","PHA17-2609-3931BLK":"PHA17-2609-3931BLK.jpg","PHA17-2609-3931PPL":"PHA17-2609-3931PPL.jpg","PHA17-2609-3931WHT":"PHA17-2609-3931WHT.jpg","PHA17-2609-3933BEG":"PHA17-2609-3933BEG.jpg","PHA17-2609-3950WHT":"PHA17-2609-3950WHT.jpg","PHA17-2609-3951BEG":"PHA17-2609-3951BEG.jpg","PHA17-2609-4072WIN":"PHA17-2609-4072WIN.jpg","PHA17-2609-4233BLK":"PHA17-2609-4233BLK.jpg","PHA17-2610-3878SLV":"PHA17-2610-3878SLV.jpg","PHA17-2610-3893BRN":"PHA17-2610-3893BRN.jpg","PHA17-2610-3910BLK":"PHA17-2610-3910BLK.jpg","PHA17-2610-3910BRN":"PHA17-2610-3910BRN.jpg","PHA17-2610-3919BEG":"PHA17-2610-3919BEG.jpg","PHA17-2610-3946GRY":"PHA17-2610-3946GRY.jpg","PHA17-2610-3947BEG":"PHA17-2610-3947BEG.jpg","PHA17-2610-3947GRN":"PHA17-2610-3947GRN.jpg","PHA17-2610-3972BEG":"PHA17-2610-3972BEG.jpg","PHA17-2610-4134WHT":"PHA17-2610-4134WHT.jpg","PHA17-2610-4193BRN":"PHA17-2610-4193BRN.jpg","PHA17-2610-4198BLK":"PHA17-2610-4198BLK.jpg","PHA17-2610-4359BEG":"PHA17-2610-4359BEG.jpg","PHA17-2610-4462BRN":"PHA17-2610-4462BRN.jpg","PHA17-2611-3943PNK":"PHA17-2611-3943PNK.jpg","PHA17-2611-4106BRN":"PHA17-2611-4106BRN.jpg","PHA17-2611-4229BLK":"PHA17-2611-4229BLK.png","PHA17-2611-4237BRN":"PHA17-2611-4237BRN.png","PHA19-2606-3958BLK":"PHA19-2606-3958BLK.jpg","PHA19-2609-4000WHT":"PHA19-2609-4000WHT.jpg","PHA19-2609-4248GLD":"PHA19-2609-4248GLD.jpg","PHA19-2609-4272BRN":"PHA19-2609-4272BRN.jpg","PHA19-2609-4283BLK":"PHA19-2609-4283BLK.jpg","PHA19-2609-4325BRN":"PHA19-2609-4325BRN.jpg","PHA19-2610-4381BLK":"PHA19-2610-4381BLK.jpg","PHA19-2611-4460BLK":"PHA19-2611-4460BLK.jpg","PJE11-2606-0435GLD":"PJE11-2606-0435GLD.jpg","PJE14-2609-0443GLD":"PJE14-2609-0443GLD.jpg","PJE14-2609-0449GLD":"PJE14-2609-0449GLD.jpg","PNE13-2608-0924GLD":"PNE13-2608-0924GLD.jpg","PNE14-2609-0974GLD":"PNE14-2609-0974GLD.jpg","PNE14-2609-0983CLA":"PNE14-2609-0983CLA.jpg","PNE14-2609-0985BLU":"PNE14-2609-0985BLU.jpg","PNE14-2609-0986BLU":"PNE14-2609-0986BLU.jpg","PNE17-2606-0961WHT":"PNE17-2606-0961WHT.jpg","PNE17-2609-0919GLD":"PNE17-2609-0919GLD.jpg","PNE18-2606-0926GLD":"PNE18-2606-0926GLD.jpg","PNE18-2606-0927GLD":"PNE18-2606-0927GLD.jpg","PNE18-2606-0929GLD":"PNE18-2606-0929GLD.jpg","PNE18-2606-0930GLD":"PNE18-2606-0930GLD.png","PNE18-2606-0932SLV":"PNE18-2606-0932SLV.jpg","PNE18-2606-0933GLD":"PNE18-2606-0933GLD.jpg","PNE18-2606-0936GLD":"PNE18-2606-0936GLD.jpg","PNE18-2606-0939GLD":"PNE18-2606-0939GLD.jpg","PNE18-2609-0969GLD":"PNE18-2609-0969GLD.jpg","PNE18-2609-0970GLD":"PNE18-2609-0970GLD.jpg","PNE19-2611-1010GLD":"PNE19-2611-1010GLD.jpg","POT17-2608-0201BLU":"POT17-2608-0201BLU.jpg","POT17-2609-0197GLD":"POT17-2609-0197GLD.jpg","POT17-2609-0198GLD":"POT17-2609-0198GLD.jpg","POT17-2611-0184RED":"POT17-2611-0184RED.jpg","POT17-2611-0189GLD":"POT17-2611-0189GLD.jpg","POT17-2612-0193GLD":"POT17-2612-0193GLD.jpg","POT17-2612-0202SLV":"POT17-2612-0202SLV.jpg","POT18-2606-0171GLD":"POT18-2606-0171GLD.jpg","POT19-2610-0211GLD":"POT19-2610-0211GLD.jpg","PPC10-2512-2953GLD":"PPC10-2512-2953GLD.jpg","PPC10-2603-3283GLD":"PPC10-2603-3283GLD.jpg","PPC10-2603-3285GLD":"PPC10-2603-3285GLD.jpg","PPC10-2603-3287GLD":"PPC10-2603-3287GLD.png","PPC10-2603-3294GLD":"PPC10-2603-3294GLD.jpg","PPC10-2603-3596GLD":"PPC10-2603-3596GLD.jpg","PPC10-2603-3598GLD":"PPC10-2603-3598GLD.jpg","PPC10-2603-3628GLD":"PPC10-2603-3628GLD.png","PPC10-2603-3632GLD":"PPC10-2603-3632GLD.jpg","PPC10-2603-3667GLD":"PPC10-2603-3667GLD.jpg","PPC10-2604-3279GLD":"PPC10-2604-3279GLD.jpg","PPC10-2606-4060GLD":"PPC10-2606-4060GLD.jpg","PPC10-2606-4062GLD":"PPC10-2606-4062GLD.jpg","PPC13-2608-3969GLD":"PPC13-2608-3969GLD.jpg","PPC13-2608-3971GLD":"PPC13-2608-3971GLD.jpg","PPC13-2608-3972GLD":"PPC13-2608-3972GLD.jpg","PPC15-2609-4124GLD":"PPC15-2609-4124GLD.jpg","PPC15-2610-4102WHT":"PPC15-2610-4102WHT.jpg","PPC16-2608-3961GLD":"PPC16-2608-3961GLD.jpg","PPC16-2608-3963GLD":"PPC16-2608-3963GLD.jpg","PPC16-2608-3964GLD":"PPC16-2608-3964GLD.jpg","PPC17-2601-3340GLD":"PPC17-2601-3340GLD.jpg","PPC18-2604-3739GLD":"PPC18-2604-3739GLD.jpg","PPC18-2608-3884GLD":"PPC18-2608-3884GLD.jpg","PPC19-2607-4063GLD":"PPC19-2607-4063GLD.jpg","PRG10-2604-0652GLD":"PRG10-2604-0652GLD.jpg","PRG18-2605-0662GLD":"PRG18-2605-0662GLD.jpg","PRG18-2605-0664GLD":"PRG18-2605-0664GLD.jpg","PRG19-2609-0765SLV":"PRG19-2609-0765SLV.jpg","PSA18-2606-0876GLD":"PSA18-2606-0876GLD.jpg","PSA18-2608-0886GLD":"PSA18-2608-0886GLD.jpg","PSH10-2605-1222BEG":"PSH10-2605-1222BEG.jpg","PSH14-2606-1235BLU":"PSH14-2606-1235BLU.jpg","PSH16-2609-1346BLK":"PSH16-2609-1346BLK.jpg","PSH17-2610-1257SLV":"PSH17-2610-1257SLV.jpg","PSH17-2610-1292BLK":"PSH17-2610-1292BLK.jpg","PSH18-2607-1288GLD":"PSH18-2607-1288GLD.jpg","PSH19-2608-1319GLD":"PSH19-2608-1319GLD.jpg","PSH19-2608-1336GLD":"PSH19-2608-1336GLD.jpg","PSH19-2608-1338GLD":"PSH19-2608-1338GLD.jpg","PSH19-2608-1340GLD":"PSH19-2608-1340GLD.png","PSH19-2609-1357GLD":"PSH19-2609-1357GLD.jpg","PSH19-2610-1239PNK":"PSH19-2610-1239PNK.jpg"};
+  try { if (typeof DATA !== "undefined" && DATA.b11) DATA.b11.imgMap = B33_IMG_EXACT; } catch (e) {}
+  try {
+    var pbp33 = (typeof DATA !== "undefined" && DATA.detail && DATA.detail.productsByPeriod) || {};
+    Object.keys(pbp33).forEach(function (k) {
+      (pbp33[k] || []).forEach(function (r) {
+        if (r[5]) { var fb = String(r[5]).replace(/\.[^.]+$/, ""); if (fb !== r[0]) r[5] = null; }
+      });
+    });
+  } catch (e) {}
+  var __b33PhHtml = phHtml;
+  phHtml = function (sku, brand) { return __b33PhHtml(sku, brand).split("検索中").join("画像準備中"); };
+  try {
+    var st33 = document.createElement("style");
+    st33.textContent = ".b11-noimg::after{content:\"画像準備中\";display:block;font-size:9px;line-height:1.25;opacity:.8;margin-top:2px}";
+    document.head.appendChild(st33);
+  } catch (e) {}
+
+  /* ---------- 5a. 絞り込み後の数字を数え直す ---------- */
+  /* 分類タブで絞り込むと行は隠れるが、合計行と下の説明文（画像の件数・中分類の
+     内訳）は絞り込む前の数字のままだった。見えている行から数え直す。 */
+  function b33RecountCard(card) {
+    if (!card) return;
+    var tbl = card.querySelector("table");
+    if (!tbl) return;
+    if (typeof b16Totalize === "function") { try { b16Totalize(tbl); } catch (e) {} }
+    var rows = [];
+    tbl.querySelectorAll("tbody tr").forEach(function (tr) {
+      if (tr.classList.contains("b32-pv-row")) return;
+      if (tr.querySelector("[data-b11sku]") && tr.style.display !== "none") rows.push(tr);
+    });
+    var shown = rows.length, withImg = 0, f = 0, es = 0, bl = 0;
+    rows.forEach(function (tr) {
+      var btn = tr.querySelector("[data-b11sku]");
+      var sku = btn ? btn.getAttribute("data-b11sku") : "";
+      if (sku && typeof b10FormalCat === "function" && b10FormalCat(sku)) f++;
+      else if (sku && typeof b10EstCat === "function" && b10EstCat(sku)) es++;
+      else bl++;
+      if (tr.querySelector("img")) withImg++;
+    });
+    card.querySelectorAll("p.note").forEach(function (pn) {
+      var tx = pn.textContent || "";
+      if (tx.indexOf("画像：表示中の") === 0) {
+        var mt = /全(\d+)品/.exec(tx);
+        var total = mt ? Number(mt[1]) : shown;
+        if (total < shown) total = shown;
+        pn.textContent = "画像：表示中の" + shown + "品中 " + withImg + "品に画像があります（用意があるのは全" + total + "品）。画像が無い品は「画像準備中」の枠に品番を出しています。";
+      } else if (tx.indexOf("中分類の内訳：") === 0) {
+        var head = "中分類の内訳：この期間の表示中の品（" + shown + "品）では 正式 " + f + "品・推定 " + es + "品・空欄 " + bl + "品です。";
+        var ref = pn.querySelector(".b18-ref");
+        if (ref) {
+          var keep = [];
+          pn.childNodes.forEach(function (nd) { if (nd.nodeType === 3) keep.push(nd.textContent); });
+          var joined = keep.join("");
+          if (joined.indexOf("中分類の内訳：") === 0) pn.childNodes.forEach(function (nd) { if (nd.nodeType === 3) nd.textContent = ""; });
+          pn.insertBefore(document.createTextNode(head), pn.firstChild);
+        } else pn.textContent = head;
+      }
+    });
+    var blankEl = card.querySelector(".b15-catblank");
+    if (blankEl) {
+      if (!shown || !bl) blankEl.remove();
+      else blankEl.textContent = "中分類が入っていない品が" + Math.round(bl / shown * 100) + "%あります（表示中の" + shown + "品中" + bl + "品です。中分類そのものをそろえる作業は、データの便で進めています）";
+    }
+  }
+  function b33RecountBoth() {
+    try { var tabs = document.querySelector(".b12e-tabs"); b33RecountCard(tabs && tabs.closest ? tabs.closest(".card") : null); } catch (e) {}
+    try { b33RecountCard(document.getElementById("b12gItemCard")); } catch (e) {}
+  }
+  var __b33RankFilterPrev = b31ApplyRankFilter;
+  b31ApplyRankFilter = function () { __b33RankFilterPrev(); b33RecountBoth(); };
+  var __b33ItemFilterPrev = b31ApplyItemFilter;
+  b31ApplyItemFilter = function () { __b33ItemFilterPrev(); try { b33RecountCard(document.getElementById("b12gItemCard")); } catch (e) {} };
+  document.addEventListener("click", function (ev) {
+    var t = ev.target;
+    if (!t || !t.closest) return;
+    if (t.closest("[data-b12e-cat-tab]") || t.closest("[data-b31-cat-tab]")) {
+      [350, 1200].forEach(function (ms) { setTimeout(b33RecountBoth, ms); });
+    }
+  });
+  document.addEventListener("change", function (ev) {
+    if (ev.target && ev.target.id === "b12gItemSel") setTimeout(function () { try { b33RecountCard(document.getElementById("b12gItemCard")); } catch (e) {} }, 350);
+  });
+
+  /* ---------- 3. AIは質問の期間の言葉を読む／5b. 来週やること ---------- */
+  function b33AiPeriodWord(q) {
+    if (!q) return null;
+    var ranges = null;
+    try { ranges = b12fBucketRanges(); } catch (e) {}
+    if (!ranges) return null;
+    if (/前週|先週/.test(q)) return { label: "前週", from: ranges.lastweek[0], to: ranges.lastweek[1] };
+    if (/先月/.test(q)) return { label: "先月", from: ranges.lastmonth[0], to: ranges.lastmonth[1] };
+    if (/今週/.test(q)) return { label: "今週", from: ranges.thisweek[0], to: ranges.thisweek[1] };
+    if (/昨日/.test(q)) { var L = null; try { L = b12gLatest(); } catch (e) {} if (L) return { label: "昨日", from: L, to: L }; }
+    if (/今月/.test(q)) { var L2 = null; try { L2 = b12gLatest(); } catch (e) {} if (L2) return { label: "今月", from: L2.slice(0, 8) + "01", to: L2 }; }
+    return null;
+  }
+  function b33AdviceActions(q, codeOpt) {
+    var code = codeOpt || null;
+    if (!code) { try { code = b31ResolveStore(q); } catch (e) {} }
+    if (!code) { try { var s = b11Sel(); if (s && s.type === "store") code = s.code; } catch (e) {} }
+    if (!code && state.store) code = state.store;
+    if (!code) return "";
+    var sel = { type: "store", code: code };
+    var lw = [], tw = [];
+    try { lw = b11TopRows(sel, "lastweek", 50) || []; } catch (e) {}
+    try { tw = b11TopRows(sel, "thisweek", 50) || []; } catch (e) {}
+    if (!lw.length) return "";
+    var nm = function (sku) { try { return b12gItemLabel(sku); } catch (e) { return sku; } };
+    var ranges = null; try { ranges = b12fBucketRanges(); } catch (e) {}
+    var daysIn = function (rg) {
+      if (!rg) return 0;
+      var ds = (typeof DATA !== "undefined" && DATA.detail && DATA.detail.days) || [];
+      return ds.filter(function (d) { return d >= rg[0] && d <= rg[1]; }).length;
+    };
+    var lwD = (ranges && daysIn(ranges.lastweek)) || 7;
+    var twD = (ranges && daysIn(ranges.thisweek)) || lwD;
+    var acts = [];
+    acts.push("置き場所：" + esc(nm(lw[0].sku)) + "（先週 " + num(lw[0].qty) + "点で自店1位）を、入口側・レジ前のいちばん目立つ場所へ出す");
+    var twMap = {}; tw.forEach(function (r) { twMap[r.sku] = r; });
+    var best = null, bestRatio = 1.15;
+    lw.forEach(function (r) {
+      var t = twMap[r.sku]; if (!t || r.sku === lw[0].sku) return;
+      var ratio = (t.qty / twD) / (r.qty / lwD);
+      if (ratio > bestRatio) { bestRatio = ratio; best = { r: r, t: t }; }
+    });
+    if (best) acts.push("量：" + esc(nm(best.r.sku)) + "は今週のペースが先週の" + (Math.round(bestRatio * 10) / 10) + "倍。このペースなら来週は " + Math.max(1, Math.round(best.t.qty / twD * 7)) + "点ほど売れる計算なので、週の初めにその分を用意する");
+    else if (tw.length && tw[0].sku !== lw[0].sku) acts.push("量：" + esc(nm(tw[0].sku)) + "（今週 " + num(tw[0].qty) + "点）が今週の1位。来週も同じペースで売れる前提で、週の初めに " + num(tw[0].qty) + "点を目安に用意する");
+    if (lw.length > 1) acts.push("組み合わせ：" + esc(nm(lw[0].sku)) + "の隣に " + esc(nm(lw[1].sku)) + "（先週 " + num(lw[1].qty) + "点）を並べて、まとめ見せにする");
+    if (acts.length < 2) return "";
+    var storeName = code; try { storeName = displayName(code); } catch (e) {}
+    return '<div class="bubble" style="margin-top:10px"><strong>来週やること（' + esc(storeName) + 'の数字から）</strong><br>' + acts.slice(0, 3).map(function (a, i) { return (i + 1) + ". " + a; }).join("<br>") + "</div>";
+  }
+  function b33MaybeAdvice(q) {
+    if (!/来週/.test(q || "")) return;
+    if (!/(売場|売り場|アドバイス|やること|作り|づくり|前に出す|陳列)/.test(q)) return;
+    var box = document.getElementById("aiFreeOut");
+    if (!box || !box.innerHTML || box.innerHTML.indexOf("来週やること") >= 0) return;
+    var html = "";
+    try { html = b33AdviceActions(q); } catch (e) {}
+    if (!html) return;
+    var basis = box.querySelector(".b31-basis");
+    if (basis) basis.insertAdjacentHTML("beforebegin", html);
+    else box.insertAdjacentHTML("beforeend", html);
+  }
+  var __b33AiFreePrev = b10AiFree;
+  b10AiFree = function () {
+    var inp = document.getElementById("aiFree");
+    var q = inp ? (inp.value || "").trim() : "";
+    var pw = b33AiPeriodWord(q);
+    var swapped = false;
+    if (pw) {
+      var can = false;
+      try { can = !!b12hEnsureKey(pw.from, pw.to); } catch (e) {}
+      if (can) swapped = true;
+    }
+    if (!swapped) {
+      var r0 = __b33AiFreePrev();
+      try { b33MaybeAdvice(q); } catch (e) {}
+      return r0;
+    }
+    var sf = state.from, st = state.to;
+    state.from = pw.from; state.to = pw.to;
+    try {
+      var r = __b33AiFreePrev();
+      try {
+        var box = document.getElementById("aiFreeOut");
+        if (box) {
+          var pat = jpDate(pw.from) + "〜" + jpDate(pw.to) + "（画面の期間）";
+          if (box.innerHTML.indexOf(pat) >= 0) box.innerHTML = box.innerHTML.split(pat).join(jpDate(pw.from) + "〜" + jpDate(pw.to) + "（質問で指定した期間）");
+        }
+      } catch (e) {}
+      try { b33MaybeAdvice(q); } catch (e) {}
+      return r;
+    } finally {
+      state.from = sf; state.to = st;
+    }
+  };
+  var __b33AiAnswerPrev = aiAnswer;
+  aiAnswer = function (code, qn) {
+    var r = __b33AiAnswerPrev(code, qn);
+    try {
+      if (r && (qn === 2 || qn === "2") && typeof r.body === "string" && r.body.indexOf("来週やること") < 0) {
+        var html = b33AdviceActions("来週の売場づくり", code);
+        if (html) {
+          var bi = r.body.indexOf('<p class="basis b31-basis"');
+          r = { body: bi >= 0 ? r.body.slice(0, bi) + html + r.body.slice(bi) : r.body + html, src: r.src };
+        }
+      }
+    } catch (e) {}
+    return r;
+  };
+
+
   /* ---------- 初期化 ---------- */
   B21.f = b21ParseParams(location.hash);
   b21ScheduleApply();
