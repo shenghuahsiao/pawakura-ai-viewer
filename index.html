@@ -646,8 +646,8 @@
     <main class="content" id="content" aria-live="polite"><div class="card b12-skel" aria-hidden="true"><h2>読み込み中</h2><div class="b11-nums"><div class="b11-num"><div class="k">期間の売上</div><div class="v">…</div></div><div class="b11-num"><div class="k">前の期間との差</div><div class="v">…</div></div><div class="b11-num"><div class="k">客数</div><div class="v">…</div></div></div><div class="skbar"></div><div class="skbar" style="width:72%"></div><p class="note">まず画面の枠を出し、数字が入っても形が組み直されないようにしています。</p></div></main>
 
     <footer class="build">
-      <div>ビルド番号 B-20261214-04a25・公開 12月14日 3:38</div>
-      <div id="dataLine">データ更新：<span id="dataStamp">読み込み中</span>・データ最新日 12月12日（明細） <span class="note">（データ側の更新時刻です。ビルド番号とは別に表示しています）</span></div>
+      <div>ビルド番号 B-20261214-04a26・公開 12月14日 3:57</div>
+      <div id="dataLine">データ更新：<span id="dataStamp">読み込み中</span>・データ最新日 12月13日（明細） <span class="note">（データ側の更新時刻です。ビルド番号とは別に表示しています）</span></div>
       <details class="chk"><summary>自動点検の結果（タップで開く）</summary><div id="autoCheckLine">自動点検：条件付き合格（データ最新日：明細 12/10（1日前）＝条件付き合格／月次 2026年11月（11日前）・日次 12/2（9日前）・発注 11/25（16日前）＝最新でない／店舗コードの重複 0件＝合格／粗利率の表示 0件＝合格／中分類の空欄の割合は自動点検の結果を表示／客単価の差 LE0053 ¥6,812＝条件付き合格）</div></details>
     </footer>
       </div>
@@ -14531,6 +14531,319 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
       "・売れ筋の合計は、商品の詳細を開いている間も変わらないようにしました。確かめ用URLの分類・件数の指定も、画面を移って開いたときに落ちないようにしました" });
     return list;
   };
+
+  /* ================= B-20261214-04a26 (B42): フッター最新日の統一／客単価の定義と確認中の重なり解消／期間Bが空のときの案内／商品詳細の価格と潰れ／AIの期間の出どころ／鮮度バー ================= */
+  var B42_BUILD = "B-20261214-04a26";
+  window.__BUILD_NO = B42_BUILD;
+  window.__BUILD_LABEL = B42_BUILD;
+  try {
+    var __b42bn = document.getElementById("buildNo");
+    if (__b42bn) __b42bn.textContent = B42_BUILD;
+  } catch (e) {}
+
+  var B42_CHANGES = [
+    "画面の下に出る「データ最新日」を、明細の最新日からその場で出すようにそろえました",
+    "客単価の定義（税抜・値引後の売上÷買上客数）を月次の客単価の横に出し、明細側で「確認中」が重なる表示を無くしました",
+    "期間比較で期間Bが空のときは「比べる期間を選んでください」と出すようにしました",
+    "商品の詳細では、この期間の平均単価を価格の参考として出し、スマホで本文が潰れて縦に伸びる問題を直しました",
+    "AIの答えで、画面の期間と同じ期間で答えたときは「画面の期間で答えました」と出すようにしました",
+    "全画面の上に、最新の日・最後の公開・状態を出す「データの鮮度バー」を置きました"
+  ];
+  B12G_BUILD = B42_BUILD; B12E_BUILD = B42_BUILD; B21_BUILD = B42_BUILD;
+  B21_CHANGES = B42_CHANGES; B12G_CHANGES = B42_CHANGES; B12E_CHANGES = B42_CHANGES;
+
+  function b42LatestIso() {
+    try { var v = b12dLatest(); if (v) return v; } catch (e) {}
+    try { return b12gLatest(); } catch (e) {}
+    return "";
+  }
+  function b42Held() {
+    try { if (typeof b12dHeld === "function") return !!b12dHeld(); } catch (e) {}
+    try { return !!(window.__b12bHold && window.__b12bHold.held); } catch (e) {}
+    return false;
+  }
+
+  /* ---------- 1. フッターの「データ最新日」は明細の最新日（1か所）から出す ---------- */
+  function b42FooterDate() {
+    if (b42Held()) return;
+    var dl = document.getElementById("dataLine");
+    if (!dl) return;
+    var iso = b42LatestIso();
+    if (!iso) return;
+    var label = "データ最新日 " + b09mdJ(iso) + "（明細）";
+    var w = document.createTreeWalker(dl, NodeFilter.SHOW_TEXT);
+    var nd;
+    while ((nd = w.nextNode())) {
+      if (/データ最新日\s*\d+月\d+日（明細）/.test(nd.nodeValue)) {
+        var nv = nd.nodeValue.replace(/データ最新日\s*\d+月\d+日（明細）/, label);
+        if (nv !== nd.nodeValue) nd.nodeValue = nv;
+      }
+    }
+  }
+
+  /* ---------- 6. 鮮度バー：全画面の上に、最新の日・最後の公開・状態を1か所で出す ---------- */
+  var __b42BarStyle = document.createElement("style");
+  __b42BarStyle.textContent =
+    "#b42FreshBar{font-size:12px;padding:5px 12px;border-bottom:1px solid var(--border);color:var(--ink);display:flex;gap:6px;flex-wrap:wrap;align-items:center}" +
+    "#b42FreshBar.warn{background:#F5C542;color:#3A2E00;font-weight:700}" +
+    "#b42FreshBar.bad{background:#D92D20;color:#FFFFFF;font-weight:700}";
+  document.head.appendChild(__b42BarStyle);
+  function b42EnsureBar() {
+    var bar = document.getElementById("b42FreshBar");
+    if (bar) return bar;
+    var app = document.getElementById("app");
+    var top = app ? app.querySelector(".topbar") : null;
+    if (!app || !top || !top.parentNode) return null;
+    bar = document.createElement("div");
+    bar.id = "b42FreshBar";
+    top.parentNode.insertBefore(bar, top.nextSibling);
+    var fl = document.getElementById("b11FreshLine");
+    if (fl) fl.style.display = "none";
+    return bar;
+  }
+  function b42JstToday() {
+    var j = new Date(Date.now() + 9 * 3600000);
+    return j.getUTCFullYear() + "-" + ("0" + (j.getUTCMonth() + 1)).slice(-2) + "-" + ("0" + j.getUTCDate()).slice(-2);
+  }
+  function b42AddDays(iso, n) {
+    var d = new Date(iso + "T00:00:00Z");
+    if (isNaN(d.getTime())) return iso;
+    d.setUTCDate(d.getUTCDate() + n);
+    return d.toISOString().slice(0, 10);
+  }
+  function b42BarUpdate() {
+    var bar = b42EnsureBar();
+    if (!bar) return;
+    var latest = b42LatestIso();
+    var held = b42Held();
+    var pub = "";
+    try { if (window.__b12bHold && window.__b12bHold.lastPublished) pub = window.__b12bHold.lastPublished; } catch (e) {}
+    if (!pub && typeof DATA !== "undefined" && DATA.meta && DATA.meta.updatedAt) {
+      var t = new Date(DATA.meta.updatedAt).getTime();
+      if (!isNaN(t)) {
+        var j = new Date(t + 9 * 3600000);
+        pub = (j.getUTCMonth() + 1) + "月" + j.getUTCDate() + "日 " + ("0" + j.getUTCHours()).slice(-2) + ":" + ("0" + j.getUTCMinutes()).slice(-2);
+      }
+    }
+    var lateRed = !!latest && latest <= b42AddDays(b42JstToday(), -2);
+    var stateTxt = held ? "確認待ちで停止中" : (lateRed ? "更新が遅れています" : "正常");
+    var cls = lateRed ? "bad" : (held ? "warn" : "");
+    var txt = "最新データ：" + (latest ? b09mdJ(latest) + "分" : "—") + "／最後の公開：" + (pub || "—") + "／状態：" + stateTxt;
+    if (bar.textContent !== txt) bar.textContent = txt;
+    if (bar.className !== cls) bar.className = cls;
+  }
+
+  /* ---------- 2. 客単価：月次側に定義の1行、明細側は「確認中」を重ねない ---------- */
+  var B42_UNITDEF = "客単価＝税抜・値引後の売上÷買上客数（月次が正）";
+  function b42UnitDefNote() {
+    var p = document.createElement("p");
+    p.className = "note";
+    p.setAttribute("data-b42-unitdef", "1");
+    p.textContent = B42_UNITDEF;
+    return p;
+  }
+  function b42StoreUnit() {
+    if (!state || state.route !== "store") return;
+    var content = document.getElementById("content");
+    if (!content) return;
+    /* 明細側：客単価の行・ボックスの中の「本体と差あり・確認中」ボタンを外す（確認中は値の表示だけにする） */
+    content.querySelectorAll("tr").forEach(function (tr) {
+      var first = tr.querySelector("td");
+      if (first && (first.textContent || "").indexOf("客単価") >= 0) {
+        tr.querySelectorAll(".diffmark").forEach(function (b) { b.remove(); });
+      }
+    });
+    content.querySelectorAll(".kpi, .box, .b11-num").forEach(function (box) {
+      var k = box.querySelector(".k");
+      if (k && (k.textContent || "").indexOf("客単価") >= 0) {
+        box.querySelectorAll(".diffmark").forEach(function (b) { b.remove(); });
+      }
+    });
+    /* 月次側：客単価（参考）の行、または月次が根拠の客単価ボックスがあるカードに定義の1行を足す */
+    content.querySelectorAll(".card").forEach(function (card) {
+      if (card.querySelector("[data-b42-unitdef]")) return;
+      var monthly = false;
+      card.querySelectorAll("tr").forEach(function (tr) {
+        var first = tr.querySelector("td");
+        if (first && (first.textContent || "").trim() === "客単価（参考）") monthly = true;
+      });
+      if (!monthly) {
+        card.querySelectorAll(".kpi, .box").forEach(function (box) {
+          var k = box.querySelector(".k"), bas = box.querySelector(".basis");
+          if (k && bas && (k.textContent || "").indexOf("客単価") >= 0 && (bas.textContent || "").indexOf("月次") >= 0) monthly = true;
+        });
+      }
+      if (!monthly) return;
+      var wrap = card.querySelector(".tbl-wrap");
+      if (wrap && wrap.nextSibling) card.insertBefore(b42UnitDefNote(), wrap.nextSibling);
+      else card.appendChild(b42UnitDefNote());
+    });
+  }
+  function b42CompareUnitDef() {
+    if (!state || state.route !== "compare") return;
+    var content = document.getElementById("content");
+    if (!content) return;
+    content.querySelectorAll(".card").forEach(function (card) {
+      if (card.querySelector("[data-b42-unitdef]")) return;
+      var hit = false;
+      card.querySelectorAll("td").forEach(function (td) {
+        if ((td.textContent || "").indexOf("月次データのため比較できません") >= 0) hit = true;
+      });
+      if (!hit) return;
+      var wrap = card.querySelector(".tbl-wrap");
+      if (wrap && wrap.nextSibling) card.insertBefore(b42UnitDefNote(), wrap.nextSibling);
+      else card.appendChild(b42UnitDefNote());
+    });
+  }
+
+  /* ---------- 3. 期間比較：期間Bが空のときは案内だけを出す ---------- */
+  function b42CmpBEmpty() {
+    var pairs = [["b11CBFrom", "b11CBTo"], ["cmpBF", "cmpBT"]];
+    for (var i = 0; i < pairs.length; i++) {
+      var f = document.getElementById(pairs[i][0]), t = document.getElementById(pairs[i][1]);
+      if (f && t) return !f.value || !t.value;
+    }
+    try { if (typeof CMP !== "undefined" && (!CMP.bf || !CMP.bt)) return true; } catch (e) {}
+    return false;
+  }
+  function b42CmpBGuide() {
+    if (!state || state.route !== "compare") return;
+    var content = document.getElementById("content");
+    if (!content) return;
+    var card = null;
+    content.querySelectorAll(".card").forEach(function (c) {
+      var h = c.querySelector("h2");
+      if (!card && h && (h.textContent || "").indexOf("期間比較") === 0) card = c;
+    });
+    if (!card || !b42CmpBEmpty()) return;
+    var hasGuide = false;
+    card.querySelectorAll("p.note").forEach(function (p) {
+      var tx = p.textContent || "";
+      if (tx.indexOf("明細のある日が無い期間があるため") >= 0) {
+        p.textContent = "比べる期間を選んでください";
+        hasGuide = true;
+      } else if (tx.indexOf("比べる期間を選んでください") >= 0) {
+        hasGuide = true;
+      }
+    });
+    if (!hasGuide) {
+      var p2 = document.createElement("p");
+      p2.className = "note";
+      p2.setAttribute("data-b42-bguide", "1");
+      p2.textContent = "比べる期間を選んでください";
+      card.appendChild(p2);
+    }
+  }
+
+  /* ---------- 4. 商品の詳細：価格はこの期間の平均単価を参考として出し、スマホで本文が潰れないようにする ---------- */
+  var __b42PvStyle = document.createElement("style");
+  __b42PvStyle.textContent =
+    ".b32-pv-row #b16Preview{flex-wrap:wrap;row-gap:8px}" +
+    ".b32-pv-row #b16Preview .b16-pv-body{flex:1 1 150px;min-width:150px}" +
+    ".b32-pv-row #b16Preview .b33-pv-go{flex:1 1 100%;margin-left:0}";
+  document.head.appendChild(__b42PvStyle);
+  function b42PvPrice() {
+    var el = document.getElementById("b16Preview");
+    if (!el || el.style.display === "none") return;
+    var body = el.querySelector(".b16-pv-body");
+    if (!body) return;
+    var target = null;
+    Array.prototype.forEach.call(body.querySelectorAll("div"), function (d) {
+      var tx = d.textContent || "";
+      if (!target && tx.indexOf("価格：") === 0 && tx.indexOf("本体へ取込中") >= 0) target = d;
+    });
+    if (!target) return;
+    var skuEl = el.querySelector(".b16-pv-sku");
+    var sku = skuEl ? (skuEl.textContent || "").trim() : "";
+    var avg = null;
+    if (sku) {
+      try {
+        var d2 = b12gItemRows();
+        if (d2 && d2.rows) {
+          for (var i = 0; i < d2.rows.length; i++) {
+            if (d2.rows[i].sku === sku && d2.rows[i].qty > 0) { avg = Math.round(d2.rows[i].amount / d2.rows[i].qty); break; }
+          }
+        }
+      } catch (e) {}
+    }
+    if (avg != null) { target.textContent = "価格：" + fmtYen(avg) + "（この期間の平均単価・参考）"; return; }
+    var m = /平均単価\s*(¥[0-9,]+)/.exec(target.textContent || "");
+    if (m) target.textContent = "価格：" + m[1] + "（平均単価・参考）";
+  }
+
+  /* ---------- 5. AI：画面の期間と同じ期間で答えたときは「画面の期間で答えました」と出す ---------- */
+  var __b42AiFreePrev = b10AiFree;
+  b10AiFree = function () {
+    var inp = document.getElementById("aiFree");
+    var q = inp ? (inp.value || "").trim() : "";
+    var pw = null;
+    try { pw = b33AiPeriodWord(q); } catch (e) {}
+    var r = __b42AiFreePrev();
+    try {
+      if (pw && typeof state !== "undefined" && state.from === pw.from && state.to === pw.to) {
+        var box = document.getElementById("aiFreeOut");
+        if (box && box.innerHTML.indexOf("（質問で指定した期間）") >= 0) {
+          box.innerHTML = box.innerHTML.split("（質問で指定した期間）").join("（画面の期間で答えました）");
+        }
+      }
+    } catch (e) {}
+    return r;
+  };
+
+  /* ---------- 後処理の束ね ---------- */
+  function b42Sweep() {
+    try { b42FooterDate(); } catch (e) {}
+    try { b42BarUpdate(); } catch (e) {}
+    try { b42StoreUnit(); } catch (e) {}
+    try { b42CompareUnitDef(); } catch (e) {}
+    try { b42CmpBGuide(); } catch (e) {}
+    try { b42PvPrice(); } catch (e) {}
+  }
+  var __b42AfterPrev = __b11AfterRender;
+  var __b42LastSched = 0;
+  __b11AfterRender = function () {
+    try { __b42AfterPrev(); } catch (e) {}
+    try { b42Sweep(); } catch (e) {}
+    var now = Date.now();
+    if (now - __b42LastSched > 1500) {
+      __b42LastSched = now;
+      [450, 1150, 2150, 3500].forEach(function (ms) { setTimeout(b42Sweep, ms); });
+    }
+  };
+  try {
+    var __b42OrigB12gAfter = b12gAfter;
+    b12gAfter = function () {
+      try { __b42OrigB12gAfter(); } catch (e) {}
+      try { b42Sweep(); } catch (e) {}
+    };
+  } catch (e) {}
+  try {
+    var __b42Content = document.getElementById("content");
+    if (__b42Content && typeof MutationObserver !== "undefined") {
+      var __b42ObsBusy = false;
+      new MutationObserver(function () {
+        if (__b42ObsBusy) return;
+        __b42ObsBusy = true;
+        setTimeout(function () { __b42ObsBusy = false; try { b42Sweep(); } catch (e) {} }, 120);
+      }).observe(__b42Content, { childList: true, subtree: true });
+    }
+  } catch (e) {}
+  [800, 2500, 6000].forEach(function (ms) { setTimeout(b42Sweep, ms); });
+
+  /* ---------- 更新のお知らせ ---------- */
+  var __b42OrigNotices = b12aNotices;
+  b12aNotices = function () {
+    var list = __b42OrigNotices();
+    list.unshift({ head: "直したところ（B-20261214-04a26）", html:
+      "・画面の下に出る「データ最新日」を、明細の最新日からその場で出すようにそろえました" + "<br>" +
+      "・客単価の定義（税抜・値引後の売上÷買上客数）を月次の客単価の横に出し、明細側で「確認中」が重なる表示を無くしました" + "<br>" +
+      "・期間比較で期間Bが空のときは「比べる期間を選んでください」と出すようにしました" + "<br>" +
+      "・商品の詳細では、この期間の平均単価を価格の参考として出し、スマホで本文が潰れて縦に伸びる問題を直しました" + "<br>" +
+      "・AIの答えで、画面の期間と同じ期間で答えたときは「画面の期間で答えました」と出すようにしました" + "<br>" +
+      "・全画面の上に、最新の日・最後の公開・状態を出す「データの鮮度バー」を置きました" });
+    return list;
+  };
+
 
  var started = false;
   window.__startApp = function(){
