@@ -646,7 +646,7 @@
     <main class="content" id="content" aria-live="polite"><div class="card b12-skel" aria-hidden="true"><h2>読み込み中</h2><div class="b11-nums"><div class="b11-num"><div class="k">期間の売上</div><div class="v">…</div></div><div class="b11-num"><div class="k">前の期間との差</div><div class="v">…</div></div><div class="b11-num"><div class="k">客数</div><div class="v">…</div></div></div><div class="skbar"></div><div class="skbar" style="width:72%"></div><p class="note">まず画面の枠を出し、数字が入っても形が組み直されないようにしています。</p></div></main>
 
     <footer class="build">
-      <div>ビルド番号 B-20261213-04a11・公開 12月13日 14:40</div>
+      <div>ビルド番号 B-20261213-04a12・公開 12月13日 15:10</div>
       <div id="dataLine">データ更新：<span id="dataStamp">読み込み中</span>・データ最新日 12月12日（明細） <span class="note">（データ側の更新時刻です。ビルド番号とは別に表示しています）</span></div>
       <details class="chk"><summary>自動点検の結果（タップで開く）</summary><div id="autoCheckLine">自動点検：条件付き合格（データ最新日：明細 12/10（1日前）＝条件付き合格／月次 2026年11月（11日前）・日次 12/2（9日前）・発注 11/25（16日前）＝最新でない／店舗コードの重複 0件＝合格／粗利率の表示 0件＝合格／中分類の空欄の割合は自動点検の結果を表示／客単価の差 LE0053 ¥6,812＝条件付き合格）</div></details>
     </footer>
@@ -10469,6 +10469,228 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
             "（選んだ期間ちょうどの集計がないため、用意のある期間（" + rng + "）の行で出しています）");
         }
       }
+    } catch (e) {}
+    return out;
+  };
+
+  /* ================= B-20261213-04a12（GENDY 15:00回：期間比較の月次案内・期間BのURL・説明の段落） =================
+     1) 期間比較で、期間A・期間Bが明細のない日を含むとき（例：期間B＝
+        11/1〜11/30 で明細は11/24〜11/30の7日だけ）、いまは明細のある日
+        だけで1日平均を出しているのに、月全体との比較だと読み違えた。
+        明細のある日だけで比べていることを一目で分かる文で出し、月次
+        実績の画面への案内も出す。期間がちょうど1か月分（1日〜末日）で
+        月次データがあるときは、その月全体を月次データの1日平均で
+        比べるボタンも出す（押すと、その場で月次の1日平均との比較表を
+        出す）。
+     2) 期間比較の期間Bが URL に入らず、リンクをコピーしても同じ比較を
+        再現できなかった。期間Bも URL に入れる（bfrom/bto）。開いた
+        ときに bfrom/bto があれば期間Bをその値で復元する（前週などの
+        自動計算より優先）。期間バーを変えたら引き継ぎは終わりにする
+        （B22 の caf/cbf と同じ扱い）。
+     3) 期間比較の表の下の説明で、見出し（曜日そろえ）と本文がつながって
+        「曜日そろえ上の表の」のように見えた。見出しと本文を別の段落に
+        分ける。 */
+  var B28_BUILD = "B-20261213-04a12";
+  var B28_CHANGES = [
+    "期間比較で明細のない日を含む期間は、明細のある日だけで比べていることを明記し、月全体は月次データの1日平均で比べられるボタンを付けました",
+    "期間比較の期間BもURLに入るようにしました（リンクをコピーすれば同じ比較が開けます）",
+    "期間比較の表の下の説明を、見出しと本文の段落に分けて読みやすくしました"
+  ];
+  try { B12G_BUILD = B28_BUILD; B12G_CHANGES = B28_CHANGES; } catch (e) {}
+  try { B12E_BUILD = B28_BUILD; B12E_CHANGES = B28_CHANGES; } catch (e) {}
+  try { B21_BUILD = B28_BUILD; B21_CHANGES = B28_CHANGES; } catch (e) {}
+
+  /* ---------- 2) 期間BをURLに入れる（bfrom/bto） ---------- */
+  var B28 = { pinB: false, urlB: null };
+  function b28Plausible(ds) {
+    try { return b26PlausibleDate(ds); } catch (e) { return /^\d{4}-\d{2}-\d{2}$/.test(String(ds || "")); }
+  }
+  var __b28OrigBuildHash = buildHash;
+  buildHash = function (st) {
+    var h = __b28OrigBuildHash(st);
+    try {
+      if (st && st.route === "compare" && B28.pinB && typeof CMP !== "undefined" &&
+          b28Plausible(CMP.bf) && b28Plausible(CMP.bt) && CMP.bf <= CMP.bt &&
+          h.indexOf("bfrom=") < 0) {
+        h += (h.indexOf("?") >= 0 ? "&" : "?") + "bfrom=" + CMP.bf + "&bto=" + CMP.bt;
+      }
+    } catch (e) {}
+    return h;
+  };
+  var __b28OrigReadHash = readHash;
+  readHash = function () {
+    var st = __b28OrigReadHash();
+    try {
+      var q = b22HashQuery();
+      if (st.route === "compare" && q.bfrom && q.bto &&
+          b28Plausible(q.bfrom) && b28Plausible(q.bto) && q.bfrom <= q.bto &&
+          typeof CMP !== "undefined") {
+        var pair = q.bfrom + "/" + q.bto;
+        if (pair !== B28.urlB) {
+          /* 開いたリンクが持ってきた期間Bは、自動計算より優先して復元する。
+             自分の書き換えで足しただけの値は urlB と同じになるので、ここでは
+             触らない（期間バーを変えたときに自動計算が効かなくなるのを防ぐ） */
+          CMP.bf = q.bfrom; CMP.bt = q.bto;
+          window.__b11CmpCustom = 1;
+          B28.urlB = pair;
+        }
+        B28.pinB = true;
+      } else if (st.route === "compare") {
+        B28.urlB = null;
+      }
+    } catch (e) {}
+    return st;
+  };
+  /* 期間Bを人が決めたらピンを立てる（比べるボタンの適用・比べる相手ボタン・期間B欄の確定） */
+  var __b28OrigCmpApply = b11CmpApply;
+  b11CmpApply = function () {
+    B28.pinB = true;
+    return __b28OrigCmpApply();
+  };
+  var __b28OrigApplyBasis = b09ApplyBasis;
+  b09ApplyBasis = function (b) {
+    B28.pinB = true;
+    return __b28OrigApplyBasis(b);
+  };
+  document.addEventListener("focusout", function (ev) {
+    var id = ev.target && ev.target.id;
+    if (id === "b11CBFrom" || id === "b11CBTo" || id === "cmpBF" || id === "cmpBT") B28.pinB = true;
+  }, true);
+  /* 期間バーを変えたら、期間Bの引き継ぎはここまでにする（B22と同じ扱い） */
+  document.addEventListener("click", function (ev) {
+    var t = ev.target;
+    if (t && t.getAttribute && t.getAttribute("data-preset") !== null && t.getAttribute("data-preset") !== undefined) { B28.pinB = false; B28.urlB = null; }
+  }, true);
+  document.addEventListener("change", function (ev) {
+    if (ev.target && (ev.target.id === "dateFrom" || ev.target.id === "dateTo")) { B28.pinB = false; B28.urlB = null; }
+  }, true);
+  /* 比べた直後にも URL へ期間Bを反映する（既存の syncControls 側の書き換えと二重で守る） */
+  var __b28OrigRender = render;
+  render = function () {
+    __b28OrigRender();
+    try {
+      if (state.route === "compare" && B28.pinB) {
+        var want = buildHash(state);
+        if ((location.hash || "") !== want) history.replaceState(null, "", want);
+      }
+    } catch (e) {}
+  };
+
+  /* ---------- 1) 明細のない日を含む期間：月次への案内 ---------- */
+  function b28FullMonth(f, t) {
+    var m = /^(\d{4})-(\d{2})-01$/.exec(String(f || ""));
+    if (!m) return null;
+    var y = Number(m[1]), mo = Number(m[2]);
+    var last = dstr(new Date(y, mo, 0));
+    return (t === last) ? (m[1] + "-" + m[2]) : null;
+  }
+  function b28MonthlyFor(sel, ym) {
+    var codes = [];
+    if (sel.type === "store") codes = [sel.code];
+    else if (sel.type === "brand") codes = b11BrandStores(sel.brand) || [];
+    if (!codes.length) return null;
+    var days = new Date(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)), 0).getDate();
+    var sales = 0, cust = 0, custOk = true, hit = 0;
+    if (ym === ((DATA.monthly || {}).ym || "")) {
+      /* 月次実績の画面と同じ元データ（店舗ごとの売上・買上客数）を使う */
+      var map = {};
+      (DATA.monthly.stores || []).forEach(function (r) { map[r[0]] = r; });
+      codes.forEach(function (c) {
+        var r = map[c];
+        if (r && r[2] != null) {
+          sales += r[2]; hit++;
+          if (r[3] == null) custOk = false; else cust += r[3];
+        }
+      });
+    } else {
+      /* 月次推移にあるのは売上だけ（2つ目の値は前年同月の売上）。
+         買上客数は出さない */
+      var idx = YEAR_MONTHS.indexOf(ym);
+      if (idx < 0) return null;
+      codes.forEach(function (c) {
+        var tr = (DATA.yearTrend || {})[c];
+        var v = tr && tr[idx];
+        if (v && v[0] != null) { sales += v[0]; hit++; }
+      });
+      custOk = false;
+    }
+    if (!hit) return null;
+    return { sales: sales, cust: custOk ? cust : null, days: days, stores: hit };
+  }
+  var __b28OrigCompare = viewCompare;
+  viewCompare = function () {
+    var out = __b28OrigCompare();
+    try {
+      var sel = b11Sel();
+      if (!sel) return out;
+      var blocks = [];
+      [["期間A", CMP.af, CMP.at, "A"], ["期間B", CMP.bf, CMP.bt, "B"]].forEach(function (p) {
+        var cal = b11RangeDays(p[1], p[2]);
+        if (!cal.length) return;
+        var det = b10DetailDays(p[1], p[2]);
+        if (det.length >= cal.length) return;
+        var line;
+        if (det.length) {
+          line = p[0] + "（" + jpDate(p[1]) + "〜" + jpDate(p[2]) + "）は、明細のある" + det.length + "日分（" + jpDate(det[0]) + "〜" + jpDate(det[det.length - 1]) + "）だけで比べています。" + p[0] + "全体の実績ではありません。";
+        } else {
+          line = p[0] + "（" + jpDate(p[1]) + "〜" + jpDate(p[2]) + "）には明細のある日がありません。明細が入っている期間と比べてください。";
+        }
+        var html = '<p class="b14-warn" role="alert">' + line + "</p>";
+        var ym = b28FullMonth(p[1], p[2]);
+        if (ym && b28MonthlyFor(sel, ym)) {
+          html += '<p style="margin-top:8px"><button class="btn" type="button" data-b28monthly="' + p[3] + '" data-b28ym="' + ym + '">' + Number(ym.slice(5, 7)) + "月全体を月次データの1日平均で比べる</button></p>" +
+            '<div id="b28MonthlyOut' + p[3] + '"></div>';
+        }
+        blocks.push(html);
+      });
+      if (!blocks.length) return out;
+      var guide = '<div class="b28-guide">' + blocks.join("") +
+        '<p style="margin-top:8px"><a class="btn" href="#/monthly" data-nav data-route="monthly">月次実績の画面を開く</a></p></div>';
+      var tw = out.indexOf('<div class="tbl-wrap"');
+      if (tw >= 0) out = out.slice(0, tw) + guide + out.slice(tw);
+    } catch (e) {}
+    return out;
+  };
+  document.addEventListener("click", function (ev) {
+    var t = ev.target;
+    if (!t || typeof t.getAttribute !== "function") return;
+    var which = t.getAttribute("data-b28monthly");
+    if (!which) return;
+    try {
+      var ym = t.getAttribute("data-b28ym");
+      var box = document.getElementById("b28MonthlyOut" + which);
+      var sel = b11Sel(), bs = b11SelBs();
+      if (!box || !sel || !bs || !ym) return;
+      var mon = b28MonthlyFor(sel, ym);
+      if (!mon) { box.innerHTML = '<p class="note">月次データがありません。</p>'; return; }
+      var other = (which === "A") ? { label: "期間B", f: CMP.bf, t: CMP.bt } : { label: "期間A", f: CMP.af, t: CMP.at };
+      var os = b11StoreSum(bs, other.f, other.t);
+      var mAvgS = Math.round(mon.sales / mon.days);
+      var mAvgC = (mon.cust != null) ? Math.round(mon.cust / mon.days) : null;
+      var oAvgS = os.days.length ? Math.round(os.sales / os.days.length) : null;
+      var oAvgC = os.days.length ? Math.round(os.cust / os.days.length) : null;
+      var mLabel = Number(ym.slice(5, 7)) + "月全体（月次データ）";
+      var oLabel = other.label + "（明細" + os.days.length + "日分）";
+      var aHead = (which === "A") ? mLabel : oLabel;
+      var bHead = (which === "B") ? mLabel : oLabel;
+      var aS = (which === "A") ? mAvgS : oAvgS, bS = (which === "B") ? mAvgS : oAvgS;
+      var aC = (which === "A") ? mAvgC : oAvgC, bC = (which === "B") ? mAvgC : oAvgC;
+      var rows = '<tr><td>売上（1日平均）</td><td class="r">' + (aS != null ? fmtYen(aS) : "—") + '</td><td class="r">' + (bS != null ? fmtYen(bS) : "—") + "</td></tr>";
+      rows += '<tr><td>買上客数（1日平均）</td><td class="r">' + (aC != null ? num(aC) + "人" : "—") + '</td><td class="r">' + (bC != null ? num(bC) + "人" : "—") + "</td></tr>";
+      var note = "月次データの合計（売上 " + fmtYen(mon.sales) + (mon.cust != null ? "・買上客数 " + num(mon.cust) + "人" : "") + "）を" + mon.days + "日で割った1日平均です。" +
+        (mon.stores > 1 ? "対象は" + mon.stores + "店の月次合計です。" : "") +
+        "明細のある日だけで比べた上の表とは、出どころ（月次データ／明細データ）が違います。";
+      box.innerHTML = '<div class="tbl-wrap" style="margin-top:10px"><table class="cardify"><thead><tr><th>月次データでの比較</th><th class="r">' + aHead + '</th><th class="r">' + bHead + "</th></tr></thead><tbody>" + rows + "</tbody></table></div>" +
+        '<p class="note">' + note + "</p>";
+    } catch (e) {}
+  });
+
+  /* ---------- 3) 表の下の説明：見出しと本文を段落に分ける ---------- */
+  var __b28OrigAvgNote = b12AvgNote;
+  b12AvgNote = function (bs) {
+    var out = __b28OrigAvgNote(bs);
+    try {
+      out = out.replace(/(<span class="b11mark">曜日そろえ<\/span>)上の表の/, "$1</p><p class=\"note\">上の表の");
     } catch (e) {}
     return out;
   };
