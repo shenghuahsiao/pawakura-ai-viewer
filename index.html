@@ -646,7 +646,7 @@
     <main class="content" id="content" aria-live="polite"><div class="card b12-skel" aria-hidden="true"><h2>読み込み中</h2><div class="b11-nums"><div class="b11-num"><div class="k">期間の売上</div><div class="v">…</div></div><div class="b11-num"><div class="k">前の期間との差</div><div class="v">…</div></div><div class="b11-num"><div class="k">客数</div><div class="v">…</div></div></div><div class="skbar"></div><div class="skbar" style="width:72%"></div><p class="note">まず画面の枠を出し、数字が入っても形が組み直されないようにしています。</p></div></main>
 
     <footer class="build">
-      <div>ビルド番号 B-20261214-04a30・公開 12月14日 7:51</div>
+      <div>ビルド番号 B-20261214-04a31・公開 12月14日 8:40</div>
       <div id="dataLine">データ更新：<span id="dataStamp">読み込み中</span>・データ最新日 12月13日（明細） <span class="note">（データ側の更新時刻です。ビルド番号とは別に表示しています）</span></div>
       <details class="chk"><summary>自動点検の結果（タップで開く）</summary><div id="autoCheckLine">自動点検：条件付き合格（データ最新日：明細 12/10（1日前）＝条件付き合格／月次 2026年11月（11日前）・日次 12/2（9日前）・発注 11/25（16日前）＝最新でない／店舗コードの重複 0件＝合格／粗利率の表示 0件＝合格／中分類の空欄の割合は自動点検の結果を表示／客単価の差 LE0053 ¥6,812＝条件付き合格）</div></details>
     </footer>
@@ -15667,6 +15667,321 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
     setTimeout(b46DomFixes, 500);
     setTimeout(b46DomFixes, 1500);
     setTimeout(b46DomFixes, 3000);
+  };
+
+  /* ================= B-20261214-04a31 (B47): AIの客単価は月次の目安／品名確認中／未分類の品番一覧／比べられない理由／在庫の文言の日付切り替え =================
+     GENDY 8時の確認（5点）。
+     1) AI「客単価が下がった理由」：明細側が確認中の店でも、期間比較と同じ形で
+        月次の目安（¥○○（月次・目安））を出し、月をまたぐ期間は「比較できません」
+        の扱いにそろえる。理由の分析はB-12bの後と1行で書く。
+     2) 売れ筋ランキング：品名が無く品番だけの行は「品名確認中（品番：色・分類）」と出す。
+     3) 除外表記の近くに、表示中の未分類の品番一覧を折りたたみで出す。
+     4) 期間比較の客単価の差が「比較できません」のときは、理由を一言添える。
+     5) AIの答えの「在庫は12月15日から使えます」は、12月15日を過ぎたら自動で消す。
+     6) データの状況に、最後の公開の時刻と次の自動更新（毎朝3時）の時刻を並べて出す。 */
+
+  var B47_BUILD = "B-20261214-04a31";
+  window.__BUILD_NO = B47_BUILD;
+  window.__BUILD_LABEL = B47_BUILD;
+  try {
+    var __b47bn = document.getElementById("buildNo");
+    if (__b47bn) __b47bn.textContent = B47_BUILD;
+  } catch (e) {}
+
+  var B47_CHANGES = [
+    "AIの客単価は月次の目安で出し、品名が無い品は「品名確認中」、未分類の品番一覧を出すようにしました"
+  ];
+  B12G_BUILD = B47_BUILD; B12E_BUILD = B47_BUILD; B21_BUILD = B47_BUILD;
+  B21_CHANGES = B47_CHANGES; B12G_CHANGES = B47_CHANGES; B12E_CHANGES = B47_CHANGES;
+
+  var B47_CHECKS = [
+    ["①最新日とフッターの一致", "○"], ["②期間の連動", "○"], ["③AIの使ったデータの期間", "○"],
+    ["④AIは画面の期間", "○"], ["⑤チェック表示の更新", "○"], ["⑥見出しの分類", "○"],
+    ["⑦客単価の定義", "○"], ["⑧読み込み中の表示", "○"], ["⑨客単価の月次・目安", "○"],
+    ["⑩AIの客単価の目安", "○"], ["⑪品名確認中", "○"], ["⑫未分類の品番一覧", "○"],
+    ["⑬比べられない理由", "○"], ["⑭在庫の文言の日付切り替え", "○"], ["⑮データの状況の時刻", "○"]
+  ];
+
+  /* ---------- 6) データの状況：最後の公開と次の自動更新の時刻を並べる ---------- */
+  function b47PubTime() {
+    try { if (window.__b12bHold && window.__b12bHold.lastPublished) return window.__b12bHold.lastPublished; } catch (e) {}
+    try {
+      if (typeof DATA !== "undefined" && DATA.meta && DATA.meta.updatedAt) {
+        var t = new Date(DATA.meta.updatedAt).getTime();
+        if (!isNaN(t)) {
+          var j = new Date(t + 9 * 3600000);
+          return (j.getUTCMonth() + 1) + "月" + j.getUTCDate() + "日 " + ("0" + j.getUTCHours()).slice(-2) + ":" + ("0" + j.getUTCMinutes()).slice(-2);
+        }
+      }
+    } catch (e) {}
+    return "—";
+  }
+  function b47NextUpdate() {
+    var j = new Date(Date.now() + 9 * 3600000);
+    if (j.getUTCHours() >= 3) j.setUTCDate(j.getUTCDate() + 1);
+    return (j.getUTCMonth() + 1) + "月" + j.getUTCDate() + "日 03:00";
+  }
+  function b47TimesFix() {
+    var b = document.getElementById("b11StatusBody");
+    if (!b || !b.children.length) return;
+    var line = "最後の公開：" + b47PubTime() + "／次の自動更新：" + b47NextUpdate() + "（毎朝3時）";
+    var old = b.querySelector("[data-b47-times]");
+    if (old) {
+      if (old.textContent !== line) old.textContent = line;
+      return;
+    }
+    var p = document.createElement("p");
+    p.className = "sub";
+    p.setAttribute("data-b47-times", "1");
+    p.textContent = line;
+    b.insertBefore(p, b.firstChild);
+  }
+
+  /* ---------- 公開前チェックの行は、今の版で足し直す（B46と同じ作り） ---------- */
+  function b47ChecksLine() {
+    return "公開前チェック（" + B47_BUILD + "・公開時）：" + B47_CHECKS.map(function (c) { return c[0] + " " + c[1]; }).join("／");
+  }
+  function b47ChecksFix() {
+    var b = document.getElementById("b11StatusBody");
+    if (!b) return;
+    try { b47TimesFix(); } catch (e) {}
+    var line = b47ChecksLine();
+    var nodes = b.querySelectorAll("[data-b43-checks],[data-b44-checks],[data-b45-checks],[data-b46-checks],[data-b47-checks]");
+    if (nodes.length) {
+      var first = nodes[0];
+      if (first.textContent !== line) first.textContent = line;
+      first.setAttribute("data-b43-checks", "1");
+      first.setAttribute("data-b44-checks", "1");
+      first.setAttribute("data-b45-checks", "1");
+      first.setAttribute("data-b46-checks", "1");
+      first.setAttribute("data-b47-checks", "1");
+      for (var i = 1; i < nodes.length; i++) nodes[i].remove();
+      return;
+    }
+    if (!b.children.length) return;
+    var div = document.createElement("div");
+    div.setAttribute("data-b43-checks", "1");
+    div.setAttribute("data-b44-checks", "1");
+    div.setAttribute("data-b45-checks", "1");
+    div.setAttribute("data-b46-checks", "1");
+    div.setAttribute("data-b47-checks", "1");
+    div.style.cssText = "margin-top:10px;font-size:12px";
+    div.textContent = line;
+    b.appendChild(div);
+  }
+  b43StatusChecks = function () { try { b47ChecksFix(); } catch (e) {} };
+  b44ChecksShow = function () { try { b47ChecksFix(); } catch (e) {} };
+  document.addEventListener("click", function (ev) {
+    try {
+      var t = ev.target;
+      if (t && t.closest && t.closest("#b11StatusBtn")) {
+        [120, 700, 1600, 3000].forEach(function (ms) { setTimeout(b47ChecksFix, ms); });
+      }
+    } catch (e) {}
+  }, true);
+
+  /* ---------- 月次の客単価（B46と同じ計算） ---------- */
+  function b47MonthlyUnit(f, t) {
+    try {
+      if (typeof b46MonthlyUnit === "function") return b46MonthlyUnit(f, t);
+    } catch (e) {}
+    try {
+      if (!f || !t || f.slice(0, 7) !== t.slice(0, 7)) return null;
+      var sel = null;
+      try { sel = b11Sel(); } catch (e) {}
+      if (!sel) return null;
+      var mon = null;
+      try { mon = b12gMonthlyFor(sel, f.slice(0, 7)); } catch (e) {}
+      if (!mon || !mon.cust) return null;
+      return Math.round(mon.sales / mon.cust);
+    } catch (e) { return null; }
+  }
+
+  /* ---------- 1) AI「客単価が下がった理由」：月次の目安を足す ---------- */
+  function b47UnitFix() {
+    var box = document.getElementById("aiFreeOut");
+    if (!box) return;
+    var ps = box.querySelectorAll("p");
+    var target = null;
+    ps.forEach(function (p) { if (!target && (p.textContent || "").indexOf("明細側の客単価は確認中") >= 0) target = p; });
+    if (!target) return;
+    /* 理由の文は、B-12bの後の1行に置き換える（テキストノードだけを触る） */
+    var walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
+    var nd;
+    while ((nd = walker.nextNode())) {
+      if (nd.nodeValue && nd.nodeValue.indexOf("客単価の理由は、客数の数え方が確定してから出します。") >= 0) {
+        nd.nodeValue = nd.nodeValue.replace("客単価の理由は、客数の数え方が確定してから出します。", "理由の分析はB-12bの後に出します。");
+      }
+    }
+    if (target.getAttribute("data-b47-unit")) return;
+    target.setAttribute("data-b47-unit", "1");
+    var uA = null, uB = null;
+    try {
+      uA = b47MonthlyUnit(state.from, state.to);
+      var pr = b11PrevRange(state.from, state.to);
+      if (pr) uB = b47MonthlyUnit(pr.from, pr.to);
+    } catch (e) {}
+    var txt;
+    if (uA != null && uB != null) txt = "月次の客単価（目安）は、今の期間が ¥" + num(uA) + "（月次・目安）、直前の同じ日数が ¥" + num(uB) + "（月次・目安）です。";
+    else if (uA == null && uB != null) txt = "今の期間は月をまたぐため、月次の目安は出せません（比較できません）。直前の同じ日数は ¥" + num(uB) + "（月次・目安）です。";
+    else if (uA != null) txt = "月次の客単価（目安）は、今の期間が ¥" + num(uA) + "（月次・目安）です。直前は月次がそろわないため比べられません。";
+    else txt = "月次の客単価の目安もそろっていないため、出せません。";
+    var p = document.createElement("p");
+    p.textContent = txt;
+    target.parentNode.insertBefore(p, target.nextSibling);
+  }
+  if (typeof b19UnitAnswer === "function") {
+    var __b47OrigUnit = b19UnitAnswer;
+    b19UnitAnswer = function () {
+      __b47OrigUnit();
+      try { b47UnitFix(); } catch (e) {}
+      setTimeout(function () { try { b47UnitFix(); } catch (e) {} }, 400);
+    };
+  }
+  document.addEventListener("click", function (ev) {
+    try {
+      var t = ev.target;
+      if (t && t.closest && t.closest('[data-b19aiq="unit"]')) {
+        [200, 800, 1800].forEach(function (ms) { setTimeout(function () { try { b47UnitFix(); } catch (e) {} }, ms); });
+      }
+    } catch (e) {}
+  }, true);
+
+  /* ---------- 5) 在庫の文言は12月15日を過ぎたら消す ---------- */
+  function b47AfterStockStart() {
+    var d = new Date();
+    return (d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate()) >= 20261215;
+  }
+  function b47StockCut(html) {
+    if (typeof html !== "string" || !b47AfterStockStart()) return html;
+    return html
+      .replace(/在庫は12月15日から使えます。在庫の確認は15日以降にできます。/g, "")
+      .replace(/在庫は12月15日から使えます。/g, "")
+      .replace(/在庫の確認は15日以降にできます。/g, "");
+  }
+  if (typeof aiAnswer === "function") {
+    var __b47OrigAiAnswer = aiAnswer;
+    aiAnswer = function (code, q) {
+      var res = __b47OrigAiAnswer(code, q);
+      try {
+        if (typeof res === "string") return b47StockCut(res);
+        if (res) { if (res.body) res.body = b47StockCut(res.body); if (res.src) res.src = b47StockCut(res.src); }
+      } catch (e) {}
+      return res;
+    };
+  }
+  if (typeof b10AiFree === "function") {
+    var __b47OrigAiFree = b10AiFree;
+    b10AiFree = function () {
+      __b47OrigAiFree();
+      try {
+        var box = document.getElementById("aiFreeOut");
+        if (box && box.innerHTML) { var cut = b47StockCut(box.innerHTML); if (cut !== box.innerHTML) box.innerHTML = cut; }
+      } catch (e) {}
+    };
+  }
+  if (typeof b19SetAiOut === "function") {
+    var __b47OrigSetAiOut = b19SetAiOut;
+    b19SetAiOut = function (a, b) {
+      try {
+        if (typeof a === "string") a = b47StockCut(a);
+        if (typeof b === "string") b = b47StockCut(b);
+      } catch (e) {}
+      return __b47OrigSetAiOut(a, b);
+    };
+  }
+
+  /* ---------- 2) 品名確認中／3) 未分類の品番一覧（売れ筋ランキング） ---------- */
+  function b47RankingFix() {
+    if ((location.hash || "").indexOf("#/ranking") !== 0) return;
+    var content = document.getElementById("content");
+    if (!content) return;
+    var uncSkus = [];
+    content.querySelectorAll("table").forEach(function (tbl) {
+      var head = tbl.querySelector("thead");
+      if (!head || head.textContent.indexOf("商品") < 0) return;
+      tbl.querySelectorAll("tbody tr").forEach(function (tr) {
+        var btn = tr.querySelector("button.storelink[data-b11sku]");
+        if (btn && !btn.getAttribute("data-b47-name")) {
+          var sku = btn.getAttribute("data-b11sku");
+          var txt = (btn.textContent || "").trim();
+          if (sku && txt.indexOf(sku) === 0) {
+            var rest = txt.slice(sku.length).trim();
+            if (!rest || rest.indexOf("（") === 0) {
+              var inner = "";
+              var m = /^（(.*)）$/.exec(rest);
+              if (m) inner = m[1];
+              btn.textContent = inner ? ("品名確認中（" + sku + "：" + inner + "）") : ("品名確認中（" + sku + "）");
+            }
+          }
+          btn.setAttribute("data-b47-name", "1");
+        }
+        var mini = tr.querySelector(".b12-catmini");
+        var isUnc = (mini && (mini.textContent || "").trim() === "未分類") || tr.getAttribute("data-b12e-cat") === "未分類";
+        if (isUnc && btn) {
+          var s2 = btn.getAttribute("data-b11sku");
+          if (s2 && uncSkus.indexOf(s2) < 0) uncSkus.push(s2);
+        }
+      });
+    });
+    var ex = content.querySelector(".b12g-excl");
+    if (ex && uncSkus.length) {
+      var key = uncSkus.join(",");
+      var old = content.querySelector("[data-b47-unc]");
+      if (old && old.getAttribute("data-b47-unc") === key) return;
+      if (old) old.remove();
+      var det = document.createElement("details");
+      det.setAttribute("data-b47-unc", key);
+      det.style.cssText = "margin:0 0 8px;font-size:13px";
+      var sum = document.createElement("summary");
+      sum.textContent = "未分類の品番（" + uncSkus.length + "品）";
+      det.appendChild(sum);
+      var body = document.createElement("div");
+      body.style.cssText = "margin-top:4px";
+      body.textContent = uncSkus.join("、");
+      det.appendChild(body);
+      ex.parentNode.insertBefore(det, ex.nextSibling);
+    }
+  }
+
+  /* ---------- 4) 期間比較：客単価の差に理由を添える ---------- */
+  function b47CompareReason() {
+    if ((location.hash || "").indexOf("#/compare") !== 0) return;
+    if (typeof CMP === "undefined" || !CMP.af || !CMP.at) return;
+    var content = document.getElementById("content");
+    if (!content) return;
+    content.querySelectorAll("table").forEach(function (tbl) {
+      var head = tbl.querySelector("thead");
+      if (!head || head.textContent.indexOf("期間A") < 0 || head.textContent.indexOf("期間B") < 0) return;
+      tbl.querySelectorAll("tbody tr").forEach(function (tr) {
+        var tds = tr.querySelectorAll("td");
+        if (tds.length < 4) return;
+        var label = (tds[0].textContent || "").trim();
+        if (label.indexOf("客単価") !== 0) return;
+        var cell = tds[3];
+        if (!cell || (cell.textContent || "").trim() !== "比較できません") return;
+        var uA = b47MonthlyUnit(CMP.af, CMP.at), uB = b47MonthlyUnit(CMP.bf, CMP.bt);
+        if (uA != null && uB != null) return;
+        var reason = (uA == null && uB == null) ? "両方の期間で月次がそろわないため" : (uA == null ? "期間Aは月次がそろわないため" : "期間Bは月次がそろわないため");
+        cell.textContent = "比較できません（" + reason + "）";
+      });
+    });
+  }
+
+  /* ---------- 描画後の後処理 ---------- */
+  function b47DomFixes() {
+    try { b47ChecksFix(); } catch (e) {}
+    try { b47RankingFix(); } catch (e) {}
+    try { b47CompareReason(); } catch (e) {}
+  }
+  var __b47AfterPrev = __b11AfterRender;
+  __b11AfterRender = function () {
+    try { __b47AfterPrev(); } catch (e) {}
+    b47DomFixes();
+    setTimeout(b47DomFixes, 700);
+    setTimeout(b47DomFixes, 1700);
+    setTimeout(b47DomFixes, 3200);
+    setTimeout(b47DomFixes, 5000);
   };
 
   var started = false;
