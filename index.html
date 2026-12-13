@@ -646,7 +646,7 @@
     <main class="content" id="content" aria-live="polite"><div class="card b12-skel" aria-hidden="true"><h2>読み込み中</h2><div class="b11-nums"><div class="b11-num"><div class="k">期間の売上</div><div class="v">…</div></div><div class="b11-num"><div class="k">前の期間との差</div><div class="v">…</div></div><div class="b11-num"><div class="k">客数</div><div class="v">…</div></div></div><div class="skbar"></div><div class="skbar" style="width:72%"></div><p class="note">まず画面の枠を出し、数字が入っても形が組み直されないようにしています。</p></div></main>
 
     <footer class="build">
-      <div>ビルド番号 B-20261213-04a13・公開 12月13日 15:45</div>
+      <div>ビルド番号 B-20261213-04a14・公開 12月13日 16:15</div>
       <div id="dataLine">データ更新：<span id="dataStamp">読み込み中</span>・データ最新日 12月12日（明細） <span class="note">（データ側の更新時刻です。ビルド番号とは別に表示しています）</span></div>
       <details class="chk"><summary>自動点検の結果（タップで開く）</summary><div id="autoCheckLine">自動点検：条件付き合格（データ最新日：明細 12/10（1日前）＝条件付き合格／月次 2026年11月（11日前）・日次 12/2（9日前）・発注 11/25（16日前）＝最新でない／店舗コードの重複 0件＝合格／粗利率の表示 0件＝合格／中分類の空欄の割合は自動点検の結果を表示／客単価の差 LE0053 ¥6,812＝条件付き合格）</div></details>
     </footer>
@@ -11137,6 +11137,272 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
     } catch (e) {}
     return r;
   };
+
+  /* ================= B-20261213-04a14 (B30): AI分類フォールバック／未分類の表示／終了日の範囲外注意／月次の買上客数の数え方 ================= */
+  B12G_BUILD = "B-20261213-04a14"; B12E_BUILD = "B-20261213-04a14"; B21_BUILD = "B-20261213-04a14";
+  B21_CHANGES = [
+    "AIの自由質問で、分類で絞れないときは品名とブランド全体の売れ筋からも探します",
+    "売れ筋の中分類の注記で、空欄を「未分類」と出すようにしました",
+    "終わりの日に明細がない日を入れると、注意を出して最新の日に戻します",
+    "期間比較の月次データの買上客数に「（伝票数ベース）」を添えました"
+  ];
+  var __b30Style = document.createElement("style");
+  __b30Style.textContent = ".b30-datenote{max-width:1100px;margin:8px auto 0;padding:8px 12px;background:#fff8e1;border:1px solid #d9b23a;border-radius:10px;color:#5b4a00;font-size:13px}";
+  document.head.appendChild(__b30Style);
+
+  /* ---------- 共通：分類・品名 ---------- */
+  function b30RowCat(sku) {
+    try { var c = b10FormalCat(sku) || b10EstCat(sku); if (c) return c; } catch (e) {}
+    try { return provCategory(sku); } catch (e) { return null; }
+  }
+  function b30CatWord(q) {
+    var words = ["ピアス", "イヤリング", "ヘアアクセ", "バンス", "シュシュ", "ネックレス", "ブレスレット", "カチューシャ", "バレッタ", "バッグ", "リング"];
+    for (var i = 0; i < words.length; i++) if (q.indexOf(words[i]) >= 0) return words[i];
+    return null;
+  }
+  function b30MatchCat(cat, word) {
+    if (!cat) return false;
+    if (word === "ピアス") return cat.indexOf("ピアス") >= 0;
+    if (word === "イヤリング") return cat.indexOf("イヤリング") >= 0;
+    if (word === "ヘアアクセ") {
+      var hs = ["バンス", "シュシュ", "バレッタ", "カチューシャ", "クリップ", "セットクリップ", "セットピン", "ゴムポニー", "ヘアカフ"];
+      return cat.indexOf("ヘア") >= 0 || hs.indexOf(cat) >= 0;
+    }
+    return cat.indexOf(word) >= 0;
+  }
+  function b30NameHit(sku, word) {
+    var nm = "";
+    try { nm = productName(sku) || ""; } catch (e) {}
+    return !!nm && nm !== sku && nm !== "名称未登録" && nm.indexOf(word) >= 0;
+  }
+
+  /* ---------- 1. AI：分類で絞れないときのフォールバック ---------- */
+  function b30CatFallbackAnswer(q, word) {
+    var code = "";
+    try { code = b25ParseAiStore(q); } catch (e) {}
+    if (!code) { try { var s0 = b11Sel(); if (s0 && s0.type === "store") code = s0.code; } catch (e) {} }
+    if (!code) code = state.store || "";
+    if (!code) return null;
+    var pick = null, key = "";
+    try { pick = b17RankPick(state.from, state.to); key = pick.key; } catch (e) {}
+    if (!key) return null;
+    if (pick && !pick.exact) { try { key = b26BestFitKey(pick); } catch (e) {} }
+    if (!key) return null;
+    var rows = [];
+    try { rows = b11TopRows({ type: "store", code: code }, key, 50); } catch (e) { rows = []; }
+    var mode = "name";
+    var filtered = rows.filter(function (r) { return b30NameHit(r.sku, word); });
+    if (!filtered.length) {
+      var agg = [];
+      try { agg = b11TopRows({ type: "brand", brand: code.slice(0, 2) }, key, 1000); } catch (e) { agg = []; }
+      filtered = agg.filter(function (r) { return b30MatchCat(b30RowCat(r.sku), word); });
+      mode = "brand";
+      if (!filtered.length) {
+        filtered = agg.filter(function (r) { return b30NameHit(r.sku, word); });
+        mode = "brandname";
+      }
+    }
+    if (!filtered.length) return null;
+    var cnt = 5;
+    try { cnt = b25ParseAiCount(q); } catch (e) {}
+    var m10 = /(?:TOP|トップ)\s*(\d+)/i.exec(q);
+    if (m10) cnt = parseInt(m10[1], 10);
+    if (!(cnt > 0)) cnt = 5;
+    var top = filtered.slice(0, cnt);
+    var bname = "";
+    try { bname = brandOf(code.slice(0, 2) + "00"); } catch (e) {}
+    var head, lead;
+    if (mode === "name") {
+      head = b12eHead(displayName(code) + "（" + code + "）・" + word + "の売れ筋");
+      lead = displayName(code) + "の売れ筋から、品名に「" + word + "」を含む" + top.length + "品を出します。";
+    } else {
+      head = b12eHead(displayName(code) + "（" + code + "）・" + word + "の候補（" + (bname || "ブランド") + "全店）");
+      lead = displayName(code) + "の売れ筋の上位には" + word + "が入っていないため、" + (bname || "同じブランド") + "全店の売れ筋から" + word + "の候補" + top.length + "品を出します（点数・金額は全店の合計です）。";
+    }
+    var lines = top.map(function (r, i) {
+      return (i + 1) + ". " + b12eNameHtml(r.sku) + " " + num(r.qty) + "点・" + fmtYen(r.amount);
+    });
+    var body = head + '<p style="margin-top:8px"><strong>' + lead + "</strong></p>" +
+      "<p>" + lines.join("<br>") + "</p>" +
+      "<p>売場の置き方：いちばん売れている " + b12eNameHtml(top[0].sku) + " を入口側・レジ前の目立つ場所に出し、同じ分類の品を近くにまとめると見比べやすくなります。</p>" +
+      '<p class="note">※在庫は12月15日から使えます。理由には在庫を使っていません。</p>';
+    return { body: body, src: aiSourceLine("明細データ", jpDate(state.from) + "〜" + jpDate(state.to) + "（画面の期間）", code) };
+  }
+  var __b30AiPrev = b10AiFree;
+  b10AiFree = function () {
+    var inp = document.getElementById("aiFree"), box = document.getElementById("aiFreeOut");
+    if (inp && box) {
+      var q = (inp.value || "").trim();
+      var word = q ? b30CatWord(q) : null;
+      var intent = !!q && /(売れ筋|TOP|トップ|前に出|売場|アドバイス|おすすめ|ランキング|人気|陳列)/.test(q);
+      if (q && word && intent) {
+        var b29ok = false;
+        try { var a29 = b29AiCatAnswer(q); b29ok = !!(a29 && a29.body); } catch (e) {}
+        if (!b29ok) {
+          var a = null;
+          try { a = b30CatFallbackAnswer(q, word); } catch (e) { a = null; }
+          if (a) { box.innerHTML = a.body + '<p class="basis" style="margin-top:8px">' + esc(a.src) + "</p>"; return; }
+        }
+      }
+    }
+    return __b30AiPrev();
+  };
+
+  /* ---------- 3. 終了日の範囲外入力：注意の表示と入力欄の戻し ---------- */
+  var B30_TYPED = {};
+  function b30RecordTyped(ev) {
+    var id = ev.target && ev.target.id;
+    if ((id === "dateFrom" || id === "dateTo") && ev.target.value) B30_TYPED[id] = ev.target.value;
+  }
+  document.addEventListener("input", b30RecordTyped, true);
+  document.addEventListener("keyup", b30RecordTyped, true);
+  document.addEventListener("keydown", function (ev) {
+    var id = ev.target && ev.target.id;
+    if (ev.key === "Enter" && (id === "dateFrom" || id === "dateTo")) {
+      ev.preventDefault();
+      try { ev.target.blur(); } catch (e) {}
+    }
+  }, true);
+  function b30DateFix() {
+    var to = document.getElementById("dateTo");
+    if (!to) return;
+    var L = "";
+    try { L = b12gLatest(); } catch (e) {}
+    if (!L) return;
+    var typed = B30_TYPED.dateTo;
+    var clamped = false;
+    if (to.value && to.value > L) { try { to.value = L; } catch (e) {} clamped = true; }
+    if (typed && typed > L && state.to && state.to <= L) clamped = true;
+    if (state.to && state.to < L) { clamped = false; if (typed) delete B30_TYPED.dateTo; }
+    if (typed && typed <= L) delete B30_TYPED.dateTo;
+    var note = document.getElementById("b30DateNote");
+    if (clamped) {
+      if (!note) {
+        note = document.createElement("div");
+        note.id = "b30DateNote";
+        note.className = "b30-datenote";
+        var pb = document.querySelector(".periodbar");
+        if (pb && pb.parentNode) pb.parentNode.insertBefore(note, pb.nextSibling);
+      }
+      if (note) {
+        note.textContent = "明細は" + b12gMd(L) + "までのため、" + b12gMd(L) + "までの数字を表示しています";
+        note.style.display = "";
+      }
+      var old = document.getElementById("b12gNote");
+      if (old) old.style.display = "none";
+    } else if (note) {
+      note.style.display = "none";
+    }
+  }
+
+  /* ---------- 2. 未分類の表示（注記・行・アイテム別） ---------- */
+  function b30NoteFix() {
+    var content = document.getElementById("content");
+    if (!content) return;
+    var ps = content.querySelectorAll("p.note");
+    for (var i = 0; i < ps.length; i++) {
+      var pn = ps[i];
+      if ((pn.textContent || "").indexOf("中分類の内訳：") === 0) {
+        var walker = document.createTreeWalker(pn, NodeFilter.SHOW_TEXT);
+        var nd;
+        while ((nd = walker.nextNode())) {
+          if (nd.nodeValue && nd.nodeValue.indexOf("空欄") >= 0) nd.nodeValue = nd.nodeValue.replace(/空欄/g, "未分類");
+        }
+      }
+    }
+    var trs = content.querySelectorAll('tr[data-b12e-cat="未分類"]');
+    for (var j = 0; j < trs.length; j++) {
+      var tr = trs[j];
+      if (tr.querySelector(".b12e-catname")) continue;
+      var btn = tr.querySelector("[data-b11sku]");
+      if (!btn || !btn.parentNode) continue;
+      var sp = document.createElement("span");
+      sp.className = "note b12e-catname";
+      sp.textContent = "（未分類）";
+      btn.parentNode.insertBefore(sp, btn.nextSibling);
+    }
+    var card = document.getElementById("b12gItemCard");
+    if (card) {
+      var rows = card.querySelectorAll("tbody tr");
+      for (var k = 0; k < rows.length; k++) {
+        var r2 = rows[k];
+        if (r2.querySelector(".b12-catmini")) continue;
+        var b2 = r2.querySelector("[data-b11sku]");
+        if (!b2) continue;
+        if (b30RowCat(b2.getAttribute("data-b11sku"))) continue;
+        var host = b2.parentNode;
+        if (!host) continue;
+        host.appendChild(document.createElement("br"));
+        var msp = document.createElement("span");
+        msp.className = "b12-catmini";
+        msp.textContent = "未分類";
+        host.appendChild(msp);
+      }
+    }
+  }
+
+  /* ---------- 後処理の束ね（B29の後処理の後ろで実行） ---------- */
+  function b30Tidy() {
+    try { b30NoteFix(); } catch (e) {}
+    try { b30DateFix(); } catch (e) {}
+  }
+  var __b30TidyOrig = b29Tidy;
+  var __b30LastSched = 0;
+  b29Tidy = function () {
+    __b30TidyOrig();
+    b30Tidy();
+    var now = Date.now();
+    if (now - __b30LastSched > 1500) {
+      __b30LastSched = now;
+      [450, 1150, 2150].forEach(function (ms) { setTimeout(b30Tidy, ms); });
+    }
+  };
+  document.addEventListener("click", function (ev) {
+    try {
+      if (ev.target && ev.target.closest && (ev.target.closest("#content") || ev.target.closest(".periodbar"))) setTimeout(b30Tidy, 90);
+    } catch (e) {}
+  }, true);
+
+  /* ---------- 4. 月次データの買上客数に数え方の一言 ---------- */
+  document.addEventListener("click", function (ev) {
+    var t = ev.target;
+    if (!t || typeof t.getAttribute !== "function") return;
+    var which = t.getAttribute("data-b28monthly");
+    if (!which) return;
+    var box = document.getElementById("b28MonthlyOut" + which);
+    if (!box) return;
+    try {
+      var ths = box.querySelectorAll("thead th");
+      var monCol = -1;
+      for (var i = 1; i < ths.length; i++) if ((ths[i].textContent || "").indexOf("月次") >= 0) monCol = i;
+      if (monCol < 0) return;
+      var trs2 = box.querySelectorAll("tbody tr");
+      for (var r = 0; r < trs2.length; r++) {
+        var tds = trs2[r].querySelectorAll("td");
+        if (!tds.length || (tds[0].textContent || "").indexOf("買上客数") < 0) continue;
+        var cell = tds[monCol];
+        if (cell && /人/.test(cell.textContent || "") && cell.textContent.indexOf("伝票数ベース") < 0) {
+          var sp2 = document.createElement("span");
+          sp2.className = "note";
+          sp2.textContent = "（伝票数ベース）";
+          cell.appendChild(sp2);
+        }
+        var hasChecking = false;
+        for (var d = 0; d < tds.length; d++) if ((tds[d].textContent || "").trim() === "確認中") hasChecking = true;
+        if (hasChecking) {
+          var n29 = box.querySelector(".b29-cust-note");
+          if (n29) {
+            if (n29.textContent.indexOf("伝票数ベース") < 0) n29.textContent += "月次側の買上客数は伝票数ベースです。";
+          } else if (!box.querySelector(".b30-cust-note")) {
+            var p = document.createElement("p");
+            p.className = "note b30-cust-note";
+            p.textContent = "買上客数：月次側は伝票数ベース（月の合計を日数で割った1日平均）です。明細側は伝票の数え方が月次とそろっていないため「確認中」にしています。";
+            box.appendChild(p);
+          }
+        }
+      }
+    } catch (e) {}
+  });
 
   /* ---------- 初期化 ---------- */
   B21.f = b21ParseParams(location.hash);
