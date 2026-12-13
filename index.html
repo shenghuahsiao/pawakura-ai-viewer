@@ -646,7 +646,7 @@
     <main class="content" id="content" aria-live="polite"><div class="card b12-skel" aria-hidden="true"><h2>読み込み中</h2><div class="b11-nums"><div class="b11-num"><div class="k">期間の売上</div><div class="v">…</div></div><div class="b11-num"><div class="k">前の期間との差</div><div class="v">…</div></div><div class="b11-num"><div class="k">客数</div><div class="v">…</div></div></div><div class="skbar"></div><div class="skbar" style="width:72%"></div><p class="note">まず画面の枠を出し、数字が入っても形が組み直されないようにしています。</p></div></main>
 
     <footer class="build">
-      <div>ビルド番号 B-20261213-04a・公開 12月13日 10:07</div>
+      <div>ビルド番号 B-20261213-04a2・公開 12月13日 10:54</div>
       <div id="dataLine">データ更新：<span id="dataStamp">読み込み中</span>・データ最新日 12月12日（明細） <span class="note">（データ側の更新時刻です。ビルド番号とは別に表示しています）</span></div>
       <details class="chk"><summary>自動点検の結果（タップで開く）</summary><div id="autoCheckLine">自動点検：条件付き合格（データ最新日：明細 12/10（1日前）＝条件付き合格／月次 2026年11月（11日前）・日次 12/2（9日前）・発注 11/25（16日前）＝最新でない／店舗コードの重複 0件＝合格／粗利率の表示 0件＝合格／中分類の空欄の割合は自動点検の結果を表示／客単価の差 LE0053 ¥6,812＝条件付き合格）</div></details>
     </footer>
@@ -1542,9 +1542,9 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
     var dailyDec = { "CT0005":[7800,2], "RU0018":[4200,1], "LE0050":[900,1], "LE0031":[500,1] };
     var daySet = {}; DATA.detail.days.forEach(function(d){ daySet[d] = 1; });
     var inRange = DATA.detail.days.some(function(d){ return d >= state.from && d <= state.to; }) || (typeof B07 !== "undefined" && B07.detailDays.some(function(d){ return d >= state.from && d <= state.to; }));
-    out += '<div class="card"><h2>日別実績（' + jpDate(state.from) + "〜" + jpDate(state.to) + '・明細）</h2><p class="sub">出典：明細データ（税込）／明細の収録は2026年11月24日〜12月10日です' + (inRange ? "" : "／選んだ期間に明細は含まれていません（明細はこの日まで）") + '</p>';
+    out += '<div class="card"><h2>日別実績（' + jpDate(state.from) + "〜" + jpDate(state.to) + '・明細）</h2><p class="sub">出典：明細データ（税込）／明細の収録は' + jpDate(DATA.detail.days[0]) + "〜" + jpDate(DATA.detail.days[DATA.detail.days.length - 1]) + 'です' + (inRange ? "" : "／選んだ期間に明細は含まれていません（明細はこの日まで）") + '</p>';
     if(!inRange){
-      out += emptyBox("選んだ期間の明細はまだありません（明細は2026年11月24日〜12月10日分のみ）");
+      out += emptyBox("選んだ期間の明細はまだありません（明細は" + jpDate(DATA.detail.days[0]) + "〜" + jpDate(DATA.detail.days[DATA.detail.days.length - 1]) + "分のみ）");
     } else {
       var dayCount = 0, curD = parseD(state.from), endD = parseD(state.to);
       while(curD <= endD){ dayCount++; curD.setDate(curD.getDate() + 1); }
@@ -1577,7 +1577,7 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
         cur2.setDate(cur2.getDate() + 1); guard2++;
       }
       out += '</tbody></table></div>';
-      out += '<p class="note">日ごとの金額は格納POSデータの店舗別日別集計（2026年11月24日〜12月10日）から出しています。この店の明細が無い日（0円・0件の日）は「未取込」として扱い、金額は出しません。取込はあるのに店舗別の金額がまだ無い日は「取込あり・店舗別金額は準備中」と表示しています。</p>';
+      out += '<p class="note">日ごとの金額は格納POSデータの店舗別日別集計（' + jpDate(DATA.detail.days[0]) + "〜" + jpDate(DATA.detail.days[DATA.detail.days.length - 1]) + '）から出しています。この店の明細が無い日（0円・0件の日）は「未取込」として扱い、金額は出しません。取込はあるのに店舗別の金額がまだ無い日は「取込あり・店舗別金額は準備中」と表示しています。</p>';
       out += '<p class="note">「未取込」の見分け：この店の明細が無い日は「未取込」、明細の収録期間の外の日は「取込なし」と出しています（休業日の正本が無いため、未取込の日が休業日かどうかは断定しません）。</p>';
     }
     out += '</div>';
@@ -8367,6 +8367,304 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
       if (card) { var tmp = document.createElement("div"); tmp.innerHTML = b12gItemCardHtml(); card.replaceWith(tmp.firstChild); }
     }
   });
+
+
+  /* ================= B-20261213-04a2 （便B-12h） =================
+     GENDY 10:30実測で残った5点の修正。
+     1) ランキングの行を期間バーの期間にそろえる。用意済み期間（先月／前週／
+        今週／全期間）の境目で区切れる範囲は、期間どうしの差し引きでその範囲
+        ちょうどの行を作る（例：12/1〜12/12＝全期間−先月）。「前週」は集計の
+        単位である月〜日の週に戻し、見出し・合計・行・AIを同じ期間にそろえる
+        （直近7日の行は週単位の集計からは作れないため）。
+     2) AIの答えの根拠に出る「データ最新日」の固定文言を、実際の最新日に
+        そろえる（日別実績カード側は元の文面自体を最新日から組み立てる）。
+     3) 期間比較の日付欄は、打っている途中の値では反映せず、入力が終わって
+        （フォーカスが外れて）から反映する。おかしい日付はエラーにせず、
+        最新日側に合わせて直す（従来の直し方と同じ）。
+     4) 分類タブで絞ったあとの件数表示（画像の案内・中分類の空欄の案内）を、
+        絞ったあとの行から数え直す。
+     5) AIのQ2（全店の売れ筋）は、ランキングと同じ除外をしたうえで点数順に
+        並べ、品番と商品名で出す（分類名だけの行を出さない）。 */
+  var B12H_BUILD = "B-20261213-04a2";
+  var B12H_CHANGES = [
+    "ランキングの商品の行が、期間バーで選んだ期間と合うようになりました（前週は月〜日の週でそろえました）",
+    "AIの答えの根拠に出る「データ最新日」が、実際の最新日と合うようになりました",
+    "期間比較の日付は、入力が終わってから反映するようになりました（打っている途中で画面が動きません）",
+    "分類で絞ったときの件数表示が、絞ったあとの品数と合うようになりました",
+    "AIの「来週前に出す商品」は、点数順に、品番と商品名で出すようになりました"
+  ];
+  try { B12G_BUILD = B12H_BUILD; } catch (e) {}
+  try { B12E_BUILD = B12H_BUILD; B12E_CHANGES = B12H_CHANGES; } catch (e) {}
+
+  /* ---------- 1) 期間ちょうどの行を作る ---------- */
+  function b12hDays() { return (typeof DATA !== "undefined" && DATA.detail && DATA.detail.days) || []; }
+  function b12hBucketSets() {
+    var days = b12hDays();
+    var ranges = b12fBucketRanges();
+    var sets = { all: days.slice() };
+    Object.keys(ranges).forEach(function (k) {
+      sets[k] = days.filter(function (d) { return d >= ranges[k][0] && d <= ranges[k][1]; });
+    });
+    return sets;
+  }
+  /* 用意済み期間の境目で明細の日を区切った小さい単位（原子）。
+     先頭4つは集計から差し引きで値を出せる。5つ目は用意済み期間のどれにも
+     入らない日（あれば）で、その日を含む範囲はちょうどには作れない。 */
+  function b12hAtoms() {
+    var sets = b12hBucketSets();
+    var M = {}, W = {}, T = {};
+    (sets.lastmonth || []).forEach(function (d) { M[d] = 1; });
+    (sets.lastweek || []).forEach(function (d) { W[d] = 1; });
+    (sets.thisweek || []).forEach(function (d) { T[d] = 1; });
+    var a1 = [], a2 = [], a3 = [], a4 = [], a5 = [];
+    b12hDays().forEach(function (d) {
+      if (T[d]) a4.push(d);
+      else if (M[d] && W[d]) a2.push(d);
+      else if (M[d]) a1.push(d);
+      else if (W[d]) a3.push(d);
+      else a5.push(d);
+    });
+    return [a1, a2, a3, a4, a5];
+  }
+  /* 原子ごとの値：a4＝今週、a2＝先月＋前週−全期間＋今週、a1＝先月−a2、a3＝前週−a2 */
+  function b12hAtomMaps(mM, mW, mT, mA) {
+    var skus = {};
+    [mM, mW, mT, mA].forEach(function (m) { Object.keys(m || {}).forEach(function (s) { skus[s] = 1; }); });
+    var out = [{}, {}, {}, {}];
+    Object.keys(skus).forEach(function (s) {
+      var g = function (m) { return (m && m[s]) || { qty: 0, amount: 0 }; };
+      var v4 = { qty: g(mT).qty, amount: g(mT).amount };
+      var v2 = { qty: g(mM).qty + g(mW).qty - g(mA).qty + g(mT).qty, amount: g(mM).amount + g(mW).amount - g(mA).amount + g(mT).amount };
+      var v1 = { qty: g(mM).qty - v2.qty, amount: g(mM).amount - v2.amount };
+      var v3 = { qty: g(mW).qty - v2.qty, amount: g(mW).amount - v2.amount };
+      out[0][s] = v1; out[1][s] = v2; out[2][s] = v3; out[3][s] = v4;
+    });
+    return out;
+  }
+  function b12hAggSpp(list) {
+    var m = {};
+    (list || []).forEach(function (r) { m[r[0]] = { qty: r[1], amount: r[2] }; });
+    return m;
+  }
+  function b12hAggPbp(list) {
+    var m = {};
+    (list || []).forEach(function (r) { m[r[0]] = { qty: r[3], amount: r[4], row: r }; });
+    return m;
+  }
+  function b12hBuildSynth(skey, use) {
+    var bd = b11Data();
+    var spp = bd.storePeriodProducts || (bd.storePeriodProducts = {});
+    var codes = {};
+    ["lastmonth", "lastweek", "thisweek", "all"].forEach(function (k) {
+      Object.keys(spp[k] || {}).forEach(function (c) { codes[c] = 1; });
+    });
+    var out = {};
+    Object.keys(codes).forEach(function (code) {
+      var maps = b12hAtomMaps(b12hAggSpp((spp.lastmonth || {})[code]), b12hAggSpp((spp.lastweek || {})[code]), b12hAggSpp((spp.thisweek || {})[code]), b12hAggSpp((spp.all || {})[code]));
+      var seen = {};
+      use.forEach(function (a) { Object.keys(maps[a]).forEach(function (s) { seen[s] = 1; }); });
+      var rows = [];
+      Object.keys(seen).forEach(function (s) {
+        var q = 0, amt = 0;
+        use.forEach(function (a) { var v = maps[a][s]; if (v) { q += v.qty; amt += v.amount; } });
+        if (q > 0 && amt > 0) rows.push([s, q, amt]);
+      });
+      rows.sort(function (x, y) { return y[1] - x[1] || y[2] - x[2]; });
+      if (rows.length) out[code] = rows.slice(0, 80);
+    });
+    spp[skey] = out;
+    var pbp = (DATA.detail.productsByPeriod || (DATA.detail.productsByPeriod = {}));
+    var pm = b12hAtomMaps(b12hAggPbp(pbp.lastmonth), b12hAggPbp(pbp.lastweek), b12hAggPbp(pbp.thisweek), b12hAggPbp(pbp.all));
+    var seenP = {};
+    use.forEach(function (a) { Object.keys(pm[a]).forEach(function (s) { seenP[s] = 1; }); });
+    var prows = [];
+    Object.keys(seenP).forEach(function (s) {
+      var q = 0, amt = 0;
+      use.forEach(function (a) { var v = pm[a][s]; if (v) { q += v.qty; amt += v.amount; } });
+      if (q <= 0 || amt <= 0) return;
+      var rep = null;
+      ["thisweek", "lastweek", "lastmonth", "all"].forEach(function (k) {
+        if (rep) return;
+        var mm = b12hAggPbp(pbp[k]);
+        if (mm[s]) rep = mm[s].row;
+      });
+      if (rep) prows.push([s, rep[1], rep[2], q, amt, rep[5], rep[6]]);
+    });
+    prows.sort(function (x, y) { return y[3] - x[3] || y[4] - x[4]; });
+    pbp[skey] = prows.slice(0, 300);
+  }
+  var b12hSynthDone = {};
+  function b12hEnsureKey(from, to) {
+    var days = b12hDays();
+    if (!from || !to || !days.length) return null;
+    var want = days.filter(function (d) { return d >= from && d <= to; });
+    if (!want.length) return null;
+    var sets = b12hBucketSets();
+    var keys = ["lastmonth", "lastweek", "thisweek", "all"];
+    for (var i = 0; i < keys.length; i++) if (b12eSameDays(want, sets[keys[i]])) return keys[i];
+    var atoms = b12hAtoms();
+    var wset = {};
+    want.forEach(function (d) { wset[d] = 1; });
+    var use = [];
+    for (var a = 0; a < atoms.length; a++) {
+      var at = atoms[a];
+      if (!at.length) continue;
+      var inside = 0;
+      at.forEach(function (d) { if (wset[d]) inside++; });
+      if (inside === at.length) use.push(a);
+      else if (inside > 0) return null;
+    }
+    if (!use.length || use.some(function (a) { return a >= 4; })) return null;
+    var skey = "b12h_" + from + "_" + to;
+    if (!b12hSynthDone[skey]) {
+      try { b12hBuildSynth(skey, use); } catch (e) { return null; }
+      b12hSynthDone[skey] = 1;
+    }
+    try { B12E_BUCKET_RANGES[skey] = [from, to]; } catch (e) {}
+    return skey;
+  }
+  var __b12hOrigPeriodKey = productPeriodKey;
+  productPeriodKey = function () {
+    try { var k = b12hEnsureKey(state.from, state.to); if (k) return k; } catch (e) {}
+    return __b12hOrigPeriodKey();
+  };
+  var __b12hOrigRankPick = b17RankPick;
+  b17RankPick = function (from, to) {
+    try { var k2 = b12hEnsureKey(from, to); if (k2) return { key: k2, exact: true }; } catch (e) {}
+    return __b12hOrigRankPick(from, to);
+  };
+  /* 「前週」は集計の単位（月〜日）に戻し、「全期間」の範囲も実際の明細にそろえる */
+  try {
+    var b12hD0 = b12hDays();
+    if (b12hD0.length) {
+      B12E_BUCKET_RANGES.all = [b12hD0[0], b12hD0[b12hD0.length - 1]];
+      var b12hBR = b12fBucketRanges();
+      PRESETS.all = { label: "全期間", from: b12hD0[0], to: b12hD0[b12hD0.length - 1] };
+      PRESETS.lastweek = { label: "前週（月〜日）", from: b12hBR.lastweek[0], to: b12hBR.lastweek[1] };
+      if (PROD_PERIODS.all) PROD_PERIODS.all.heading = "明細全期間 " + jpDate(b12hD0[0]) + "〜" + jpDate(b12hD0[b12hD0.length - 1]);
+    }
+  } catch (e) {}
+
+  /* ---------- 2) AIの根拠の「データ最新日」を実際の最新日にそろえる ---------- */
+  function b12hFixDatesIn(text) {
+    if (text == null) return text;
+    return String(text).replace(/データ最新日[：:]\s*\d{4}年\d{1,2}月\d{1,2}日（明細）/g, "データ最新日：" + jpDate(b12gLatest()) + "（明細）");
+  }
+  function b12hFixResult(res) {
+    if (!res) return res;
+    if (typeof res === "string") return b12hFixDatesIn(res);
+    if (res.body) res.body = b12hFixDatesIn(res.body);
+    if (res.src) res.src = b12hFixDatesIn(res.src);
+    return res;
+  }
+
+  /* ---------- 5) AIのQ2：除外＋点数順＋品番・商品名 ---------- */
+  function b12hQ2Label(sku) {
+    var lab = "";
+    try { lab = b12gItemLabel(sku); } catch (e) { lab = sku; }
+    if (!lab) lab = sku;
+    if (lab.indexOf(sku) < 0) lab = sku + " " + lab;
+    return lab;
+  }
+  function b12hAiQ2(code) {
+    var from = state.from, to = state.to;
+    var pick = b17RankPick(from, to);
+    var per = jpDate(from) + "〜" + jpDate(to) + "（画面の期間）";
+    var all = ((DATA.detail.productsByPeriod || {})[pick.key] || []).filter(function (r) { return !r[6]; }).slice();
+    all.sort(function (a, b) { return b[3] - a[3] || b[4] - a[4]; });
+    all = all.slice(0, 5);
+    var own = [];
+    try { own = b11TopRows({ type: "store", code: code }, pick.key, 3); } catch (e) {}
+    var body = "<p>対象期間：" + per + "</p>";
+    if (all.length) body += "<p>全店の売れ筋は " + all.map(function (r, i) { return (i + 1) + "位 " + esc(b12hQ2Label(r[0])) + "（" + num(r[3]) + "点・" + fmtYen(r[4]) + "）"; }).join("、") + " です。来週前に店頭へ出す候補として、この中から自店に無いものを先に確認してください。</p>";
+    if (own.length) body += "<p>自店の上位は " + own.map(function (r, i) { return (i + 1) + "位 " + esc(b12gItemLabel(r.sku)) + "（" + num(r.qty) + "点・" + fmtYen(r.amount) + "）"; }).join("、") + " で、全店の上位と重なる商品は自店でも動いています。在庫数は在庫データが未取込のため、この画面では出せません。</p>";
+    return { body: body, src: aiSourceLine("明細データ（税込）", per, code) };
+  }
+  var __b12hOrigAiAnswer = aiAnswer;
+  aiAnswer = function (code, q) {
+    if (q === 2 || q === "2") {
+      try { var r2 = b12hAiQ2(code); if (r2) return b12hFixResult(r2); } catch (e) {}
+    }
+    return b12hFixResult(__b12hOrigAiAnswer(code, q));
+  };
+  var __b12hOrigAiFree = b10AiFree;
+  b10AiFree = function () {
+    __b12hOrigAiFree();
+    try {
+      var box = document.getElementById("aiFreeOut");
+      if (box && box.innerHTML) box.innerHTML = b12hFixDatesIn(box.innerHTML);
+    } catch (e) {}
+  };
+
+  /* ---------- 3) 期間比較の日付欄：入力が終わってから反映 ---------- */
+  var B12H_CMP_IDS = ["cmpAF", "cmpAT", "cmpBF", "cmpBT", "b11CAFrom", "b11CATo", "b11CBFrom", "b11CBTo"];
+  window.addEventListener("change", function (ev) {
+    if (ev.target && B12H_CMP_IDS.indexOf(ev.target.id) >= 0) ev.stopPropagation();
+  }, true);
+  window.addEventListener("focusout", function (ev) {
+    if (!ev.target || B12H_CMP_IDS.indexOf(ev.target.id) < 0) return;
+    ev.stopPropagation();
+    setTimeout(b12hCmpApplyFromDom, 0);
+  }, true);
+  function b12hCmpApplyFromDom() {
+    var ae = document.activeElement;
+    if (ae && B12H_CMP_IDS.indexOf(ae.id) >= 0) return;
+    var changed = false;
+    [["cmpAF", "cmpAT", "af", "at"], ["cmpBF", "cmpBT", "bf", "bt"], ["b11CAFrom", "b11CATo", "af", "at"], ["b11CBFrom", "b11CBTo", "bf", "bt"]].forEach(function (cfg) {
+      var ea = document.getElementById(cfg[0]), eb = document.getElementById(cfg[1]);
+      if (!ea || !eb || !ea.value || !eb.value) return;
+      var n = b12gNormalizePair(ea.value, eb.value);
+      if (ea.value !== n.from) ea.value = n.from;
+      if (eb.value !== n.to) eb.value = n.to;
+      if (CMP[cfg[2]] !== n.from || CMP[cfg[3]] !== n.to) { CMP[cfg[2]] = n.from; CMP[cfg[3]] = n.to; changed = true; }
+      if (n.notes.length) window.__b12gPendingNote = b12gNoteHtml(n.notes, n.from, n.to);
+    });
+    if (changed) {
+      window.__b11CmpCustom = 1;
+      try { history.replaceState(null, "", buildHash(state)); } catch (e) {}
+      render();
+      try { b12gShowNote(); } catch (e) {}
+    }
+  }
+
+  /* ---------- 4) 分類タブ：件数を絞ったあとの行から数え直す ---------- */
+  document.addEventListener("click", function (ev) {
+    var t = ev.target;
+    if (!t || !t.getAttribute) return;
+    var cat = t.getAttribute("data-b12e-cat-tab");
+    if (cat === null || cat === undefined || !cat) return;
+    var card = t.closest ? t.closest(".card") : null;
+    if (!card) return;
+    var tbody = card.querySelector("tbody");
+    if (!tbody) return;
+    var rows = Array.prototype.slice.call(tbody.querySelectorAll("tr")).filter(function (tr) { return !!tr.querySelector("[data-b11sku]"); });
+    var shown = rows.length;
+    var withImg = rows.filter(function (tr) { return !!tr.querySelector("img"); }).length;
+    var total = shown;
+    try {
+      var idata = b12gItemRows();
+      if (idata && idata.rows) total = idata.rows.filter(function (r) { return (r.cat || "分類なし") === cat; }).length;
+    } catch (e) {}
+    card.querySelectorAll("p").forEach(function (p) {
+      if (p.textContent.indexOf("画像：表示中の") >= 0) {
+        p.textContent = "画像：表示中の" + shown + "品中 " + withImg + "品に画像があります（用意があるのは全" + total + "品）。画像が無い品は灰色の枠に品番だけを出しています。";
+      }
+    });
+    var blankEl = card.querySelector(".b15-catblank");
+    if (blankEl) {
+      var blank = 0;
+      rows.forEach(function (tr) {
+        var b = tr.querySelector("[data-b11sku]");
+        var sku = b ? b.getAttribute("data-b11sku") : "";
+        if (sku && !b10FormalCat(sku) && !b10EstCat(sku)) blank++;
+      });
+      if (!shown || !blank) blankEl.remove();
+      else {
+        var pct = Math.round(blank / shown * 100);
+        blankEl.textContent = "中分類が入っていない品が" + pct + "%あります（表示中の" + shown + "品中" + blank + "品です。中分類そのものをそろえる作業は、データの便で進めています）";
+      }
+    }
+  }, true);
 
  var started = false;
   window.__startApp = function(){
