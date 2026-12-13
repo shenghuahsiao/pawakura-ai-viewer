@@ -646,7 +646,7 @@
     <main class="content" id="content" aria-live="polite"><div class="card b12-skel" aria-hidden="true"><h2>読み込み中</h2><div class="b11-nums"><div class="b11-num"><div class="k">期間の売上</div><div class="v">…</div></div><div class="b11-num"><div class="k">前の期間との差</div><div class="v">…</div></div><div class="b11-num"><div class="k">客数</div><div class="v">…</div></div></div><div class="skbar"></div><div class="skbar" style="width:72%"></div><p class="note">まず画面の枠を出し、数字が入っても形が組み直されないようにしています。</p></div></main>
 
     <footer class="build">
-      <div>ビルド番号 B-20261213-04a14・公開 12月13日 16:15</div>
+      <div>ビルド番号 B-20261213-04a15・公開 12月13日 17:45</div>
       <div id="dataLine">データ更新：<span id="dataStamp">読み込み中</span>・データ最新日 12月12日（明細） <span class="note">（データ側の更新時刻です。ビルド番号とは別に表示しています）</span></div>
       <details class="chk"><summary>自動点検の結果（タップで開く）</summary><div id="autoCheckLine">自動点検：条件付き合格（データ最新日：明細 12/10（1日前）＝条件付き合格／月次 2026年11月（11日前）・日次 12/2（9日前）・発注 11/25（16日前）＝最新でない／店舗コードの重複 0件＝合格／粗利率の表示 0件＝合格／中分類の空欄の割合は自動点検の結果を表示／客単価の差 LE0053 ¥6,812＝条件付き合格）</div></details>
     </footer>
@@ -11403,6 +11403,474 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
       }
     } catch (e) {}
   });
+
+  /* ================= B-20261213-04a15 (B31): AIの分類を定型より先に判定／絞り込みにピアス・イヤリング／期間比較でURLの期間Aを優先／今月→先月同日数と月次日割り／AIの根拠1行 ================= */
+  B12G_BUILD = "B-20261213-04a15"; B12E_BUILD = "B-20261213-04a15"; B21_BUILD = "B-20261213-04a15";
+  B21_CHANGES = [
+    "AIに聞くで「ピアスは？」のように分類を聞くと、定型の答えより先にその分類で絞って答えるようにしました",
+    "売れ筋とアイテム別の絞り込みに、ピアスとイヤリングを足しました（その期間に無いときは0品と出ます）",
+    "期間比較のリンク（日付入り）を開いたとき、期間Aがリンクの日付になるようにしました",
+    "期間比較で「今月」を選ぶと、比べる相手に先月の同じ日数が入り、明細がない月は月次データの日割りで比べるようにしました",
+    "AIの答えの下に、使ったデータ（店・期間・カテゴリ・明細の最新日）の根拠を1行出すようにしました"
+  ];
+  try { B12G_CHANGES = B21_CHANGES; B12E_CHANGES = B21_CHANGES; } catch (e) {}
+
+  var B31 = { rankWord: null, itemWord: null };
+  var B31_WORDS = ["ピアス", "イヤリング"];
+  function b31Md(ds) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(ds || ""));
+    return m ? Number(m[2]) + "/" + Number(m[3]) : String(ds || "");
+  }
+
+  /* ---------- 5) AIの根拠1行 ---------- */
+  function b31StoreCode(codeOpt) {
+    if (codeOpt) return codeOpt;
+    try {
+      var s = b11Sel();
+      if (s && s.type === "store") return s.code;
+      if (s && s.type === "brand") return s.brand === "ALL" ? "全店" : s.brand + "全店";
+    } catch (e) {}
+    return state.store || "";
+  }
+  function b31BasisText(opts) {
+    var seg = ["使ったデータ：" + (opts.store || "")];
+    if (opts.period !== null && state.from && state.to) seg.push(b31Md(state.from) + "〜" + b31Md(state.to));
+    var cat = "全体";
+    if (opts.word) cat = opts.mode === "failed" ? opts.word + "（分類で絞れず全体で回答）" : opts.word;
+    seg.push("カテゴリ：" + cat);
+    var L = "";
+    try { L = b12gLatest(); } catch (e) {}
+    var s = "根拠：" + seg.join("／") + "（明細" + (L ? b31Md(L) : "") + "まで）";
+    if (opts.preset) s += "／定型回答Q" + opts.preset;
+    return s;
+  }
+  function b31BasisUpsert(box, opts) {
+    if (!box) return;
+    var ex = box.querySelector(".b31-basis");
+    if (ex && !opts.preset) {
+      var mq = /定型回答Q(\d+)/.exec(ex.textContent || "");
+      if (mq) opts.preset = Number(mq[1]);
+    }
+    var txt = b31BasisText(opts);
+    if (ex) { ex.textContent = txt; try { box.appendChild(ex); } catch (e) {} return; }
+    var p = document.createElement("p");
+    p.className = "basis b31-basis";
+    p.style.marginTop = "8px";
+    p.textContent = txt;
+    box.appendChild(p);
+  }
+  /* 定型の答え（Q1〜Q3）にも根拠1行を付ける */
+  var __b31AiAnswerPrev = aiAnswer;
+  aiAnswer = function (code, qn) {
+    var r = __b31AiAnswerPrev(code, qn);
+    try {
+      var n = Number(qn);
+      if (r && typeof r.body === "string" && (n === 1 || n === 2 || n === 3)) {
+        var txt = b31BasisText({ store: b31StoreCode(code || null), word: null, mode: null, preset: n, period: n === 3 ? null : undefined });
+        r = { body: r.body + '<p class="basis b31-basis" style="margin-top:8px">' + esc(txt) + "</p>", src: r.src };
+      }
+    } catch (e) {}
+    return r;
+  };
+
+  /* ---------- 1) AI：定型に当てる前に分類語を判定する ---------- */
+  function b31AiStoreKey(code) {
+    var pick = null, key = "";
+    try { pick = b17RankPick(state.from, state.to); key = pick.key; } catch (e) {}
+    if (!key) return null;
+    if (pick && !pick.exact) { try { var bf = b26BestFitKey(state.from, state.to); if (bf) key = bf; } catch (e) {} }
+    return key;
+  }
+  function b31ResolveStore(q) {
+    var code = null;
+    try { code = b25ParseAiStore(q); } catch (e) {}
+    if (!code) { try { var s = b11Sel(); if (s && s.type === "store") code = s.code; } catch (e) {} }
+    if (!code && state.store && storeByCode(state.store)) code = state.store;
+    return code;
+  }
+  function b31CountOf(q) {
+    var cnt = 0;
+    try { cnt = b25ParseAiCount(q); } catch (e) {}
+    var m10 = /(?:TOP|トップ)\s*(\d+)/i.exec(q);
+    if (m10) cnt = parseInt(m10[1], 10);
+    if (!(cnt > 0)) cnt = 5;
+    return cnt;
+  }
+  function b31CatAnswer(q, word) {
+    var code = b31ResolveStore(q);
+    if (!code) return null;
+    var key = b31AiStoreKey(code);
+    if (!key) return null;
+    var rows = [];
+    try { rows = b11TopRows({ type: "store", code: code }, key, 50) || []; } catch (e) {}
+    if (!rows.length) return null;
+    var filtered = rows.filter(function (r) { return b30MatchCat(b30RowCat(r.sku), word); });
+    if (!filtered.length) return null;
+    var top = filtered.slice(0, b31CountOf(q));
+    var head = b12eHead(displayName(code) + "（" + code + "）・" + word + "の売れ筋");
+    var lines = top.map(function (r, i) {
+      return (i + 1) + ". " + b12eNameHtml(r.sku) + " " + num(r.qty) + "点・" + fmtYen(r.amount);
+    });
+    var body = head + '<p style="margin-top:8px"><strong>' + displayName(code) + "の" + word + "の売れ筋" + top.length + "品です。</strong></p>" +
+      "<p>" + lines.join("<br>") + "</p>" +
+      "<p>売場の置き方：いちばん売れている " + b12eNameHtml(top[0].sku) + " を入口側・レジ前の目立つ場所に出し、同じ分類の品を近くにまとめると見比べやすくなります。</p>" +
+      '<p class="note">※在庫は12月15日から使えます。理由には在庫を使っていません。</p>';
+    return { body: body, src: aiSourceLine("明細データ", jpDate(state.from) + "〜" + jpDate(state.to) + "（画面の期間）", code), code: code };
+  }
+  function b31OverallAnswer(q, word) {
+    var code = b31ResolveStore(q);
+    if (!code) return null;
+    var key = b31AiStoreKey(code);
+    if (!key) return null;
+    var rows = [];
+    try { rows = b11TopRows({ type: "store", code: code }, key, 50) || []; } catch (e) {}
+    if (!rows.length) return null;
+    var top = rows.slice(0, b31CountOf(q));
+    var head = b12eHead(displayName(code) + "（" + code + "）・全体の売れ筋");
+    var lines = top.map(function (r, i) {
+      return (i + 1) + ". " + b12eNameHtml(r.sku) + " " + num(r.qty) + "点・" + fmtYen(r.amount);
+    });
+    var body = head + '<p style="margin-top:8px"><strong>' + esc(word) + "の分類データがまだないため、全体で答えます。</strong></p>" +
+      "<p>" + displayName(code) + "全体の売れ筋は</p>" +
+      "<p>" + lines.join("<br>") + "</p>";
+    return { body: body, src: aiSourceLine("明細データ", jpDate(state.from) + "〜" + jpDate(state.to) + "（画面の期間）", code), code: code };
+  }
+  var __b31AiFreePrev = b10AiFree;
+  b10AiFree = function () {
+    var inp = document.getElementById("aiFree"), box = document.getElementById("aiFreeOut");
+    var q = inp ? (inp.value || "").trim() : "";
+    var word = null, excluded = false, decYoy = false;
+    if (q) {
+      try { word = b30CatWord(q); } catch (e) { word = null; }
+      excluded = /(締切|発注|納品|仕入|手続き|打刻|勤怠|シフト|勤務|休み|返品|不良|人事|採用|異動|レジ|パソコン|ログイン|在庫)/.test(q) || /jinjer/i.test(q);
+      try { decYoy = b20DecYoyIntent(q); } catch (e) {}
+    }
+    if (q && box && word && !excluded && !decYoy) {
+      var a = null;
+      try { a = b31CatAnswer(q, word); } catch (e) { a = null; }
+      if (!a || !a.body) { try { a = b30CatFallbackAnswer(q, word); } catch (e) { a = null; } }
+      if (a && a.body) {
+        box.innerHTML = a.body + '<p class="basis" style="margin-top:8px">' + esc(a.src) + "</p>";
+        b31BasisUpsert(box, { store: b31StoreCode(a.code || null), word: word, mode: "filtered", preset: 0 });
+        return;
+      }
+      var all = null;
+      try { all = b31OverallAnswer(q, word); } catch (e) { all = null; }
+      if (all && all.body) {
+        box.innerHTML = all.body + '<p class="basis" style="margin-top:8px">' + esc(all.src) + "</p>";
+        b31BasisUpsert(box, { store: b31StoreCode(all.code || null), word: word, mode: "failed", preset: 0 });
+        return;
+      }
+      /* 全体の答えも作れないときは従来の経路へ（B29の断り書きが付く場合がある） */
+    }
+    var r = __b31AiFreePrev();
+    try {
+      var box2 = document.getElementById("aiFreeOut");
+      if (box2 && box2.innerHTML) {
+        var txt = box2.textContent || "";
+        var preset = 0;
+        var mm = /用意済みの答え「Q(\d+)：/.exec(txt);
+        if (mm) preset = Number(mm[1]);
+        var w2 = (word && !excluded && !decYoy) ? word : null;
+        var mode = null;
+        if (w2) {
+          if (preset || txt.indexOf("分類データがまだないため") >= 0) mode = "failed";
+          else mode = "filtered";
+        }
+        if (!preset && q && !excluded && !decYoy && mode !== "filtered") {
+          /* 定型の質問文に当たる聞き方（画面期間で組み立てた答えも含む）は、定型回答として根拠に出す */
+          try {
+            var pm = b10AiMatch(q);
+            if (pm && txt.indexOf("その答えは出していません") < 0 && txt.indexOf("用意済みの答えがありません") < 0 && txt.indexOf("用意がありません") < 0) preset = pm.q;
+          } catch (e) {}
+        }
+        b31BasisUpsert(box2, { store: b31StoreCode(null), word: w2, mode: mode, preset: preset });
+      }
+    } catch (e) {}
+    return r;
+  };
+
+  /* ---------- 2) 絞り込みにピアス・イヤリングを足す ---------- */
+  function b31EnsureRankTabs() {
+    if (state.route !== "products") return;
+    var tabs = document.querySelector(".b12e-tabs");
+    if (!tabs) return;
+    B31_WORDS.forEach(function (w) {
+      var exists = false;
+      tabs.querySelectorAll("[data-b12e-cat-tab]").forEach(function (b) {
+        var v = b.getAttribute("data-b12e-cat-tab") || "";
+        if (v && b30MatchCat(v, w)) exists = true;
+      });
+      tabs.querySelectorAll("[data-b31-cat-tab]").forEach(function (b) {
+        if (b.getAttribute("data-b31-cat-tab") === w) exists = true;
+      });
+      if (!exists) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = w;
+        btn.setAttribute("data-b31-cat-tab", w);
+        tabs.appendChild(btn);
+      }
+    });
+    tabs.querySelectorAll("[data-b31-cat-tab]").forEach(function (b) {
+      b.classList.toggle("on", B31.rankWord === b.getAttribute("data-b31-cat-tab"));
+    });
+    if (B31.rankWord) b31ApplyRankFilter();
+  }
+  function b31ApplyRankFilter() {
+    var tabs = document.querySelector(".b12e-tabs");
+    if (!tabs) return;
+    var card = tabs.closest ? tabs.closest(".card") : null;
+    if (!card) return;
+    var w = B31.rankWord;
+    var vis = 0;
+    card.querySelectorAll("tbody tr").forEach(function (tr) {
+      var c = tr.getAttribute("data-b12e-cat") || "";
+      var hit = w ? b30MatchCat(c === "分類なし" ? "" : c, w) : true;
+      tr.style.display = hit ? "" : "none";
+      if (hit) vis++;
+    });
+    var note = card.querySelector(".b31-zero");
+    if (w && vis === 0) {
+      if (!note) {
+        note = document.createElement("p");
+        note.className = "note b31-zero";
+        var wrap = card.querySelector(".tbl-wrap");
+        if (wrap && wrap.parentNode) wrap.parentNode.insertBefore(note, wrap);
+        else card.appendChild(note);
+      }
+      note.textContent = w + "は、この期間は0品です。";
+      note.style.display = "";
+    } else if (note) {
+      note.style.display = "none";
+    }
+  }
+  function b31ItemSelTidy() {
+    if (state.route !== "products") return;
+    var sel = document.getElementById("b12gItemSel");
+    if (!sel) return;
+    B31_WORDS.forEach(function (w) {
+      var exists = false;
+      Array.prototype.forEach.call(sel.options, function (o) {
+        if (o.value === "__b31:" + w) exists = true;
+        else if (o.value && b30MatchCat(o.value, w)) exists = true;
+      });
+      if (!exists) {
+        var o = document.createElement("option");
+        o.value = "__b31:" + w;
+        o.textContent = w;
+        sel.appendChild(o);
+      }
+    });
+    if (B31.itemWord) {
+      if (sel.value !== "__b31:" + B31.itemWord) sel.value = "__b31:" + B31.itemWord;
+      b31ApplyItemFilter();
+    }
+  }
+  function b31ApplyItemFilter() {
+    var card = document.getElementById("b12gItemCard");
+    if (!card) return;
+    var w = B31.itemWord;
+    var vis = 0;
+    card.querySelectorAll("tbody tr").forEach(function (tr) {
+      if (tr.classList.contains("b31-zero-row")) return;
+      var btn = tr.querySelector("[data-b11sku]");
+      var cat = "";
+      if (btn) { try { cat = b30RowCat(btn.getAttribute("data-b11sku")) || ""; } catch (e) {} }
+      var hit = w ? b30MatchCat(cat, w) : true;
+      tr.style.display = hit ? "" : "none";
+      if (hit) vis++;
+    });
+    var zr = card.querySelector(".b31-zero-row");
+    if (w && vis === 0) {
+      if (!zr) {
+        var tb = card.querySelector("tbody");
+        if (tb) {
+          zr = document.createElement("tr");
+          zr.className = "b31-zero-row";
+          var td = document.createElement("td");
+          td.colSpan = 4;
+          td.textContent = w + "は、この期間は0品です。";
+          zr.appendChild(td);
+          tb.appendChild(zr);
+        }
+      }
+      if (zr) zr.style.display = "";
+    } else if (zr) {
+      zr.style.display = "none";
+    }
+  }
+  function b31Tidy() {
+    try { b31EnsureRankTabs(); } catch (e) {}
+    try { b31ItemSelTidy(); } catch (e) {}
+  }
+  var __b31TidyOrig = b29Tidy;
+  var __b31LastSched = 0;
+  b29Tidy = function () {
+    __b31TidyOrig();
+    b31Tidy();
+    var now = Date.now();
+    if (now - __b31LastSched > 1500) {
+      __b31LastSched = now;
+      [450, 1150, 2150].forEach(function (ms) { setTimeout(b31Tidy, ms); });
+    }
+  };
+  document.addEventListener("click", function (ev) {
+    var t = ev.target;
+    if (!t || !t.getAttribute) return;
+    var mine = t.getAttribute("data-b31-cat-tab");
+    if (mine) {
+      B31.rankWord = mine;
+      var tabs = t.closest ? t.closest(".b12e-tabs") : null;
+      if (tabs) {
+        tabs.querySelectorAll("[data-b12e-cat-tab]").forEach(function (b) { b.classList.remove("on"); });
+        tabs.querySelectorAll("[data-b31-cat-tab]").forEach(function (b) { b.classList.toggle("on", b === t); });
+      }
+      b31ApplyRankFilter();
+      setTimeout(b31ApplyRankFilter, 200);
+      return;
+    }
+    if (t.getAttribute("data-b12e-cat-tab") !== null && t.getAttribute("data-b12e-cat-tab") !== undefined) {
+      if (B31.rankWord) {
+        B31.rankWord = null;
+        document.querySelectorAll("[data-b31-cat-tab]").forEach(function (b) { b.classList.remove("on"); });
+        var zn = document.querySelector(".b31-zero");
+        if (zn) zn.style.display = "none";
+      }
+    }
+    if (t.getAttribute("data-preset") !== null && t.getAttribute("data-preset") !== undefined) {
+      B31.rankWord = null;
+      B31.itemWord = null;
+    }
+    try {
+      if (t.closest && (t.closest("#content") || t.closest(".periodbar"))) setTimeout(b31Tidy, 90);
+    } catch (e) {}
+  }, true);
+  document.addEventListener("change", function (ev) {
+    if (!ev.target || ev.target.id !== "b12gItemSel") return;
+    var v = ev.target.value || "";
+    if (v.indexOf("__b31:") === 0) {
+      B31.itemWord = v.slice(6);
+      ev.stopPropagation();
+      try { window.__b12gItemCat = ""; } catch (e) {}
+      b31ApplyItemFilter();
+      setTimeout(b31Tidy, 120);
+    } else if (B31.itemWord) {
+      B31.itemWord = null;
+    }
+  }, true);
+
+  /* ---------- 3) 期間比較：URLの日付指定を期間Aに優先する ---------- */
+  var __b31OrigReadHash = readHash;
+  readHash = function () {
+    var st = __b31OrigReadHash();
+    try {
+      var q = b22HashQuery();
+      var okD = function (d) { try { return b26PlausibleDate(d); } catch (e) { return /^\d{4}-\d{2}-\d{2}$/.test(String(d || "")); } };
+      var hasFT = q.from && q.to && okD(q.from) && okD(q.to) && q.from <= q.to;
+      var hasCA = q.caf && q.cat && okD(q.caf) && okD(q.cat) && q.caf <= q.cat;
+      if (typeof CMP !== "undefined" && (hasFT || hasCA)) {
+        if (hasCA) { CMP.af = q.caf; CMP.at = q.cat; }
+        else { CMP.af = q.from; CMP.at = q.to; }
+        if (q.cbf && q.cbt && okD(q.cbf) && okD(q.cbt) && q.cbf <= q.cbt) {
+          CMP.bf = q.cbf; CMP.bt = q.cbt;
+        } else if (!(q.bfrom && q.bto)) {
+          /* URLが期間Bを持たないときは、古い期間Bの引き継ぎを切り、期間Aから自動計算し直す */
+          try { b10DeriveB(); } catch (e) {}
+          try { B28.pinB = false; B28.urlB = null; } catch (e) {}
+        }
+      }
+    } catch (e) {}
+    return st;
+  };
+
+  /* ---------- 4) 期間比較：「今月」で期間Bに先月の同じ日数／明細のない月は月次日割り ---------- */
+  function b31ThisMonthB() {
+    try {
+      if (state.route !== "compare" || state.preset !== "thismonth") return;
+      var L = "";
+      try { L = b12gLatest(); } catch (e) {}
+      if (!L) return;
+      var aTo = CMP.at > L ? L : CMP.at;
+      var len = b11RangeDays(CMP.af, aTo).length;
+      if (!len) return;
+      var prevLast = b11AddDays(CMP.af.slice(0, 8) + "01", -1);
+      var bf = prevLast.slice(0, 8) + "01";
+      var bt = b11AddDays(bf, len - 1);
+      if (CMP.bf === bf && CMP.bt === bt) return;
+      CMP.bf = bf; CMP.bt = bt;
+      window.__b11CmpCustom = 1;
+      try { B28.pinB = true; B28.urlB = bf + "/" + bt; } catch (e) {}
+      render();
+    } catch (e) {}
+  }
+  document.addEventListener("click", function (ev) {
+    var t = ev.target;
+    if (!t || !t.closest) return;
+    var b = t.closest("[data-preset]");
+    if (!b || b.getAttribute("data-preset") !== "thismonth") return;
+    if (state.route !== "compare") return;
+    setTimeout(b31ThisMonthB, 80);
+    setTimeout(b31ThisMonthB, 500);
+  }, true);
+  function b31ProFor(sel, f, t) {
+    var det = 0;
+    try { det = b10DetailDays(f, t).length; } catch (e) { return null; }
+    if (det > 0) return null;
+    if (!f || !t || f.slice(0, 7) !== t.slice(0, 7)) return null;
+    var cal = 0;
+    try { cal = b11RangeDays(f, t).length; } catch (e) {}
+    if (!cal) return null;
+    var mon = null;
+    try { mon = b28MonthlyFor(sel, f.slice(0, 7)); } catch (e) {}
+    if (!mon || !mon.sales) return null;
+    return {
+      sales: Math.round(mon.sales * cal / mon.days),
+      cust: mon.cust != null ? Math.round(mon.cust * cal / mon.days) : null,
+      cal: cal, ym: f.slice(0, 7), mon: mon
+    };
+  }
+  function b31ProrateCmp(out) {
+    var sel = b11Sel();
+    if (!sel) return out;
+    var bs = null;
+    try { bs = b11SelBs(); } catch (e) {}
+    if (!bs) return out;
+    var pA = b31ProFor(sel, CMP.af, CMP.at), pB = b31ProFor(sel, CMP.bf, CMP.bt);
+    if (!pA && !pB) return out;
+    var A = b11StoreSum(bs, CMP.af, CMP.at), B = b11StoreSum(bs, CMP.bf, CMP.bt);
+    var aS = pA ? pA.sales : A.sales, bS = pB ? pB.sales : B.sales;
+    var aC = pA ? pA.cust : A.cust, bC = pB ? pB.cust : B.cust;
+    var rows = cmpRow("売上", aS, bS, fmtYen);
+    var custFmt = function (v) { return num(v) + "人"; };
+    var cell = function (v, isPro) {
+      if (v == null) return "データなし";
+      return custFmt(v) + (isPro ? '<span class="note">（伝票数ベース）</span>' : "");
+    };
+    rows += "<tr><td>買上客数</td><td class=\"r\">" + cell(aC, !!pA) + '</td><td class="r">' + cell(bC, !!pB) + '</td><td class="r">' +
+      ((aC == null || bC == null) ? "—" : b13DiffText(aC, bC, custFmt)) + "</td></tr>";
+    var checking = false;
+    try { checking = (sel.type === "store" && b09DiffOf(sel.code)) || (sel.type === "brand" && sel.brand === "ALL" && b19AllUnitChecking()); } catch (e) {}
+    if (checking) rows += '<tr><td>客単価</td><td class="r">確認中</td><td class="r">確認中</td><td class="r">確認中</td></tr>';
+    else rows += cmpRow("客単価", aC ? Math.round(aS / aC) : null, bC ? Math.round(bS / bC) : null, function (v) { return "¥" + num(v); });
+    var notes = [];
+    [["期間A", pA, CMP.af, CMP.at], ["期間B", pB, CMP.bf, CMP.bt]].forEach(function (x) {
+      if (!x[1]) return;
+      var p = x[1];
+      notes.push(x[0] + "（" + jpDate(x[2]) + "〜" + jpDate(x[3]) + "）は明細がないため、" + Number(p.ym.slice(5, 7)) + "月の月次データ（売上 " + fmtYen(p.mon.sales) + (p.mon.cust != null ? "・買上客数 " + num(p.mon.cust) + "人" : "") + "）を" + p.mon.days + "日で割って" + p.cal + "日分にした日割りで出しています。" + (p.mon.cust != null ? x[0] + "の買上客数は伝票数ベースです。" : ""));
+    });
+    var table = '<div class="tbl-wrap" style="margin-top:12px"><table class="cardify"><thead><tr><th>項目</th><th class="r">期間A</th><th class="r">期間B</th><th class="r">差（A−B）</th></tr></thead><tbody>' + rows + "</tbody></table></div>" +
+      '<p class="note">' + notes.join("") + "</p>";
+    var re = /<p class="b14-warn" role="alert">(?:期間A|期間B)には明細のある日がありません[\s\S]*?明細がそろっている同じ日数で比べる<\/button><\/p>/;
+    if (re.test(out)) return out.replace(re, table);
+    return out + '<div class="card"><h2>月次データの日割りでの比較</h2>' + table + "</div>";
+  }
+  var __b31OrigCompare = viewCompare;
+  viewCompare = function () {
+    var out = __b31OrigCompare();
+    try { out = b31ProrateCmp(out); } catch (e) {}
+    return out;
+  };
 
   /* ---------- 初期化 ---------- */
   B21.f = b21ParseParams(location.hash);
