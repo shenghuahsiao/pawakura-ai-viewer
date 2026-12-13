@@ -646,7 +646,7 @@
     <main class="content" id="content" aria-live="polite"><div class="card b12-skel" aria-hidden="true"><h2>読み込み中</h2><div class="b11-nums"><div class="b11-num"><div class="k">期間の売上</div><div class="v">…</div></div><div class="b11-num"><div class="k">前の期間との差</div><div class="v">…</div></div><div class="b11-num"><div class="k">客数</div><div class="v">…</div></div></div><div class="skbar"></div><div class="skbar" style="width:72%"></div><p class="note">まず画面の枠を出し、数字が入っても形が組み直されないようにしています。</p></div></main>
 
     <footer class="build">
-      <div>ビルド番号 B-20261213-04a10・公開 12月13日 14:16</div>
+      <div>ビルド番号 B-20261213-04a11・公開 12月13日 14:40</div>
       <div id="dataLine">データ更新：<span id="dataStamp">読み込み中</span>・データ最新日 12月12日（明細） <span class="note">（データ側の更新時刻です。ビルド番号とは別に表示しています）</span></div>
       <details class="chk"><summary>自動点検の結果（タップで開く）</summary><div id="autoCheckLine">自動点検：条件付き合格（データ最新日：明細 12/10（1日前）＝条件付き合格／月次 2026年11月（11日前）・日次 12/2（9日前）・発注 11/25（16日前）＝最新でない／店舗コードの重複 0件＝合格／粗利率の表示 0件＝合格／中分類の空欄の割合は自動点検の結果を表示／客単価の差 LE0053 ¥6,812＝条件付き合格）</div></details>
     </footer>
@@ -10337,6 +10337,140 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
     b26FillCmpInputs();
     setTimeout(b26FillCmpInputs, 200);
     setTimeout(b26FillCmpInputs, 700);
+  };
+
+  /* ================= B-20261213-04a11（GENDY 14:30回：Q2の期間・AIの色と中分類・前回条件の帯・アイテム別の期間・色違いの表記） =================
+     1) AIの用意済みQ2「来週前に出す商品」だけ、対象が「11/30〜12/6
+        （先週）」のままで画面の期間とずれていた。Q1・自由な質問と同じく
+        画面の期間を対象にし、並びを用意のある別期間から借りるときは
+        自由な質問と同じ注記を出す（b26ScreenPeriodAnswer をそのまま使う）。
+     2) AIの答えで品名が入っていない品が「品名確認中」だけだった。
+        ランキングと同じ材料（色・中分類）を併記する。同じ基本コードの
+        色違いに品名があれば、その品名で出す。
+     3) 「前回の条件です…直近7日に切り替え」の帯が、URLで期間を指定して
+        開いたときにも出ていた。開いたURLに期間の指定（from/to・caf/cat）
+        があった回では、この帯を出さない。
+     4) アイテム別ランキングは「用意のある期間の行で出しています」と
+        だけ出て、どの期間か書かれていなかった。見出しに、実際に使った
+        集計期間の日付を書く。
+     5) 同じ型番の色違いで、品名がある色（PNK）だけ表記が違っていた
+        （無い色は「DPK・バッグチャーム」）。同じ基本コード（末尾の色
+        記号を除いた部分）に品名のある色があれば、その品名で全色の
+        表記をそろえる。 */
+  var B27_BUILD = "B-20261213-04a11";
+  var B27_CHANGES = [
+    "AIのQ2（前に出す商品）も、画面の期間を対象に答えるようになりました",
+    "AIの答えで品名がまだ無い品は、色と中分類も一緒に出すようになりました",
+    "URLで期間を指定して開いたときは「前回の条件です」の帯を出さないようにしました",
+    "アイテム別ランキングの見出しに、使った集計期間の日付を書くようにしました",
+    "同じ型番の色違いは、品名の表記を全色でそろえました"
+  ];
+  try { B12G_BUILD = B27_BUILD; B12G_CHANGES = B27_CHANGES; } catch (e) {}
+  try { B12E_BUILD = B27_BUILD; B12E_CHANGES = B27_CHANGES; } catch (e) {}
+  try { B21_BUILD = B27_BUILD; B21_CHANGES = B27_CHANGES; } catch (e) {}
+
+  /* ---------- 5) 色違いの品名そろえ（2の土台にもなる） ---------- */
+  function b27BaseOf(sku) {
+    var m = /^(.*\d)([A-Z]{3})$/.exec(String(sku || ""));
+    return m ? m[1] : null;
+  }
+  function b27RealName(sku) {
+    var nm = productName(sku);
+    if (!nm || nm === "名称未登録" || nm === sku) return null;
+    try { if (b12GenericName(sku)) return null; } catch (e) { return null; }
+    return nm;
+  }
+  var B27_BASE_NAMES = null;
+  function b27BaseName(sku) {
+    if (b27RealName(sku)) return null; /* 自分の品名がある品は対象外 */
+    var base = b27BaseOf(sku);
+    if (!base) return null;
+    if (!B27_BASE_NAMES) {
+      B27_BASE_NAMES = {};
+      var names = (typeof DATA !== "undefined" && DATA.productNames) || {};
+      Object.keys(names).sort().forEach(function (k) {
+        var b = b27BaseOf(k);
+        if (!b || B27_BASE_NAMES[b]) return;
+        var rn = b27RealName(k);
+        if (rn) B27_BASE_NAMES[b] = rn;
+      });
+    }
+    return B27_BASE_NAMES[base] || null;
+  }
+  var __b27OrigHeadName = b13HeadName;
+  b13HeadName = function (sku) {
+    try { if (b13IsGeneric(sku)) { var bn = b27BaseName(sku); if (bn) return bn; } } catch (e) {}
+    return __b27OrigHeadName(sku);
+  };
+  var __b27OrigNameText = b12NameText;
+  b12NameText = function (sku, qty) {
+    try { if (b13IsGeneric(sku)) { var bn = b27BaseName(sku); if (bn) return esc(bn) + "（" + num(qty) + "点）"; } } catch (e) {}
+    return __b27OrigNameText(sku, qty);
+  };
+  var __b27OrigSubName = b12SubNameHtml;
+  b12SubNameHtml = function (sku) {
+    try { if (b13IsGeneric(sku)) { var bn = b27BaseName(sku); if (bn) return esc(bn); } } catch (e) {}
+    return __b27OrigSubName(sku);
+  };
+
+  /* ---------- 2) AIの答え：品名が無い品は色・中分類を併記 ---------- */
+  var __b27OrigNameHtml = b12eNameHtml;
+  b12eNameHtml = function (sku) {
+    var out = __b27OrigNameHtml(sku);
+    try {
+      if (out.indexOf("品名確認中") === 0) {
+        var bn = b27BaseName(sku);
+        if (bn) return esc(bn.replace(/^[（(][A-Z]-\d+[）)]\s*/, "")) + "（" + esc(sku) + "）";
+        var parts = [];
+        try { parts = b13Parts(sku); } catch (e) {}
+        if (parts.length) return "品名確認中（" + esc(sku) + "：" + esc(parts.join("・")) + "）";
+      }
+    } catch (e) {}
+    return out;
+  };
+
+  /* ---------- 1) AIのQ2も画面の期間を対象にする ---------- */
+  var __b27OrigAiAnswer = aiAnswer;
+  aiAnswer = function (code, qn) {
+    if (qn === 2) {
+      try {
+        var sc = (code && storeByCode(code)) ? code : null;
+        if (!sc) { var sel = (typeof b11Sel === "function") ? b11Sel() : null; if (sel && sel.type === "store") sc = sel.code; }
+        if (!sc && state.store && storeByCode(state.store)) sc = state.store;
+        if (sc) { var a = b26ScreenPeriodAnswer(sc, 5); if (a) return a; }
+      } catch (e) {}
+    }
+    return __b27OrigAiAnswer(code, qn);
+  };
+
+  /* ---------- 3) URLで期間を指定して開いた回は「前回の条件」の帯を出さない ---------- */
+  var B27_URL_PERIOD = /[?&](from|to|caf|cat)=/.test(location.hash || "");
+  var __b27OrigLastNote = b10LastNoteUpdate;
+  b10LastNoteUpdate = function () {
+    __b27OrigLastNote();
+    try {
+      if (B27_URL_PERIOD) { var note = document.getElementById("b10LastNote"); if (note) note.style.display = "none"; }
+    } catch (e) {}
+  };
+
+  /* ---------- 4) アイテム別ランキング：見出しに使った集計期間を書く ---------- */
+  var __b27OrigItemCard = b12gItemCardHtml;
+  b12gItemCardHtml = function () {
+    var out = __b27OrigItemCard();
+    try {
+      var pick = b17RankPick(state.from, state.to);
+      if (pick && !pick.exact) {
+        var days = null;
+        if (pick.key === "all") days = b12eDays();
+        else days = b12eBucketDays(pick.key);
+        if (days && days.length) {
+          var rng = jpDate(days[0]) + "〜" + jpDate(days[days.length - 1]);
+          out = out.replace("（選んだ期間ちょうどの集計がないため、用意のある期間の行で出しています）",
+            "（選んだ期間ちょうどの集計がないため、用意のある期間（" + rng + "）の行で出しています）");
+        }
+      }
+    } catch (e) {}
+    return out;
   };
 
   /* ---------- 初期化 ---------- */
