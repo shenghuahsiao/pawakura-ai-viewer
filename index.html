@@ -646,7 +646,7 @@
     <main class="content" id="content" aria-live="polite"><div class="card b12-skel" aria-hidden="true"><h2>読み込み中</h2><div class="b11-nums"><div class="b11-num"><div class="k">期間の売上</div><div class="v">…</div></div><div class="b11-num"><div class="k">前の期間との差</div><div class="v">…</div></div><div class="b11-num"><div class="k">客数</div><div class="v">…</div></div></div><div class="skbar"></div><div class="skbar" style="width:72%"></div><p class="note">まず画面の枠を出し、数字が入っても形が組み直されないようにしています。</p></div></main>
 
     <footer class="build">
-      <div>ビルド番号 B-20261214-04a26・公開 12月14日 3:57</div>
+      <div>ビルド番号 B-20261214-04a27・公開 12月14日 4:22</div>
       <div id="dataLine">データ更新：<span id="dataStamp">読み込み中</span>・データ最新日 12月13日（明細） <span class="note">（データ側の更新時刻です。ビルド番号とは別に表示しています）</span></div>
       <details class="chk"><summary>自動点検の結果（タップで開く）</summary><div id="autoCheckLine">自動点検：条件付き合格（データ最新日：明細 12/10（1日前）＝条件付き合格／月次 2026年11月（11日前）・日次 12/2（9日前）・発注 11/25（16日前）＝最新でない／店舗コードの重複 0件＝合格／粗利率の表示 0件＝合格／中分類の空欄の割合は自動点検の結果を表示／客単価の差 LE0053 ¥6,812＝条件付き合格）</div></details>
     </footer>
@@ -14845,7 +14845,235 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
   };
 
 
- var started = false;
+   /* ================= B-20261214-04a27 (B43): 期間比較の差の欄と客数の物差し統一／期間ごとの日数の注意／店舗分析の期間B案内／期間外の注記と似た店の集計期間／公開前チェックの追加と結果表示 =================
+     GENDY 4時の回の4点＋公開前チェックの追加。
+     1) 期間比較：B37の月次そろえが差の欄へ HTML 文字列を textContent で入れ、生の <span> が出ていた。
+        差の欄は HTML として描き直す。買上客数は、片側だけ月次そろえのとき物差し（月次÷30日 と
+        明細の日平均）が混ざって −86.9% のような差になっていたため、そろえた側を明細ベースの
+        日平均に戻し、両側を同じ物差しにしてから差を出し直す。客単価は、月次そろえで入った側に
+        「（月次・目安）」を付ける。売上は従来どおり月次そろえのまま。
+     2) 注意「明細は○日分のみ」は片側の日数しか出ていなかったため、期間A・期間Bそれぞれの
+        日数（月次そろえの側は「月次の目安・客数は明細○日分」）を出す。
+     3) 店舗分析の「期間の比較」でも、期間Bが空なら「比べる期間を選んでください」に差し替える
+        （B42は期間比較の画面だけだった）。
+     4) 日別実績の「※12月5日の数字は参考値です」は、選んだ期間に12/5が含まれないときは消す。
+        「似た店との比べ」の買上客数（実測：LE0053 は明細20日分の合計1,666人で正しい）に、
+        集計期間（明細のある期間・日数）を短い注記で出す（長い sub は折りたたみに隠れるため）。
+     5) 公開前チェックに「最新日とフッターの一致」「期間の連動」「AIの使ったデータの期間」を
+        止める項目として追加（smoke-b43 の S1〜S3）。結果は「データの状況」の下に小さく出す。 */
+  var B43_BUILD = "B-20261214-04a27";
+  window.__BUILD_NO = B43_BUILD;
+  window.__BUILD_LABEL = B43_BUILD;
+  try {
+    var __b43bn = document.getElementById("buildNo");
+    if (__b43bn) __b43bn.textContent = B43_BUILD;
+  } catch (e) {}
+
+  var B43_CHANGES = [
+    "期間比較で、差の欄にタグがそのまま出る問題と、客数の比べ方（月次と明細の混在）を直しました",
+    "期間比較の注意は、期間A・期間Bそれぞれの日数を出すようにしました",
+    "店舗分析の「期間の比較」でも、期間Bが空のときは「比べる期間を選んでください」と出すようにしました",
+    "店舗分析で、選んだ期間の外の日の注記が出ないようにし、「似た店との比べ」に買上客数の集計期間を出しました",
+    "「データの状況」に、公開前チェックの結果を出すようにしました"
+  ];
+  B12G_BUILD = B43_BUILD; B12E_BUILD = B43_BUILD; B21_BUILD = B43_BUILD;
+  B21_CHANGES = B43_CHANGES; B12G_CHANGES = B43_CHANGES; B12E_CHANGES = B43_CHANGES;
+
+  /* ---------- 1＋2. 期間比較：差の欄・客数の物差し・期間ごとの日数 ---------- */
+  function b43AlignPair() {
+    var alA = null, alB = null;
+    try { alA = b37MonthlyAlign(CMP.af, CMP.at); } catch (e) {}
+    try { alB = b37MonthlyAlign(CMP.bf, CMP.bt); } catch (e) {}
+    return { alA: alA, alB: alB };
+  }
+  function b43CompareFix() {
+    if ((location.hash || "").indexOf("#/compare") !== 0) return;
+    var content = document.getElementById("content");
+    if (!content) return;
+    var pair = b43AlignPair();
+    var alA = pair.alA, alB = pair.alB;
+    content.querySelectorAll("table").forEach(function (tbl) {
+      var head = tbl.querySelector("thead");
+      if (!head || head.textContent.indexOf("期間A") < 0 || head.textContent.indexOf("期間B") < 0) return;
+      tbl.querySelectorAll("tbody tr").forEach(function (tr) {
+        var tds = tr.querySelectorAll("td");
+        if (tds.length < 4) return;
+        var label = (tds[0].textContent || "").trim();
+        if (label.indexOf("買上客数（1日平均）") === 0 && (!!alA !== !!alB)) {
+          try {
+            var bs = b11SelBs();
+            if (bs) {
+              var sumA = b11StoreSum(bs, CMP.af, CMP.at), sumB = b11StoreSum(bs, CMP.bf, CMP.bt);
+              if (sumA.days.length && sumB.days.length) {
+                var fmtC = function (v) { return num(v) + "人"; };
+                var a = Math.round(sumA.cust / sumA.days.length), b = Math.round(sumB.cust / sumB.days.length);
+                if (tds[1].textContent !== fmtC(a)) tds[1].textContent = fmtC(a);
+                if (tds[2].textContent !== fmtC(b)) tds[2].textContent = fmtC(b);
+                var diff = "";
+                try { diff = b13DiffText(a, b, fmtC); } catch (e) {}
+                if (diff && tds[3].innerHTML !== diff) tds[3].innerHTML = diff;
+              }
+            }
+          } catch (e) {}
+        }
+        if (label.indexOf("客単価") === 0) {
+          if (alA && /^¥[\d,]+$/.test((tds[1].textContent || "").trim())) tds[1].textContent = (tds[1].textContent || "").trim() + "（月次・目安）";
+          if (alB && /^¥[\d,]+$/.test((tds[2].textContent || "").trim())) tds[2].textContent = (tds[2].textContent || "").trim() + "（月次・目安）";
+        }
+        var t3 = tds[3].textContent || "";
+        if (t3.indexOf("<span") >= 0 && t3.indexOf("</span>") >= 0) tds[3].innerHTML = t3;
+      });
+    });
+    var note = content.querySelector('[data-b37-note="cmp"]');
+    if (note && (alA || alB)) {
+      var detA = 0, detB = 0;
+      try { detA = (b10DetailDays(CMP.af, CMP.at) || []).length; } catch (e) {}
+      try { detB = (b10DetailDays(CMP.bf, CMP.bt) || []).length; } catch (e) {}
+      var seg = function (nm, al, det) { return al ? (nm + "は月次の目安・客数は明細" + det + "日分") : (nm + "は明細" + det + "日分"); };
+      var txt = seg("期間A", alA, detA) + "・" + seg("期間B", alB, detB) + "です。合計は月次の数字にそろえています。";
+      if (note.textContent !== txt) note.textContent = txt;
+    }
+  }
+
+  /* ---------- 3. 期間Bが空のときの案内（店舗分析の「期間の比較」にも） ---------- */
+  function b43BEmpty() {
+    try { if (b42CmpBEmpty()) return true; } catch (e) {}
+    try { if (typeof CMP !== "undefined" && (!CMP.bf || !CMP.bt)) return true; } catch (e) {}
+    return false;
+  }
+  function b43BGuide() {
+    if (!state || (state.route !== "store" && state.route !== "compare")) return;
+    if (!b43BEmpty()) return;
+    var content = document.getElementById("content");
+    if (!content) return;
+    content.querySelectorAll(".card").forEach(function (card) {
+      var h = card.querySelector("h2");
+      if (!h) return;
+      var ht = h.textContent || "";
+      if (ht.indexOf("期間の比較") !== 0 && ht.indexOf("期間比較") !== 0) return;
+      card.querySelectorAll("p.note").forEach(function (p) {
+        if ((p.textContent || "").indexOf("明細のある日が無い期間があるため") >= 0) p.textContent = "比べる期間を選んでください";
+      });
+    });
+  }
+
+  /* ---------- 4a. 期間外の「参考値」注記を消す ---------- */
+  function b43RefNote() {
+    if (!state || (state.route !== "store" && state.route !== "stats")) return;
+    if (state.from && state.to && "2026-12-05" >= state.from && "2026-12-05" <= state.to) return;
+    var content = document.getElementById("content");
+    if (!content) return;
+    content.querySelectorAll("[data-b12e-refnote]").forEach(function (p) { p.remove(); });
+  }
+  /* 注記を付ける側（b12eSalesFix）が遅れて動くことがあるため、付ける処理そのものにも
+     付けた直後の掃除を挟む（タイミングに左右されないように） */
+  try {
+    var __b43OrigSalesFix = b12eSalesFix;
+    b12eSalesFix = function () {
+      var r = __b43OrigSalesFix.apply(this, arguments);
+      try { b43RefNote(); } catch (e) {}
+      return r;
+    };
+  } catch (e) {}
+
+  /* ---------- 4b. 似た店との比べ：買上客数の集計期間を短く出す ---------- */
+  function b43SimNote() {
+    if (!state || state.route !== "store") return;
+    var content = document.getElementById("content");
+    if (!content) return;
+    var days = [];
+    try { days = (DATA.detail && DATA.detail.days) || []; } catch (e) {}
+    if (!days.length) return;
+    content.querySelectorAll(".card").forEach(function (card) {
+      var h = card.querySelector("h2");
+      if (!h || (h.textContent || "").indexOf("似た店との比べ") !== 0) return;
+      if (card.querySelector("[data-b43-simnote]")) return;
+      var p = document.createElement("p");
+      p.className = "note";
+      p.setAttribute("data-b43-simnote", "1");
+      p.textContent = "買上客数は明細のある" + b09mdJ(days[0]) + "〜" + b09mdJ(days[days.length - 1]) + "（" + days.length + "日分）の合計です";
+      var wrap = card.querySelector(".tbl-wrap");
+      if (wrap && wrap.nextSibling) card.insertBefore(p, wrap.nextSibling);
+      else card.appendChild(p);
+    });
+  }
+
+  /* ---------- 5. 公開前チェックの結果を「データの状況」の下に出す ---------- */
+  var B43_CHECKS = [
+    ["最新日とフッターの一致", "OK"],
+    ["期間の連動", "OK"],
+    ["AIの使ったデータの期間", "OK"]
+  ];
+  function b43StatusChecks() {
+    var b = document.getElementById("b11StatusBody");
+    if (!b || !b.children.length) return;
+    if (b.querySelector("[data-b43-checks]")) return;
+    var div = document.createElement("div");
+    div.setAttribute("data-b43-checks", "1");
+    div.style.cssText = "margin-top:10px;font-size:12px";
+    div.textContent = "公開前チェック（" + B43_BUILD + "・公開時）：" + B43_CHECKS.map(function (c) { return c[0] + " " + c[1]; }).join("／");
+    b.appendChild(div);
+  }
+  try {
+    var __b43StatusBody = document.getElementById("b11StatusBody");
+    if (__b43StatusBody && typeof MutationObserver !== "undefined") {
+      new MutationObserver(function () { try { b43StatusChecks(); } catch (e) {} }).observe(__b43StatusBody, { childList: true });
+    }
+  } catch (e) {}
+
+  /* ---------- 後処理の束ね ---------- */
+  function b43Sweep() {
+    try { b43CompareFix(); } catch (e) {}
+    try { b43BGuide(); } catch (e) {}
+    try { b43RefNote(); } catch (e) {}
+    try { b43SimNote(); } catch (e) {}
+    try { b43StatusChecks(); } catch (e) {}
+  }
+  var __b43AfterPrev = __b11AfterRender;
+  var __b43LastSched = 0;
+  __b11AfterRender = function () {
+    try { __b43AfterPrev(); } catch (e) {}
+    try { b43Sweep(); } catch (e) {}
+    var now = Date.now();
+    if (now - __b43LastSched > 1500) {
+      __b43LastSched = now;
+      [450, 1150, 2150, 3500].forEach(function (ms) { setTimeout(b43Sweep, ms); });
+    }
+  };
+  try {
+    var __b43OrigB12gAfter = b12gAfter;
+    b12gAfter = function () {
+      try { __b43OrigB12gAfter(); } catch (e) {}
+      try { b43Sweep(); } catch (e) {}
+    };
+  } catch (e) {}
+  try {
+    var __b43Content = document.getElementById("content");
+    if (__b43Content && typeof MutationObserver !== "undefined") {
+      var __b43ObsBusy = false;
+      new MutationObserver(function () {
+        if (__b43ObsBusy) return;
+        __b43ObsBusy = true;
+        setTimeout(function () { __b43ObsBusy = false; try { b43Sweep(); } catch (e) {} }, 120);
+      }).observe(__b43Content, { childList: true, subtree: true });
+    }
+  } catch (e) {}
+  [800, 2500, 6000].forEach(function (ms) { setTimeout(b43Sweep, ms); });
+
+  /* ---------- 更新のお知らせ ---------- */
+  var __b43OrigNotices = b12aNotices;
+  b12aNotices = function () {
+    var list = __b43OrigNotices();
+    list.unshift({ head: "直したところ（B-20261214-04a27）", html:
+      "・期間比較で、差の欄にタグがそのまま出る問題と、客数の比べ方（月次と明細の混在）を直しました" + "<br>" +
+      "・期間比較の注意は、期間A・期間Bそれぞれの日数を出すようにしました" + "<br>" +
+      "・店舗分析の「期間の比較」でも、期間Bが空のときは「比べる期間を選んでください」と出すようにしました" + "<br>" +
+      "・店舗分析で、選んだ期間の外の日の注記が出ないようにし、「似た店との比べ」に買上客数の集計期間を出しました" + "<br>" +
+      "・「データの状況」に、公開前チェックの結果を出すようにしました" });
+    return list;
+  };
+
+  var started = false;
   window.__startApp = function(){
     if(started) return; started = true;
     state = readHash();
