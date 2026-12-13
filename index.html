@@ -646,7 +646,7 @@
     <main class="content" id="content" aria-live="polite"><div class="card b12-skel" aria-hidden="true"><h2>読み込み中</h2><div class="b11-nums"><div class="b11-num"><div class="k">期間の売上</div><div class="v">…</div></div><div class="b11-num"><div class="k">前の期間との差</div><div class="v">…</div></div><div class="b11-num"><div class="k">客数</div><div class="v">…</div></div></div><div class="skbar"></div><div class="skbar" style="width:72%"></div><p class="note">まず画面の枠を出し、数字が入っても形が組み直されないようにしています。</p></div></main>
 
     <footer class="build">
-      <div>ビルド番号 B-20261213-04a21・公開 12月13日 23:59</div>
+      <div>ビルド番号 B-20261214-04a22・公開 12月14日 1:00</div>
       <div id="dataLine">データ更新：<span id="dataStamp">読み込み中</span>・データ最新日 12月12日（明細） <span class="note">（データ側の更新時刻です。ビルド番号とは別に表示しています）</span></div>
       <details class="chk"><summary>自動点検の結果（タップで開く）</summary><div id="autoCheckLine">自動点検：条件付き合格（データ最新日：明細 12/10（1日前）＝条件付き合格／月次 2026年11月（11日前）・日次 12/2（9日前）・発注 11/25（16日前）＝最新でない／店舗コードの重複 0件＝合格／粗利率の表示 0件＝合格／中分類の空欄の割合は自動点検の結果を表示／客単価の差 LE0053 ¥6,812＝条件付き合格）</div></details>
     </footer>
@@ -13322,6 +13322,123 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
   }
   var __b37PrevAfter = (typeof __b11AfterRender === "function") ? __b11AfterRender : null;
   __b11AfterRender = function () { if (__b37PrevAfter) __b37PrevAfter(); b37After(); };
+  /* ================= B-20261214-04a22 (B38): 期間Aを期間バーにそろえる／売れ筋は品番を必ず出す／増減は▲▼＋符号に統一 =================
+     GENDY 0時30分の回の2点と、0:45に決めた増減の記号の統一。
+     1) 期間比較の「今月」：期間バーは明細の最新日まで（例 12/1〜12/12）なのに、期間Aだけ
+        今日まで（12/1〜12/14）になっていた。プリセットの終わりを最新日にそろえ、
+        期間Aが期間バーを映すときは期間Aの終わりもバーと同じ日にそろえる。
+     2) 売れ筋の行：名前が「色・分類」だけの品（LE0048の上位10品中7品）は商品を特定できない。
+        行の名前を「商品名（品番）」、品名が無い品は「品番（色・分類）」にして、全行で品番を出す。
+     3) 増減：差の表示（b13DiffText）は符号＋色だけで▲▼が無かったので ▲＋／▼− にそろえ、
+        順位の動きの ↑↓ も ▲▼ にそろえる。％表示（fmtPct）と前年同月比はもともと ▲▼ あり。 */
+  var B38_BUILD = "B-20261214-04a22";
+  B12G_BUILD = B38_BUILD; B12E_BUILD = B38_BUILD; B21_BUILD = B38_BUILD;
+  var B38_CHANGES = [
+    "期間比較の「今月」で、期間Aの日付が期間バーと合わない問題を直しました",
+    "売れ筋の行は、商品名と品番を一緒に出すようにしました（品名が無い品は品番から出します）",
+    "増減の表示を、色だけに頼らない「▲＋／▼−」の形にそろえました"
+  ];
+  B21_CHANGES = B38_CHANGES; B12G_CHANGES = B38_CHANGES; B12E_CHANGES = B38_CHANGES;
+
+  function b38Latest() {
+    try { var L = b12gLatest(); if (L) return L; } catch (e) {}
+    try { return b12eLatest(); } catch (e) { return ""; }
+  }
+
+  /* ---------- 1a. 「今月」プリセットの終わりを明細の最新日にそろえる ---------- */
+  try {
+    var __b38L = b38Latest();
+    if (__b38L && typeof PRESETS !== "undefined" && PRESETS.thismonth && PRESETS.thismonth.to > __b38L) PRESETS.thismonth.to = __b38L;
+  } catch (e) {}
+
+  /* ---------- 1b. 期間Aが期間バーを映すときは、終わりをバーにそろえる ---------- */
+  function b38ClampCmp() {
+    try {
+      if (typeof CMP === "undefined" || !CMP.af || !CMP.at) return;
+      if (!state || !state.from || !state.to) return;
+      if (CMP.af === state.from && CMP.at > state.to) CMP.at = state.to;
+    } catch (e) {}
+  }
+  try { var __b38OrigDeriveB = b10DeriveB; b10DeriveB = function () { b38ClampCmp(); return __b38OrigDeriveB(); }; } catch (e) {}
+  try { var __b38OrigViewCompare = viewCompare; viewCompare = function () { b38ClampCmp(); return __b38OrigViewCompare(); }; } catch (e) {}
+
+  /* ---------- 2. 売れ筋の行：品番を必ず出す ---------- */
+  function b38RowLabel(sku) {
+    var head = sku;
+    try { head = b13HeadName(sku); } catch (e) {}
+    if (!head || head === sku) return sku;
+    if (head.indexOf(sku) === 0) return head;
+    return head + "（" + sku + "）";
+  }
+  function b38NameSet(sku) {
+    var set = [];
+    try { if (!b13IsGeneric(sku)) { var nm = productName(sku); if (nm) set.push(nm); } } catch (e) {}
+    try { var bn = b27BaseName(sku); if (bn) set.push(bn); } catch (e) {}
+    try { var parts = b13Parts(sku); if (parts && parts.length) set.push(parts.join("・")); } catch (e) {}
+    return set;
+  }
+  function b38RowNames() {
+    var content = document.getElementById("content"); if (!content) return;
+    content.querySelectorAll("table tbody tr").forEach(function (tr) {
+      var btn = tr.querySelector("[data-b11sku]"); if (!btn) return;
+      if (btn.getAttribute("data-b38-name")) return;
+      var sku = btn.getAttribute("data-b11sku"); if (!sku) return;
+      btn.textContent = b38RowLabel(sku);
+      btn.setAttribute("data-b38-name", "1");
+      var host = btn.parentNode; if (!host) return;
+      var set = b38NameSet(sku);
+      host.querySelectorAll(".b12e-catname").forEach(function (s) { s.remove(); });
+      var removedMini = false;
+      host.querySelectorAll(".b12-catmini").forEach(function (s) {
+        if (removedMini) return;
+        if (set.indexOf((s.textContent || "").trim()) >= 0) { s.remove(); removedMini = true; }
+      });
+      Array.prototype.slice.call(host.childNodes).forEach(function (n) {
+        if (n.nodeType === 3 && set.indexOf((n.textContent || "").trim()) >= 0) n.remove();
+      });
+    });
+  }
+
+  /* ---------- 3. 増減は ▲▼＋符号にそろえる ---------- */
+  try {
+    var __b38OrigDiffText = b13DiffText;
+    b13DiffText = function (a, b, fmt) {
+      var out = __b38OrigDiffText(a, b, fmt);
+      try {
+        if (a == null || b == null) return out;
+        var d = a - b;
+        if (d > 0) out = out.indexOf('class="up">') >= 0 ? out.replace('class="up">', 'class="up">▲') : "▲" + out;
+        else if (d < 0) out = out.indexOf('class="down">') >= 0 ? out.replace('class="down">', 'class="down">▼') : "▼" + out;
+      } catch (e) {}
+      return out;
+    };
+  } catch (e) {}
+  try {
+    var __b38OrigMoveHtml = b09MoveHtml;
+    b09MoveHtml = function (sku, rank) { return __b38OrigMoveHtml(sku, rank).replace("↑＋", "▲＋").replace("↓−", "▼−"); };
+    var __b38OrigMoversHtml = b09MoversHtml;
+    b09MoversHtml = function (rows) { return __b38OrigMoversHtml(rows).replace(/↑＋/g, "▲＋").replace(/↓−/g, "▼−"); };
+  } catch (e) {}
+
+  /* ---------- 描画後の共通処理 ---------- */
+  function b38After() {
+    try { b38ClampCmp(); } catch (e) {}
+    try { b38RowNames(); } catch (e) {}
+  }
+  var __b38ObsScheduled = false;
+  function b38ScheduleFix() {
+    if (__b38ObsScheduled) return;
+    __b38ObsScheduled = true;
+    setTimeout(function () { __b38ObsScheduled = false; try { b38RowNames(); } catch (e) {} }, 350);
+  }
+  try {
+    var __b38Obs = new MutationObserver(function () { b38ScheduleFix(); });
+    var __b38ObsStart = function () { var c = document.getElementById("content"); if (c) __b38Obs.observe(c, { childList: true, subtree: true }); };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", __b38ObsStart);
+    else __b38ObsStart();
+  } catch (e) {}
+  var __b38PrevAfter = (typeof __b11AfterRender === "function") ? __b11AfterRender : null;
+  __b11AfterRender = function () { if (__b38PrevAfter) __b38PrevAfter(); b38After(); };
 
  var started = false;
   window.__startApp = function(){
