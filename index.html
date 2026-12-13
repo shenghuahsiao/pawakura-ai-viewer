@@ -646,7 +646,7 @@
     <main class="content" id="content" aria-live="polite"><div class="card b12-skel" aria-hidden="true"><h2>読み込み中</h2><div class="b11-nums"><div class="b11-num"><div class="k">期間の売上</div><div class="v">…</div></div><div class="b11-num"><div class="k">前の期間との差</div><div class="v">…</div></div><div class="b11-num"><div class="k">客数</div><div class="v">…</div></div></div><div class="skbar"></div><div class="skbar" style="width:72%"></div><p class="note">まず画面の枠を出し、数字が入っても形が組み直されないようにしています。</p></div></main>
 
     <footer class="build">
-      <div>ビルド番号 B-20261213-04a2・公開 12月13日 10:54</div>
+      <div>ビルド番号 B-20261213-04a3・公開 12月13日 11:07</div>
       <div id="dataLine">データ更新：<span id="dataStamp">読み込み中</span>・データ最新日 12月12日（明細） <span class="note">（データ側の更新時刻です。ビルド番号とは別に表示しています）</span></div>
       <details class="chk"><summary>自動点検の結果（タップで開く）</summary><div id="autoCheckLine">自動点検：条件付き合格（データ最新日：明細 12/10（1日前）＝条件付き合格／月次 2026年11月（11日前）・日次 12/2（9日前）・発注 11/25（16日前）＝最新でない／店舗コードの重複 0件＝合格／粗利率の表示 0件＝合格／中分類の空欄の割合は自動点検の結果を表示／客単価の差 LE0053 ¥6,812＝条件付き合格）</div></details>
     </footer>
@@ -8665,6 +8665,401 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
       }
     }
   }, true);
+
+  /* ================= B-20261213-04a3 （便B-16） =================
+     1) 戻る操作：画面を移るたびに履歴（店・期間・画面）を積み、左上に
+        「← 前の画面」ボタンを出す。スマホの戻る操作（popstate）でも同じ
+        動きにし、戻ったときはスクロール位置と絞り込み（分類タブ・並び順・
+        アイテム別カードの選択・表示件数）を元のままに復元する。
+     2) 売れ筋ランキングと期間比較の表：見出し行をスクロールしても上に
+        固定する。ランキング表の一番下に「合計」行（表示中の行の品数・
+        点数・売上の合計、期間バーの期間と同じ集計）を出す。
+     3) 売れ筋の行を長押し（パソコンはマウスを乗せる）と、その型番の
+        写真・価格・色を小さく出す。タップは今までどおり詳細へ進む。
+        写真が無い型番は既存の代わり表示で出す（「画像なし」の文言は使わない）。 */
+  var B16_BUILD = "B-20261213-04a3";
+  var B16_CHANGES = [
+    "「← 前の画面」ボタンとスマホの戻る操作で、前の画面（店・期間・スクロール位置・絞り込み）に戻れるようになりました",
+    "売れ筋ランキングと期間比較の表は、見出しがスクロールしても上に残るようになりました",
+    "売れ筋ランキングの表の一番下に、表示中の品の合計（品数・点数・売上）の行を出しました",
+    "売れ筋の行を長押し（パソコンはマウスを乗せる）すると、その商品の写真・価格・色が小さく出ます"
+  ];
+  try { B12G_BUILD = B16_BUILD; } catch (e) {}
+  try { B12E_BUILD = B16_BUILD; B12E_CHANGES = B16_CHANGES; } catch (e) {}
+
+  /* ---------- CSS ---------- */
+  (function () {
+    if (document.getElementById("b16Style")) return;
+    var css =
+      "#b16Back{flex:none}" +
+      ".b16-sticky{max-height:74vh;overflow:auto}" +
+      ".b16-sticky thead th{position:sticky;top:0;z-index:6;background:var(--surface,#fff);box-shadow:0 1px 0 var(--band)}" +
+      ".b16-sticky tfoot td{position:sticky;bottom:0;z-index:6;background:var(--tint);font-weight:800;border-top:2px solid var(--band);border-bottom:none}" +
+      "#b16Preview{position:fixed;z-index:200;width:248px;max-width:calc(100vw - 16px);background:var(--surface,#fff);color:var(--ink);border:1px solid var(--border);border-radius:12px;box-shadow:0 14px 40px rgba(23,53,41,.28);padding:10px;display:flex;gap:10px;pointer-events:none}" +
+      "#b16Preview .b16-pv-img{flex:none;width:104px;height:104px;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:var(--track)}" +
+      "#b16Preview .b16-pv-img img{width:100%;height:100%;object-fit:cover;display:block}" +
+      "#b16Preview .b16-pv-img .thumb.ph{width:104px;height:104px;flex:none}" +
+      "#b16Preview .b16-pv-img .thumb.ph .sku{font-size:11px}" +
+      "#b16Preview .b16-pv-body{min-width:0;font-size:12.5px;line-height:1.55}" +
+      "#b16Preview .b16-pv-name{font-weight:800;font-size:13px;overflow-wrap:anywhere}" +
+      "#b16Preview .b16-pv-sku{color:var(--dim);font-size:11.5px;overflow-wrap:anywhere}";
+    var st = document.createElement("style");
+    st.id = "b16Style";
+    st.textContent = css;
+    document.head.appendChild(st);
+  })();
+
+  /* ---------- 1) 戻る操作 ---------- */
+  var B16 = { stack: [location.hash || "#/"], idx: 0, saved: {}, restore: null, popAt: 0, lastAppliedY: null };
+  function b16CaptureFilters() {
+    var f = {};
+    try {
+      if (state.route === "products") {
+        var on = document.querySelector("[data-b12e-cat-tab].on");
+        f.cat = on ? (on.getAttribute("data-b12e-cat-tab") || "") : "";
+        var lab = document.querySelector(".b12e-sortlab");
+        f.sort = lab && lab.textContent.indexOf("点数") >= 0 ? "qty" : "amt";
+        f.itemCat = window.__b12gItemCat || "";
+        f.itemN = window.__b12gItemN || 30;
+        f.rankN = window.__b12RankN || 20;
+      }
+    } catch (e) {}
+    return f;
+  }
+  function b16SaveCurrent() {
+    try {
+      var rec = { y: window.scrollY || 0, f: b16CaptureFilters() };
+      B16.saved[B16.idx] = rec;
+      history.replaceState({ b16: rec }, "", location.hash);
+    } catch (e) {}
+  }
+  var b16ScrollTimer = 0;
+  window.addEventListener("scroll", function () {
+    if (B16.restore && B16.lastAppliedY !== null && Math.abs((window.scrollY || 0) - B16.lastAppliedY) > 6) {
+      B16.restore = null; B16.lastAppliedY = null;
+    }
+    if (b16ScrollTimer) return;
+    b16ScrollTimer = setTimeout(function () { b16ScrollTimer = 0; b16SaveCurrent(); }, 160);
+  }, { passive: true });
+
+  var b16BackBtn = null;
+  function b16BackBtnUpdate() { if (b16BackBtn) b16BackBtn.style.display = B16.idx > 0 ? "" : "none"; }
+  function b16InitBackBtn() {
+    var bar = document.querySelector(".topbar");
+    if (!bar || document.getElementById("b16Back")) return;
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "tbtn"; b.id = "b16Back";
+    b.textContent = "← 前の画面";
+    b.setAttribute("aria-label", "前の画面に戻る");
+    b.style.display = "none";
+    b.addEventListener("click", function () { b16SaveCurrent(); history.back(); });
+    var bh = document.getElementById("backHome");
+    bar.insertBefore(b, bh || bar.firstChild);
+    b16BackBtn = b;
+    b16BackBtnUpdate();
+  }
+
+  var __b16OrigNavigate = navigate;
+  navigate = function (patch, replace) {
+    b16SaveCurrent();
+    var before = B16.stack[B16.idx];
+    __b16OrigNavigate(patch, replace);
+    var h = location.hash || "#/";
+    if (replace) { B16.stack[B16.idx] = h; }
+    else if (h !== before) {
+      B16.stack = B16.stack.slice(0, B16.idx + 1);
+      B16.stack.push(h);
+      B16.idx = B16.stack.length - 1;
+    }
+    B16.restore = null; B16.lastAppliedY = null;
+    b16BackBtnUpdate();
+  };
+
+  function b16StackMove(h) {
+    if (B16.idx > 0 && B16.stack[B16.idx - 1] === h) { B16.idx--; return -1; }
+    if (B16.idx < B16.stack.length - 1 && B16.stack[B16.idx + 1] === h) { B16.idx++; return 1; }
+    if (h !== B16.stack[B16.idx]) {
+      if (B16.idx === 0 && B16.stack.length === 1) { B16.stack[0] = h; return 0; }
+      B16.stack = B16.stack.slice(0, B16.idx + 1);
+      B16.stack.push(h);
+      B16.idx = B16.stack.length - 1;
+      return 1;
+    }
+    return 0;
+  }
+  window.addEventListener("popstate", function (ev) {
+    B16.popAt = Date.now();
+    var h = location.hash || "#/";
+    b16StackMove(h);
+    var rec = (ev.state && ev.state.b16) || B16.saved[B16.idx];
+    if (rec) {
+      B16.restore = { y: rec.y || 0, f: rec.f || {}, hash: h, tries: 0, fDone: false };
+      B16.lastAppliedY = null;
+      [230, 560, 980].forEach(function (ms) { setTimeout(b16ApplyRestore, ms); });
+    }
+    b16BackBtnUpdate();
+  });
+  window.addEventListener("hashchange", function () {
+    if (Date.now() - B16.popAt < 60) return;
+    var h = location.hash || "#/";
+    if (h === B16.stack[B16.idx]) return;
+    b16StackMove(h);
+    b16BackBtnUpdate();
+  });
+
+  function b16ApplyRestore() {
+    var r = B16.restore;
+    if (!r) return;
+    if ((location.hash || "#/") !== r.hash) { B16.restore = null; return; }
+    r.tries++;
+    if (!r.fDone) r.fDone = b16ApplyFilters(r.f);
+    window.scrollTo(0, r.y);
+    B16.lastAppliedY = r.y;
+    if (r.tries >= 3) { B16.restore = null; }
+  }
+  function b16ApplyFilters(f) {
+    if (!f || state.route !== "products") return true;
+    var done = true;
+    try {
+      if (f.rankN && (window.__b12RankN || 20) !== f.rankN) {
+        var rb = document.querySelector('[data-b12rank="' + f.rankN + '"]');
+        if (rb) { rb.click(); done = false; }
+      }
+      var needItem = (typeof f.itemCat === "string" && (window.__b12gItemCat || "") !== f.itemCat) ||
+        (f.itemN && (window.__b12gItemN || 30) !== f.itemN);
+      if (needItem) {
+        if (typeof f.itemCat === "string") window.__b12gItemCat = f.itemCat;
+        if (f.itemN) window.__b12gItemN = f.itemN;
+        var card = document.getElementById("b12gItemCard");
+        if (card && typeof b12gItemCardHtml === "function") {
+          var tmp = document.createElement("div");
+          tmp.innerHTML = b12gItemCardHtml();
+          if (tmp.firstChild) card.replaceWith(tmp.firstChild);
+        }
+      }
+      if (f.cat) {
+        var tab = document.querySelector('[data-b12e-cat-tab="' + f.cat.replace(/"/g, "") + '"]');
+        if (tab && !tab.classList.contains("on")) tab.click();
+        else if (!tab) done = false;
+      }
+      if (f.sort === "qty") {
+        var sb = document.querySelector('[data-b12e-sort="qty"]');
+        var lab = document.querySelector(".b12e-sortlab");
+        if (sb && lab && lab.textContent.indexOf("点数") < 0) sb.click();
+        else if (!sb) done = false;
+      }
+    } catch (e) {}
+    return done;
+  }
+
+  /* ---------- 2) 見出し固定＋合計行 ---------- */
+  function b16SkuMap() {
+    var map = {};
+    try {
+      var d = b12gItemRows();
+      if (d && d.rows) d.rows.forEach(function (r) { map[r.sku] = r; });
+    } catch (e) {}
+    return map;
+  }
+  function b16ParseNum(txt, isYen) {
+    txt = String(txt || "");
+    var sen = isYen && txt.indexOf("千円") >= 0;
+    var n = parseFloat(txt.replace(/[^0-9.]/g, ""));
+    if (isNaN(n)) return 0;
+    return sen ? Math.round(n * 1000) : Math.round(n);
+  }
+  function b16Totalize(table) {
+    if (!table) return;
+    var tbody = table.querySelector("tbody");
+    if (!tbody) return;
+    var map = b16SkuMap();
+    var count = 0, qty = 0, amt = 0;
+    Array.prototype.forEach.call(tbody.querySelectorAll("tr"), function (tr) {
+      var btn = tr.querySelector("[data-b11sku]");
+      if (!btn || tr.style.display === "none") return;
+      var sku = btn.getAttribute("data-b11sku");
+      var r = map[sku];
+      count++;
+      if (r) { qty += r.qty || 0; amt += r.amount || 0; }
+      else {
+        var tds = tr.querySelectorAll("td");
+        if (tds.length >= 4) { qty += b16ParseNum(tds[2].textContent, false); amt += b16ParseNum(tds[3].textContent, true); }
+      }
+    });
+    var tf = table.querySelector("tfoot.b16-tfoot");
+    if (!count) { if (tf) tf.remove(); return; }
+    var html = '<tr><td><span class="clab">合計</span><strong>合計</strong></td>' +
+      '<td><span class="clab">品数</span>' + count + "品</td>" +
+      '<td class="r"><span class="clab">点数</span>' + num(qty) + "点</td>" +
+      '<td class="r"><span class="clab">売上</span>' + fmtYen(amt) + "</td></tr>";
+    if (!tf) {
+      tf = document.createElement("tfoot");
+      tf.className = "b16-tfoot";
+      table.appendChild(tf);
+    }
+    if (tf.innerHTML !== html) tf.innerHTML = html;
+  }
+  function b16ApplySticky() {
+    var content = document.getElementById("content");
+    if (!content) return;
+    if (state.route === "products" || state.route === "compare") {
+      content.querySelectorAll(".tbl-wrap").forEach(function (w) { w.classList.add("b16-sticky"); });
+    }
+    if (state.route === "products") {
+      var main = null;
+      content.querySelectorAll("table").forEach(function (t) { if (!main && t.querySelector("[data-b11sku]")) main = t; });
+      if (main) b16Totalize(main);
+      var item = document.getElementById("b12gItemCard");
+      if (item) { var it = item.querySelector("table"); if (it) b16Totalize(it); }
+    }
+  }
+  var b16SchedPending = false;
+  function b16Schedule() {
+    if (b16SchedPending) return;
+    b16SchedPending = true;
+    [30, 250, 700, 1400].forEach(function (ms) {
+      setTimeout(function () { try { b16ApplySticky(); } catch (e) {} if (ms === 1400) b16SchedPending = false; }, ms);
+    });
+  }
+  window.addEventListener("hashchange", b16Schedule);
+  try {
+    var b16Mo = new MutationObserver(function () { b16Schedule(); });
+    var b16Cel = document.getElementById("content");
+    if (b16Cel) b16Mo.observe(b16Cel, { childList: true, subtree: true });
+  } catch (e) {}
+  setInterval(function () { try { b16ApplySticky(); } catch (e) {} }, 1500);
+  document.addEventListener("click", function (ev) {
+    var t = ev.target;
+    if (!t || !t.getAttribute) return;
+    var isTab = t.getAttribute("data-b12e-cat-tab") !== null;
+    var isRank = t.getAttribute("data-b12rank") !== null;
+    var isSort = t.getAttribute("data-b12e-sort") !== null;
+    if (isTab || isRank || isSort) {
+      setTimeout(function () { try { b16ApplySticky(); } catch (e) {} }, 80);
+      setTimeout(function () { try { b16ApplySticky(); } catch (e) {} }, 400);
+    }
+  }, true);
+
+  /* ---------- 3) 長押し／ホバーのプレビュー ---------- */
+  var b16Pv = null, b16PvTimer = 0, b16PvRow = null, b16PvSuppress = 0, b16PvHideTimer = 0;
+  function b16PvEl() {
+    if (!b16Pv) {
+      b16Pv = document.createElement("div");
+      b16Pv.id = "b16Preview";
+      b16Pv.style.display = "none";
+      document.body.appendChild(b16Pv);
+    }
+    return b16Pv;
+  }
+  function b16BrandOfSku(sku) {
+    try {
+      var pbp = (DATA.detail && DATA.detail.productsByPeriod) || {};
+      var keys = Object.keys(pbp);
+      for (var i = 0; i < keys.length; i++) {
+        var rows = pbp[keys[i]] || [];
+        for (var j = 0; j < rows.length; j++) if (rows[j][0] === sku) return rows[j][2] || "";
+      }
+    } catch (e) {}
+    return "";
+  }
+  function b16ShowPreview(row) {
+    var btn = row.querySelector("[data-b11sku]");
+    if (!btn) return;
+    var sku = btn.getAttribute("data-b11sku");
+    var img = (b11Data().imgMap || {})[sku];
+    var pic = img ? '<img src="' + IMG_BASE + esc(img) + '" alt="">' : phHtml(sku, b16BrandOfSku(sku));
+    var name = "";
+    try { name = b13HeadName(sku); } catch (e) { try { name = productName(sku); } catch (e2) { name = sku; } }
+    var price = "";
+    try { price = b12SkuPrice(sku); } catch (e) {}
+    var color = "";
+    try { color = b13ColorOf(sku); } catch (e) {}
+    var el = b16PvEl();
+    el.innerHTML = '<div class="b16-pv-img">' + pic + '</div><div class="b16-pv-body">' +
+      '<div class="b16-pv-name">' + esc(name) + "</div>" +
+      '<div class="b16-pv-sku">' + esc(sku) + "</div>" +
+      (price ? "<div>価格：" + esc(price) + "</div>" : "") +
+      (color ? "<div>色：" + esc(color) + "</div>" : "") +
+      "</div>";
+    el.style.display = "";
+    var r = row.getBoundingClientRect();
+    var w = 248, h = 128;
+    var x = Math.min(Math.max(8, r.left), Math.max(8, window.innerWidth - w - 8));
+    var y = r.top - h - 8;
+    if (y < 64) y = Math.min(r.bottom + 8, Math.max(64, window.innerHeight - h - 8));
+    el.style.left = x + "px";
+    el.style.top = y + "px";
+    b16PvRow = row;
+  }
+  function b16HidePreview() {
+    if (b16Pv) b16Pv.style.display = "none";
+    b16PvRow = null;
+  }
+  function b16RowOf(t) {
+    var tr = t && t.closest ? t.closest("tr") : null;
+    if (!tr || !tr.querySelector("[data-b11sku]")) return null;
+    var c = document.getElementById("content");
+    if (!c || !c.contains(tr)) return null;
+    return tr;
+  }
+  document.addEventListener("pointerdown", function (ev) {
+    var row = b16RowOf(ev.target);
+    if (!row) { b16HidePreview(); return; }
+    if (ev.pointerType === "mouse") return;
+    var sx = ev.clientX, sy = ev.clientY;
+    clearTimeout(b16PvTimer);
+    b16PvTimer = setTimeout(function () { b16ShowPreview(row); b16PvSuppress = Date.now(); }, 550);
+    var moveH = function (e2) {
+      if (Math.abs(e2.clientX - sx) > 12 || Math.abs(e2.clientY - sy) > 12) {
+        clearTimeout(b16PvTimer);
+        document.removeEventListener("pointermove", moveH, true);
+      }
+    };
+    document.addEventListener("pointermove", moveH, true);
+  }, true);
+  document.addEventListener("pointerup", function () {
+    clearTimeout(b16PvTimer);
+    if (b16Pv && b16Pv.style.display !== "none") {
+      clearTimeout(b16PvHideTimer);
+      b16PvHideTimer = setTimeout(b16HidePreview, 1600);
+    }
+  }, true);
+  document.addEventListener("pointercancel", function () { clearTimeout(b16PvTimer); }, true);
+  document.addEventListener("click", function (ev) {
+    if (b16PvSuppress && Date.now() - b16PvSuppress < 1200 && b16RowOf(ev.target)) {
+      ev.stopPropagation();
+      ev.preventDefault();
+      b16PvSuppress = 0;
+    }
+  }, true);
+  document.addEventListener("pointerover", function (ev) {
+    if (ev.pointerType !== "mouse") return;
+    var row = b16RowOf(ev.target);
+    if (!row || row === b16PvRow) return;
+    clearTimeout(b16PvTimer);
+    b16PvTimer = setTimeout(function () { b16ShowPreview(row); }, 450);
+  });
+  document.addEventListener("pointerout", function (ev) {
+    if (ev.pointerType !== "mouse") return;
+    var row = b16RowOf(ev.target);
+    if (!row) return;
+    if (ev.relatedTarget && row.contains(ev.relatedTarget)) return;
+    clearTimeout(b16PvTimer);
+    if (b16PvRow === row) {
+      clearTimeout(b16PvHideTimer);
+      b16PvHideTimer = setTimeout(b16HidePreview, 250);
+    }
+  });
+  document.addEventListener("contextmenu", function (ev) {
+    if (b16PvSuppress && Date.now() - b16PvSuppress < 1500 && b16RowOf(ev.target)) ev.preventDefault();
+  });
+  window.addEventListener("scroll", function () { b16HidePreview(); }, { capture: true, passive: true });
+  window.addEventListener("hashchange", function () { b16HidePreview(); });
+
+  /* ---------- 初期化 ---------- */
+  b16InitBackBtn();
+  b16Schedule();
+  try { b16SaveCurrent(); } catch (e) {}
 
  var started = false;
   window.__startApp = function(){
