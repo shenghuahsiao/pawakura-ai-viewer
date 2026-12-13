@@ -646,7 +646,7 @@
     <main class="content" id="content" aria-live="polite"><div class="card b12-skel" aria-hidden="true"><h2>読み込み中</h2><div class="b11-nums"><div class="b11-num"><div class="k">期間の売上</div><div class="v">…</div></div><div class="b11-num"><div class="k">前の期間との差</div><div class="v">…</div></div><div class="b11-num"><div class="k">客数</div><div class="v">…</div></div></div><div class="skbar"></div><div class="skbar" style="width:72%"></div><p class="note">まず画面の枠を出し、数字が入っても形が組み直されないようにしています。</p></div></main>
 
     <footer class="build">
-      <div>ビルド番号 B-20261213-04a3・公開 12月13日 11:07</div>
+      <div>ビルド番号 B-20261213-04a4・公開 12月13日 11:15</div>
       <div id="dataLine">データ更新：<span id="dataStamp">読み込み中</span>・データ最新日 12月12日（明細） <span class="note">（データ側の更新時刻です。ビルド番号とは別に表示しています）</span></div>
       <details class="chk"><summary>自動点検の結果（タップで開く）</summary><div id="autoCheckLine">自動点検：条件付き合格（データ最新日：明細 12/10（1日前）＝条件付き合格／月次 2026年11月（11日前）・日次 12/2（9日前）・発注 11/25（16日前）＝最新でない／店舗コードの重複 0件＝合格／粗利率の表示 0件＝合格／中分類の空欄の割合は自動点検の結果を表示／客単価の差 LE0053 ¥6,812＝条件付き合格）</div></details>
     </footer>
@@ -4039,7 +4039,8 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
     var out = '<div class="card"><h2>似た店との比べ</h2><p class="sub">同ブランドで直近4週の売上が近い' + p.n + '店の平均と比べています。他店の名前は出しません。中分類は推定を含む場合があります。金額は選んだ単位（円／千円）で表示しています。客単価は1円単位が意味を持つため、円のまま表示しています。</p>';
     out += '<div class="tbl-wrap"><table class="cardify"><thead><tr><th>項目</th><th class="r">自店</th><th class="r">似た店の平均</th></tr></thead><tbody>' +
       '<tr><td>買上客数</td><td class="r">' + num(p.own.cust) + '人</td><td class="r">' + num(p.avg.cust) + "人</td></tr>" +
-      '<tr><td>客単価</td><td class="r">' + (b09DiffOf(code) ? "確認中" : "¥" + num(p.own.unit)) + b09DiffMark(code) + '</td><td class="r">¥' + num(p.avg.unit) + "</td></tr></tbody></table></div>";
+      '<tr><td>客単価</td><td class="r">' + (b09DiffOf(code) ? "確認中" : "¥" + num(p.own.unit)) + b09DiffMark(code) + '</td><td class="r">' + (b09DiffOf(code) ? "—" : "¥" + num(p.avg.unit)) + "</td></tr></tbody></table></div>";
+    if (b09DiffOf(code)) out += '<p class="note">客単価は比べられません：自店の客単価が確認中（客数の数え方を確認しています）のため、似た店の平均も出していません。</p>';
     if (p.cats && p.cats.length) {
       out += '<h3 class="b11-h3">中分類の割合</h3><div class="tbl-wrap"><table class="cardify"><thead><tr><th>中分類</th><th class="r">自店</th><th class="r">似た店の平均</th></tr></thead><tbody>' +
         p.cats.map(function (c) { return "<tr><td>" + esc(c[0]) + '</td><td class="r">' + c[1] + '%</td><td class="r">' + c[2] + "%</td></tr>"; }).join("") + "</tbody></table></div>";
@@ -5789,12 +5790,15 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
     b19SetAiOut(b18AnsHtml("その期間の売れ筋トップ10", body, b18PeriodText()));
   }
   function b19YoyAnswer() {
+    b19SetAiOut(b19YoyHtml());
+  }
+  function b19YoyHtml() {
     var sel = b11Sel();
     var name = b11SelName();
     var body = "";
     if (sel.type === "store") {
       var s = storeByCode(sel.code);
-      if (!s) { b19SetAiOut(b18AnsHtml("前年との売上比べ", "<p>この店の月次データがありません。</p>", "2026年11月（月次）")); return; }
+      if (!s) return b18AnsHtml("前年との売上比べ", "<p>この店の月次データがありません。</p>", "2026年11月（月次）");
       var prevS = (DATA.monthly.prevYearStores || {})[sel.code];
       body = "<p>" + esc(name) + " の2026年11月（月次）：売上 " + fmtYen(s[2]) + "・買上客数 " + num(s[3] || 0) + "人・客単価 ¥" + num(s[3] ? Math.round(s[2] / s[3]) : 0) + "。</p>";
       if (prevS != null) body += "<p>2025年11月（前年同月）の売上は " + fmtYen(prevS) + "。差は " + b13DiffText(s[2], prevS, fmtYen) + " です。</p>";
@@ -5812,7 +5816,7 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
       else body += "<p>2025年11月（前年同月）の売上データはまだありません。</p>";
     }
     body += '<p class="note">比べは月次データ（2026年11月と前年同月）です。前年の買上客数は月次データに無いため、比べは売上だけです。</p>';
-    b19SetAiOut('<h3 class="b12-aiq">前年との売上比べ（2026年11月）</h3>' + body + '<p class="basis">根拠：出どころ：月次データ／期間：2026年11月（前年同月：2025年11月）／対象：' + esc(name) + "／データ最新日：2026年11月（月次）／生成日時：" + b18NowText() + "</p>");
+    return '<h3 class="b12-aiq">前年との売上比べ（2026年11月）</h3>' + body + '<p class="basis">根拠：出どころ：月次データ／期間：2026年11月（前年同月：2025年11月）／対象：' + esc(name) + "／データ最新日：2026年11月（月次）／生成日時：" + b18NowText() + "</p>";
   }
   function b19StockAnswer() {
     var body = "<p>在庫データはまだ取り込まれていません（0件）。在庫データの取り込みは12月15日から開始します。始まるまでは、在庫の少ない品は判定できません。</p>" +
@@ -9060,6 +9064,81 @@ document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
   b16InitBackBtn();
   b16Schedule();
   try { b16SaveCurrent(); } catch (e) {}
+
+  /* ================= B-20261213-04a4 （比べる画面の直し） =================
+     1) 似た店との比べ：自店の客単価が確認中のときは相手の平均も出さない
+        （b11SimilarHtml のソース側で実施。このレイヤーには含まない）
+     2) 期間比較：明細のある日数が期間A/Bで違うときは、主表の合計の差を
+        やめて1日あたりの平均に切り替え、合計は注記に書く
+     3) AI自由質問：12月の前年比を聞かれたら、案内文＋11月の比較を出す */
+
+  /* ---------- 2) 期間比較の日数そろえ ---------- */
+  function b20AlignCmpHtml(html, A, B) {
+    var da = A.days.length, db = B.days.length;
+    if (!da || !db || da === db) return html;
+    var theadIdx = html.indexOf('<th>項目</th><th class="r">期間A</th>');
+    if (theadIdx < 0) return html;
+    /* 合計の行（日数が違うままの差）を取り除く */
+    html = html.replace(/<tr><td>売上<\/td>[\s\S]*?<\/tr>/, "");
+    html = html.replace(/<tr><td>売上（税込）<\/td>[\s\S]*?<\/tr>/, "");
+    html = html.replace(/<tr><td>買上客数<\/td>[\s\S]*?<\/tr>/, "");
+    /* 既存の1日平均の行はいったん取り除き、先頭にそろえて入れ直す */
+    html = b14StripAvgRows(html);
+    var avgRows = cmpRow("売上（1日平均）", Math.round(A.sales / da), Math.round(B.sales / db), fmtYen) +
+      cmpRow("買上客数（1日平均）", Math.round(A.cust / da), Math.round(B.cust / db), function (v) { return num(v) + "人"; });
+    theadIdx = html.indexOf('<th>項目</th><th class="r">期間A</th>');
+    var tb = theadIdx >= 0 ? html.indexOf("<tbody>", theadIdx) : -1;
+    if (tb >= 0) html = html.slice(0, tb + "<tbody>".length) + avgRows + html.slice(tb + "<tbody>".length);
+    /* どちらで比べたか分かる注記を、表の直後に置く */
+    var note = '<p class="note">日数がそろっていないため（期間Aは明細のある日が' + da + '日分／期間Bは' + db + '日分）、合計ではなく1日あたりの平均で比べています。合計は、期間A ' + fmtYen(A.sales) + "／期間B " + fmtYen(B.sales) + "です。</p>";
+    theadIdx = html.indexOf('<th>項目</th><th class="r">期間A</th>');
+    var tblEnd = theadIdx >= 0 ? html.indexOf("</table></div>", theadIdx) : -1;
+    if (tblEnd >= 0) {
+      var ins = tblEnd + "</table></div>".length;
+      html = html.slice(0, ins) + note + html.slice(ins);
+    }
+    return html;
+  }
+  var __b20OrigCompare = viewCompare;
+  viewCompare = function () {
+    var out = __b20OrigCompare();
+    var bs = null;
+    try { bs = b11SelBs(); } catch (e) { bs = null; }
+    if (!bs) return out;
+    var A = b11StoreSum(bs, CMP.af, CMP.at), B = b11StoreSum(bs, CMP.bf, CMP.bt);
+    return b20AlignCmpHtml(out, A, B);
+  };
+  var __b20OrigStoreCompare = storeCompareHtml;
+  storeCompareHtml = function (code) {
+    var out = __b20OrigStoreCompare(code);
+    var bs = b07Store(code);
+    if (!bs) return out;
+    var A = b07RangeSum(bs, CMP.af, CMP.at), B = b07RangeSum(bs, CMP.bf, CMP.bt);
+    return b20AlignCmpHtml(out, A, B);
+  };
+
+  /* ---------- 3) AI自由質問：12月の前年比の案内 ---------- */
+  function b20DecYoyIntent(t) {
+    if (!t) return false;
+    if (t.indexOf("前年") < 0 && t.indexOf("昨年") < 0) return false;
+    if (t.indexOf("比べ") < 0 && t.indexOf("比較") < 0) return false;
+    if (t.indexOf("12月") >= 0 || t.indexOf("１２月") >= 0) return true;
+    if (/12\s*\/\s*\d/.test(t)) return true;
+    return false;
+  }
+  function b20DecYoyAnswer() {
+    var html = '<h3 class="b12-aiq">前年との売上比べ（12月分）</h3>' +
+      "<p>12月の前年比は月が締まってから出ます。11月の前年比はこちらです。</p>" +
+      b19YoyHtml();
+    b19SetAiOut(html);
+  }
+  var __b20OrigAiFree = b10AiFree;
+  b10AiFree = function () {
+    var inp = document.getElementById("aiFree");
+    var qtext = ((inp && inp.value) || "").trim();
+    if (qtext && b11Sel() && b20DecYoyIntent(qtext)) { b20DecYoyAnswer(); return; }
+    return __b20OrigAiFree();
+  };
 
  var started = false;
   window.__startApp = function(){
